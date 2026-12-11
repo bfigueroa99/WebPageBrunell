@@ -4,7 +4,7 @@
    `node --test tools/*.test.mjs` las corre. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import { dirname, join } from 'node:path';
@@ -139,11 +139,11 @@ test('guarda 3: ítem tachado sin «hecho en #n»', async () => {
   }, { contenido: mejoras({ hoja: hojaDe(12, { hechos: [1, 2], sinPr: [2] }) }) });
 });
 
-test('guarda 4: bitácora 1,3 → falta la iteración 2; repetida también falla', async () => {
+test('guarda 4: bitácora 1,3 → avisa el hueco de la 2 (corrida en curso) sin fallar; repetida sí falla', async () => {
   await conRaiz(({ correr }) => {
     const r = correr('--check');
-    assert.equal(r.rc, 1);
-    assert.match(r.out, /FALLA guarda 4: falta la iteración 2 en la bitácora/);
+    assert.equal(r.rc, 0, r.out + r.err);
+    assert.match(r.err, /AVISO: guarda 4: falta\(n\) la\(s\) iteración\(es\) 2 en la bitácora/);
   }, { contenido: mejoras({ bitacora: bitacoraDe([1, 3]) }) });
   await conRaiz(({ correr }) => {
     const r = correr('--check');
@@ -292,4 +292,179 @@ test('--siguiente esquiva una rama loop/<N>-<slug> que ya existe en origin sin P
     assert.match(r.out, / rama=loop\/2-prerender-por-idioma$/m);
     assert.match(r.err, /^AVISO: no pude consultar las ramas de origin/m);
   }, { contenido });
+});
+
+/* ---------- Iteraciones simultáneas: reclamos contra un remoto de mentira ---------- */
+
+/** Raíz de prueba hecha repo git, con todo commiteado en master y un origin bare local con ese
+    master ya traído. Nunca toca el origin real: LOOP_REMOTO apunta a `falso`. `correr` es
+    síncrono; `lanzar` arranca el proceso y devuelve una promesa (para correr varios a la vez). */
+async function conRemoto(fn, { contenido = mejoras(), prs = [], fragmentos = {} } = {}) {
+  await conRaiz(async ({ dir }) => {
+    const base = dirname(dir);
+    const bare = join(base, 'falso.git');
+    const g = (...a) => {
+      const r = spawnSync('git', a, { encoding: 'utf8', env: envGit });
+      assert.equal(r.status, 0, r.stderr);
+      return r.stdout;
+    };
+    for (const [n, texto] of Object.entries(fragmentos)) {
+      mkdirSync(join(dir, 'docs', 'bitacora'), { recursive: true });
+      writeFileSync(join(dir, 'docs', 'bitacora', `${n}.md`), texto);
+    }
+    g('init', '-q', '--bare', bare);
+    g('-C', dir, 'init', '-q', '-b', 'master');
+    g('-C', dir, 'add', '-A');
+    g('-C', dir, 'commit', '-q', '-m', 'base');
+    g('-C', dir, 'remote', 'add', 'falso', bare);
+    g('-C', dir, 'push', '-q', 'falso', 'master');
+    g('-C', dir, 'fetch', '-q', 'falso');
+    const bin = join(base, 'bin');
+    writeFileSync(join(bin, 'gh'), `#!/bin/sh\ncat <<'EOF2'\n${prs.map((p) => JSON.stringify(p)).join('\n')}\nEOF2\n`, { mode: 0o755 });
+    const env = (extra) => ({ ...process.env, PATH: `${bin}:${process.env.PATH}`, LOOP_REMOTO: 'falso', ...extra });
+    const correr = (a, extra = {}) => {
+      const r = spawnSync(process.execPath, [herramienta, ...a, '--raiz', dir], { encoding: 'utf8', env: env(extra) });
+      return { rc: r.status, out: r.stdout, err: r.stderr };
+    };
+    const lanzar = (a, extra = {}) => new Promise((ok) => {
+      const p = spawn(process.execPath, [herramienta, ...a, '--raiz', dir], { env: env(extra) });
+      let out = '', err = '';
+      p.stdout.on('data', (d) => { out += d; });
+      p.stderr.on('data', (d) => { err += d; });
+      p.on('close', (rc) => ok({ rc, out, err }));
+    });
+    const reclamoA_mano = (clave, campos) => {
+      const arbol = spawnSync('git', ['-C', dir, 'hash-object', '-t', 'tree', '-w', '--stdin'], { input: '', encoding: 'utf8' }).stdout.trim();
+      const msg = ['reclamo del loop', `clave=${clave}`, ...Object.entries(campos).map(([k, v]) => `${k}=${v}`)].join('\n');
+      const c = g('-C', dir, 'commit-tree', arbol, '-m', msg).trim();
+      g('-C', dir, 'push', '-q', 'falso', `${c}:refs/loop-claims/${clave}`);
+    };
+    const historia = (clave) => g('--git-dir', bare, 'log', '--format=%s', `refs/loop-claims/${clave}`).trim().split('\n').length;
+    await fn({ dir, bare, correr, lanzar, reclamoA_mano, historia });
+  }, { contenido, prs });
+}
+
+const campo = (out, k) => (new RegExp(`\\b${k}=("[^"]*"|\\S+)`).exec(out) || [])[1];
+
+test('--siguiente --reclamar: tres corridas a la vez sacan N, ítem y rama distintos; la cuarta topa con LOOP_MAX_PARALELO', async () => {
+  await conRemoto(async ({ correr, lanzar }) => {
+    const rs = await Promise.all([1, 2, 3].map(() => lanzar(['--siguiente', '--reclamar'])));
+    for (const r of rs) assert.equal(r.rc, 0, r.out + r.err);
+    const ns = rs.map((r) => +campo(r.out, 'N')).sort();
+    assert.deepEqual(ns, [2, 3, 4]);
+    assert.equal(new Set(rs.map((r) => campo(r.out, 'item'))).size, 3, rs.map((r) => r.out).join(''));
+    assert.equal(new Set(rs.map((r) => campo(r.out, 'rama'))).size, 3);
+    assert.equal(new Set(rs.map((r) => campo(r.out, 'corrida'))).size, 3);
+    // N=2 y N=4 son EXPANSIÓN: la 4 no repite el ítem ni el eje de la 2, que está en curso.
+    const n2 = rs.find((r) => campo(r.out, 'N') === '2'), n4 = rs.find((r) => campo(r.out, 'N') === '4');
+    assert.match(n2.out, /modo=EXPANSION eje=Descubribilidad item="Ítem 1"/);
+    assert.match(n4.out, /modo=EXPANSION eje=Contenido item="Ítem 2"/);
+    const cuarta = correr(['--siguiente', '--reclamar']);
+    assert.equal(cuarta.rc, 4, cuarta.out + cuarta.err);
+    assert.match(cuarta.out, /^tope de corridas simultáneas: 3 vigentes \(LOOP_MAX_PARALELO=3\)/m);
+    const con4 = correr(['--siguiente', '--reclamar'], { LOOP_MAX_PARALELO: '4' });
+    assert.equal(con4.rc, 0, con4.err);
+    assert.match(con4.out, /^N=5 modo=FIDELIDAD /m);
+    const lista = correr(['--reclamos']);
+    assert.equal(lista.rc, 0);
+    assert.equal((lista.out.match(/ · vigente · /g) || []).length, 4, lista.out);
+  });
+});
+
+test('--siguiente sin --reclamar lee los reclamos vigentes y no repite su N ni su ítem', async () => {
+  await conRemoto(async ({ correr }) => {
+    const a = correr(['--siguiente', '--reclamar']);
+    assert.match(a.out, /^N=2 modo=EXPANSION eje=Descubribilidad item="Ítem 1"/m);
+    const b = correr(['--siguiente']);
+    assert.equal(b.rc, 0, b.err);
+    assert.match(b.out, /^N=3 modo=CALIDAD /m);
+    assert.doesNotMatch(b.out, /corrida=/);
+  });
+});
+
+test('un reclamo vencido deja su N libre y se retoma con un hijo de la punta (sin borrar ni forzar)', async () => {
+  await conRemoto(async ({ correr, reclamoA_mano, historia }) => {
+    reclamoA_mano('iter/2', { n: 2, modo: 'EXPANSION', eje: 'Descubribilidad', item: 'Ítem 1', corrida: 'muerta', vence: '2026-01-01T00:00:00Z', estado: 'activo' });
+    reclamoA_mano('iter/3', { n: 3, modo: 'CALIDAD', eje: 'Calidad', item: 'Pendiente uno.', corrida: 'viva', vence: '2999-01-01T00:00:00Z', estado: 'activo' });
+    const r = correr(['--siguiente', '--reclamar']);
+    assert.equal(r.rc, 0, r.out + r.err);
+    assert.match(r.out, /^N=2 modo=EXPANSION eje=Descubribilidad item="Ítem 1"/m);
+    assert.equal(historia('iter/2'), 2);
+    const s = correr(['--siguiente', '--reclamar']);
+    assert.match(s.out, /^N=4 modo=EXPANSION eje=Contenido item="Ítem 2"/m, s.out + s.err);
+  }, { contenido: mejoras() });
+});
+
+test('un ítem en curso en otra corrida no se repite: CALIDAD salta al siguiente pendiente; un Alta ya tomado no se repite', async () => {
+  await conRemoto(async ({ correr, reclamoA_mano }) => {
+    reclamoA_mano('iter/3', { n: 3, modo: 'CALIDAD', eje: 'Calidad', item: 'la app en blanco.', corrida: 'otra', vence: '2999-01-01T00:00:00Z', estado: 'activo' });
+    const r = correr(['--siguiente', '--reclamar']);
+    assert.match(r.out, /^N=2 modo=EXPANSION eje=Descubribilidad item="Ítem 1"/m, r.out + r.err);
+  }, { contenido: mejoras({ calidad: ['Pendiente uno.', '**Alta**: la app en blanco.'] }) });
+  await conRemoto(async ({ correr, reclamoA_mano }) => {
+    reclamoA_mano('iter/2', { n: 2, modo: 'CALIDAD', eje: 'Calidad', item: 'Pendiente uno.', corrida: 'otra', vence: '2999-01-01T00:00:00Z', estado: 'activo' });
+    const r = correr(['--siguiente', '--reclamar']);
+    assert.match(r.out, /^N=3 modo=CALIDAD eje=Calidad item="Pendiente dos\." motivo="N mod 4 = 3; primer pendiente de Calidad libre/m, r.out + r.err);
+  }, { contenido: mejoras() });
+});
+
+test('--candado: de tres corridas a la vez gana una; las otras salen 4 hasta que la dueña suelta', async () => {
+  await conRemoto(async ({ correr, lanzar, historia }) => {
+    const rs = await Promise.all(['ana', 'beto', 'caro'].map((c) => lanzar(['--candado', 'fusion', '--corrida', c])));
+    assert.deepEqual(rs.map((r) => r.rc).sort(), [0, 4, 4], rs.map((r) => r.out + r.err).join('\n'));
+    const duena = rs.find((r) => r.rc === 0).out.match(/corrida=(\w+)/)[1];
+    const otra = ['ana', 'beto', 'caro'].find((c) => c !== duena);
+    assert.equal(correr(['--candado', 'fusion', '--corrida', duena]).rc, 0, 'la dueña lo vuelve a tomar (renueva)');
+    let r = correr(['--candado', 'fusion', '--corrida', otra]);
+    assert.equal(r.rc, 4);
+    assert.match(r.out, new RegExp(`^ocupado: fusion lo tiene la corrida ${duena} hasta `, 'm'));
+    r = correr(['--soltar', '--corrida', duena]);
+    assert.equal(r.rc, 0, r.out + r.err);
+    assert.match(r.out, /^soltado: fusion$/m);
+    r = correr(['--candado', 'fusion', '--corrida', otra]);
+    assert.equal(r.rc, 0, r.out + r.err);
+    assert.ok(historia('fusion') >= 3, 'cada cambio es un commit hijo, nunca un borrado');
+  });
+});
+
+test('--soltar libera la iteración: su N queda libre si no se fusionó; --renovar corre el vencimiento', async () => {
+  await conRemoto(async ({ correr }) => {
+    const a = correr(['--siguiente', '--reclamar']);
+    const corrida = campo(a.out, 'corrida');
+    const r = correr(['--renovar', '--corrida', corrida]);
+    assert.equal(r.rc, 0, r.out + r.err);
+    assert.match(r.out, /^renovado: iter\/2 vence=/m);
+    assert.match(correr(['--soltar', '--corrida', corrida]).out, /^soltado: iter\/2$/m);
+    const b = correr(['--siguiente', '--reclamar']);
+    assert.match(b.out, /^N=2 /m, 'descartada sin fusionar: el 2 vuelve a estar libre');
+    assert.match(correr(['--reclamos']).out, /^iter\/2 · vigente · /m);
+  });
+});
+
+test('la bitácora en fragmentos: docs/bitacora/<N>.md cuenta para N (de master y local) y la guarda 4 vigila su nombre', async () => {
+  const frag = (n) => bitacoraDe([n]);
+  await conRemoto(async ({ correr }) => {
+    const r = correr(['--siguiente']);
+    assert.equal(r.rc, 0, r.err);
+    assert.match(r.out, /^N=4 modo=EXPANSION /m, 'lee docs/bitacora/ de falso/master');
+  }, { fragmentos: { 2: frag(2), 3: frag(3) } });
+  await conRaiz(({ dir, correr }) => {
+    mkdirSync(join(dir, 'docs', 'bitacora'));
+    writeFileSync(join(dir, 'docs', 'bitacora', '2.md'), frag(2));
+    let r = correr('--check');
+    assert.equal(r.rc, 0, r.out + r.err);
+    assert.match(r.out, /^OK · 2 iteración\(es\) en la bitácora/m);
+    writeFileSync(join(dir, 'docs', 'bitacora', '3.md'), frag(4));
+    writeFileSync(join(dir, 'docs', 'bitacora', 'nota.md'), frag(5));
+    r = correr('--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /FALLA guarda 4: docs\/bitacora\/3\.md: dice «Iteración 4» y el archivo es de la 3/);
+    assert.match(r.out, /FALLA guarda 4: docs\/bitacora\/nota\.md: el nombre tiene que ser <N>\.md/);
+  });
+  await conRaiz(({ dir, correr }) => {
+    mkdirSync(join(dir, 'docs', 'bitacora'));
+    writeFileSync(join(dir, 'docs', 'bitacora', '2.md'), bitacoraDe([2], { pendientePr: [2] }));
+    assert.match(correr('--check').out, /FALLA guarda 5: la iteración 2 no tiene «PR: #n»/);
+    assert.equal(correr('--check', '--en-curso').rc, 0);
+  });
 });

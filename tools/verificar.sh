@@ -4,7 +4,7 @@
 #   bash tools/verificar.sh [--rapido] [--sin-producto] [--en-curso]
 #     --rapido        salta el smoke (queda en menos de 10 s)
 #     --sin-producto  no falla si docs/producto.json falta o está viejo (rc 2 de producto --check)
-#     --en-curso      loop --check acepta «PR: pendiente» en la última entrada de la bitácora
+#     --en-curso      loop --check acepta «PR: pendiente» en las entradas de la bitácora (la propia)
 #
 # Cada paso imprime `paso · rc · s`. Termina en «Todo en verde.» (0), «FALLA en <paso> (rc=n)» (1)
 # o «NO EVALUABLE: smoke» (2) cuando no hay Playwright o Chromium. No hay CI: esta es la puerta.
