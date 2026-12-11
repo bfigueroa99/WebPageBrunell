@@ -70,7 +70,7 @@ segunda columna a la primera.
 | Contenido | hero, manifiesto, cómo funciona, incidentes, dashboards, capacidades, privacidad, cifras, hoja de ruta y FAQ | capturas reales del producto; capacidades que la página calla; página «Empezar» |
 | Conversión | botón de demo por `mailto:` sin destinatario | «Última versión» con enlace a Releases y requisitos |
 | Accesibilidad | saltar al contenido, pestañas con flechas, `<details>` nativo, menos movimiento respetado; la cabecera oculta vuelve con el foco del teclado (guarda de `tools/check.mjs`) | línea base medida (`smoke --medir`); hoja de estilos de impresión |
-| Rendimiento y privacidad | sin dependencias ni CDN; Google Fonts es el único host externo | fuentes autoalojadas; CSP cerrada |
+| Rendimiento y privacidad | sin dependencias, CDN ni hosts externos: fuentes autoalojadas en `assets/fonts/` (`HOSTS_PERMITIDOS = []`) | CSP cerrada |
 | Idiomas | es en el HTML y en en `i18n.js`, paridad de claves vigilada por `tools/check.mjs` | mecanismo N-ario; pt-BR sólo cuando el producto lo hable |
 
 ## Hoja de ruta

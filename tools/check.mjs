@@ -17,8 +17,9 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
-// Único tráfico externo admitido (hoy: Google Fonts). Vaciar la lista cuando las fuentes sean propias.
-const HOSTS_PERMITIDOS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+// Tráfico externo admitido: ninguno desde que las fuentes son propias (assets/fonts/). Sumar un
+// host acá es decidir que la página sale a internet: pasa por «Pendiente de Benjamin».
+const HOSTS_PERMITIDOS = [];
 const EXCLUIR_DIRS = new Set(['.git', 'tools', 'node_modules', 'docs']);
 const VACIOS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 const ETIQUETAS_CONTADAS = ['br', 'b', 'em', 'strong'];

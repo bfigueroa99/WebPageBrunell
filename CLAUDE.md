@@ -11,7 +11,7 @@ desde `master` con GitHub Pages. Prosa, comentarios, commits y PR en español co
 - **Fidelidad:** toda afirmación de la página existe hoy en `origin/dev` de Brunell_Node o está en
   `#roadmap` como no hecha. Las cifras de `#roadmap` las escribe sólo `node tools/producto.mjs
   --aplicar`, nunca a mano. Lo dudoso va a «Pendiente de Benjamin», no a la página.
-- **Hosts externos:** sólo los de `HOSTS_PERMITIDOS` en `tools/check.mjs` (hoy Google Fonts).
+- **Hosts externos:** sólo los de `HOSTS_PERMITIDOS` en `tools/check.mjs` (hoy ninguno: las fuentes están en `assets/fonts/`).
 - **Puerta:** `bash tools/verificar.sh` en verde antes de subir algo (no hay CI; GitHub Actions no
   corre en esta cuenta). Lo nuevo llega con una prueba que falle sin ello.
 - **Brunell_Node** (`/home/user/Brunell_Node`) es sólo lectura: `git fetch`, `archive`, `log`,

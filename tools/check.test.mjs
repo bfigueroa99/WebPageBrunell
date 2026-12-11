@@ -31,11 +31,11 @@ const editar = (ruta, de, a) => {
   writeFileSync(ruta, s.replace(de, a));
 };
 
-test('el sitio real pasa con hosts externos permitidos', async () => {
+test('el sitio real pasa sin ningún host externo', async () => {
   await conCopia((dir) => {
     const { rc, out } = correr(dir);
     assert.equal(rc, 0, out);
-    assert.match(out, /^OK · 1 html · \d+ claves usadas \+ \d+ por JS · en: \d+ · 0 huérfanas · 0 anclas rotas · 0 ids duplicados · hosts externos: 2$/m);
+    assert.match(out, /^OK · 1 html · \d+ claves usadas \+ \d+ por JS · en: \d+ · 0 huérfanas · 0 anclas rotas · 0 ids duplicados · hosts externos: 0$/m);
     assert.doesNotMatch(out, /^FALLA/m);
   });
 });

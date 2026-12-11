@@ -6,6 +6,24 @@
    "activo" y rojo para alertas.
    ========================================================================== */
 
+/* Fuentes autoalojadas: el subconjunto latin (U+0000-00FF y puntuación) que servía Google Fonts,
+   ambas variables (Inter Tight 300-700, JetBrains Mono 400-500). Licencia SIL OFL 1.1 en
+   assets/fonts/OFL-*.txt. Así la página no hace ninguna petición fuera de su servidor. */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url(../fonts/InterTight-latin.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url(../fonts/JetBrainsMono-latin.woff2) format('woff2');
+}
+
 :root {
   /* Fondos: los grises carbón del body de la app (#1a1a1a ↔ #2d2d2d). */
   --bg: #161616;

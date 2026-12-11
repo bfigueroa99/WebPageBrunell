@@ -114,8 +114,6 @@ async function abrir(contextOptions = {}) {
     let host = '';
     try { host = new URL(url).hostname; } catch { /* sin host */ }
     if (host === '127.0.0.1') return r.continue();
-    if (host === 'fonts.googleapis.com') return r.fulfill({ contentType: 'text/css', body: '' });
-    if (host === 'fonts.gstatic.com') return r.abort();
     page.errors.push(`la página pidió ${url}`);
     return r.abort();
   });

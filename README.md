@@ -69,8 +69,8 @@ texto en degradado `#7c92ee → #a888c8`, fondos carbón `#1a1a1a / #2d2d2d`, ve
   plan) y `--now`; las etapas llevan `data-fase` para que la herramienta sepa cuál es cuál.
 - **Correo de contacto:** el botón final usa `mailto:` sin destinatario. Cambiarlo
   en `index.html`, sección `#contacto` (hay un comentario justo encima).
-- **Fuentes:** se cargan Inter Tight y JetBrains Mono desde Google Fonts. Sin
-  conexión, la página usa las fuentes del sistema.
+- **Fuentes:** Inter Tight y JetBrains Mono van en `assets/fonts/` (subconjunto latin,
+  variables, licencia SIL OFL 1.1 al lado). La página no pide nada a otro servidor.
 
 ## Publicar en GitHub Pages
 
