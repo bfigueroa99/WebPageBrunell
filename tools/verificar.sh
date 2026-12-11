@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Puerta única del sitio, en orden: check · test · producto · loop · smoke.
+# Puerta única del sitio, en orden: check · prerender · test · producto · loop · smoke.
 #
 #   bash tools/verificar.sh [--rapido] [--sin-producto] [--en-curso]
 #     --rapido        salta el smoke (queda en menos de 10 s)
@@ -32,6 +32,7 @@ paso() {
 falla() { echo "FALLA en $1 (rc=$2)"; exit 1; }
 
 paso check node tools/check.mjs || falla check $?
+paso prerender node tools/prerender.mjs --check || falla prerender $?
 
 if ls tools/*.test.mjs >/dev/null 2>&1; then
   paso test node --test --test-reporter=spec tools/*.test.mjs || falla test $?

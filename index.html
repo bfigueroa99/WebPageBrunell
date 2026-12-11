@@ -10,6 +10,12 @@
   <meta property="og:title" content="Brunell — Cámaras que entienden lo que ven">
   <meta property="og:description" content="Vigilancia con inteligencia artificial que detecta, entiende y avisa. Sin nube, en tu propio lugar.">
   <meta name="twitter:card" content="summary_large_image">
+  <!-- prerender:enlaces (lo escribe tools/prerender.mjs) -->
+  <link rel="canonical" href="https://bfigueroa99.github.io/WebPageBrunell/">
+  <link rel="alternate" hreflang="es" href="https://bfigueroa99.github.io/WebPageBrunell/">
+  <link rel="alternate" hreflang="en" href="https://bfigueroa99.github.io/WebPageBrunell/en/">
+  <link rel="alternate" hreflang="x-default" href="https://bfigueroa99.github.io/WebPageBrunell/">
+  <!-- /prerender:enlaces -->
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 
   <link rel="preload" href="assets/fonts/InterTight-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -22,6 +28,8 @@
     (function () {
       var d = document.documentElement, l = null;
       d.classList.add('js');
+      // en/index.html ya viene traducida (tools/prerender.mjs): su idioma es fijo.
+      if (d.getAttribute('data-prerender')) { d.lang = d.getAttribute('data-prerender'); return; }
       try { l = new URLSearchParams(location.search).get('lang'); } catch (e) {}
       if (l !== 'es' && l !== 'en') { try { l = localStorage.getItem('bn-lang'); } catch (e) {} }
       if (l !== 'es' && l !== 'en') {
@@ -558,7 +566,7 @@
     <section class="roadmap" id="roadmap" aria-labelledby="roadmap-title">
       <header class="section-head section-head--split">
         <div>
-          <p class="eyebrow" data-reveal data-i18n="roadmap.eyebrow">Hoja de ruta · octubre 2026</p>
+          <p class="eyebrow" data-reveal data-i18n="roadmap.eyebrow">Hoja de ruta · diciembre 2026</p>
           <h2 id="roadmap-title" class="section-title" data-reveal data-i18n="roadmap.title">Lo que ya logramos.<br>Lo que viene.</h2>
         </div>
         <p class="section-lede" data-reveal data-i18n="roadmap.lede">Brunell avanza por etapas: primero una plataforma completa, ahora estabilidad y escala, y después llegar a más lugares con la misma facilidad.</p>
@@ -566,7 +574,7 @@
 
       <div class="roadmap__summary">
         <div class="rsum" data-reveal><span class="rsum__num" data-count="87" data-suffix="%" data-cifra="backlog.pct">87%</span><span data-i18n="rsum.1">del plan actual ya está completado</span></div>
-        <div class="rsum" data-reveal style="--d:.08s"><span class="rsum__num" data-count="901" data-cifra="backlog.cerrados">901</span><span data-i18n="rsum.2">mejoras y correcciones entregadas</span></div>
+        <div class="rsum" data-reveal style="--d:.08s"><span class="rsum__num" data-count="1600" data-cifra="backlog.cerrados">1600</span><span data-i18n="rsum.2">mejoras y correcciones entregadas</span></div>
         <div class="rsum" data-reveal style="--d:.16s"><span class="rsum__num" data-count="3" data-suffix="×">3×</span><span data-i18n="rsum.3">más cámaras por equipo: la meta de la etapa en curso</span></div>
       </div>
 
@@ -591,9 +599,9 @@
           <span class="stage__dot" aria-hidden="true"></span>
           <span class="stage__status" data-i18n="stage.now">En curso</span>
           <h3 data-i18n="stage2.title">Estabilidad</h3>
-          <div class="stage__progress"><i style="--p: 62%"></i><small data-i18n="stage2.progress">5 de 8 objetivos</small></div>
+          <div class="stage__progress"><i style="--p: 87%"></i><small data-i18n="stage2.progress">7 de 8 objetivos</small></div>
           <ul>
-            <li class="done" data-i18n="stage2.i1" data-cifra="backlog.cerrados" data-cifra-formato="mas-de">Más de 900 mejoras y correcciones ya entregadas</li>
+            <li class="done" data-i18n="stage2.i1" data-cifra="backlog.cerrados" data-cifra-formato="mas-de">Más de 1590 mejoras y correcciones ya entregadas</li>
             <li class="done" data-i18n="stage2.i2">Recuperación automática si algo se detiene</li>
             <li data-i18n="stage2.i3">Revisión automática de cada mejora antes de publicarla</li>
             <li data-i18n="stage2.i4">Prueba de funcionamiento continuo de 24 horas</li>

@@ -96,7 +96,9 @@ candado `fusion`, para que dos corridas no agreguen los mismos números.
   el candado: `git fetch origin master && git merge origin/master`. Choques: en `MEJORAS.md` se
   conservan los cambios de los dos lados (filas, tachados, pendientes); en `docs/producto.json`
   queda el de `medido_en` más nuevo y, si `producto --check` da 1 y esta corrida tiene `cifras`,
-  `--aplicar`. Reponer la Hoja si hace falta. `bash tools/verificar.sh --rapido` (sin
+  `--aplicar`. `en/index.html`, `sitemap.xml` y `robots.txt` no se resuelven a mano: se
+  regeneran con `node tools/prerender.mjs` (si otra corrida cambió `index.html` o `i18n.js`,
+  `prerender --check` lo detecta). Reponer la Hoja si hace falta. `bash tools/verificar.sh --rapido` (sin
   `--en-curso`; con `--sin-producto` si aplica) → `Todo en verde.`; commit; `git push origin
   <rama>`.
 - `mcp__github__merge_pull_request` method `squash`, `commit_title "<título> (#k)"`. Si aun así

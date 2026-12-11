@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en" data-prerender="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Brunell — Cameras that understand what they see</title>
+  <meta name="description" content="Brunell turns the cameras you already have into a system that detects, understands and alerts you when something matters. Everything happens on your own premises, without sending images to the cloud.">
+  <meta name="theme-color" content="#161616">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Brunell — Cameras that understand what they see">
+  <meta property="og:description" content="AI-powered video monitoring that detects, understands and alerts. No cloud, on your own premises.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- prerender:enlaces (lo escribe tools/prerender.mjs) -->
+  <link rel="canonical" href="https://bfigueroa99.github.io/WebPageBrunell/en/">
+  <link rel="alternate" hreflang="es" href="https://bfigueroa99.github.io/WebPageBrunell/">
+  <link rel="alternate" hreflang="en" href="https://bfigueroa99.github.io/WebPageBrunell/en/">
+  <link rel="alternate" hreflang="x-default" href="https://bfigueroa99.github.io/WebPageBrunell/">
+  <!-- /prerender:enlaces -->
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+
+  <link rel="preload" href="../assets/fonts/InterTight-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="../assets/css/sections.css">
+  <script>
+    // Idioma: ?lang= en la URL, si no la última elección guardada, si no el idioma del navegador.
+    // Se decide aquí, antes de pintar, para no mostrar un destello del otro idioma.
+    (function () {
+      var d = document.documentElement, l = null;
+      d.classList.add('js');
+      // en/index.html ya viene traducida (tools/prerender.mjs): su idioma es fijo.
+      if (d.getAttribute('data-prerender')) { d.lang = d.getAttribute('data-prerender'); return; }
+      try { l = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+      if (l !== 'es' && l !== 'en') { try { l = localStorage.getItem('bn-lang'); } catch (e) {} }
+      if (l !== 'es' && l !== 'en') {
+        var n = (navigator.languages && navigator.languages[0]) || navigator.language || 'es';
+        l = /^es\b/i.test(n) ? 'es' : 'en';
+      }
+      d.lang = l;
+      if (l !== 'es') {
+        d.classList.add('i18n-pending');
+        setTimeout(function () { d.classList.remove('i18n-pending'); }, 3000);
+      }
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido" data-i18n="skip">Skip to content</a>
+
+  <!-- Intro cinematográfica: se salta sola si el usuario prefiere menos movimiento -->
+  <div class="intro" aria-hidden="true">
+    <div class="intro__inner">
+      <div class="intro__mark"><span>B</span></div>
+      <ol class="intro__log">
+        <li data-i18n="intro.1">Starting node</li>
+        <li data-i18n="intro.2">Connecting cameras</li>
+        <li data-i18n="intro.3">Analysis online</li>
+      </ol>
+    </div>
+    <div class="intro__bar"><span></span></div>
+  </div>
+
+  <div class="progress" aria-hidden="true"><span></span></div>
+  <div class="cursor" aria-hidden="true"></div>
+
+  <header class="header">
+    <a class="brand" href="#inicio" aria-label="Brunell, back to top" data-i18n-attr="aria-label:brand.aria">
+      <span class="brand__mark">B</span>
+      <span class="brand__name">Brunell</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main" data-i18n-attr="aria-label:nav.aria">
+      <a href="#como-funciona" data-i18n="nav.how">How it works</a>
+      <a href="#dashboards" data-i18n="nav.dashboards">Dashboards</a>
+      <a href="#incidentes" data-i18n="nav.incidents">Incidents</a>
+      <a href="#roadmap" data-i18n="nav.roadmap">Roadmap</a>
+      <a href="#preguntas" data-i18n="nav.faq">FAQ</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.aria">
+      <button type="button" data-lang="es" lang="es" aria-label="Español" aria-pressed="true">ES</button>
+      <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+    </div>
+    <a class="btn btn--small btn--primary header__cta" href="#contacto" data-i18n="cta.header">Request a demo</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">
+      <span class="sr-only">Abrir menú</span><span class="menu-toggle__bars" aria-hidden="true"></span>
+    </button>
+  </header>
+
+  <main id="contenido">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="inicio">
+      <div class="hero__media">
+        <canvas class="scene" data-scene="hero" aria-hidden="true"></canvas>
+        <div class="hero__shade"></div>
+      </div>
+
+      <div class="hud" aria-hidden="true">
+        <span class="hud__corner hud__corner--tl"></span><span class="hud__corner hud__corner--tr"></span>
+        <span class="hud__corner hud__corner--bl"></span><span class="hud__corner hud__corner--br"></span>
+        <div class="hud__row hud__row--top">
+          <span><i class="rec"></i><span data-i18n="hud.cam">REC · CAM 01 · MAIN ENTRANCE</span></span>
+          <span data-clock>00:00:00</span>
+        </div>
+        <div class="hud__row hud__row--bottom">
+          <span><span data-i18n="hud.detect">Detection active</span> · <b data-hero-count>0</b> <span data-i18n="hud.inview">in view</span></span>
+          <span data-i18n="hud.local">Processed locally · no cloud</span>
+        </div>
+      </div>
+
+      <div class="hero__content">
+        <p class="eyebrow" data-reveal data-i18n="hero.eyebrow">Brunell — AI-powered video monitoring</p>
+        <h1 class="hero__title">
+          <span class="line"><span data-i18n="hero.l1">Your cameras</span></span>
+          <span class="line"><span data-i18n="hero.l2">already see it all.</span></span>
+          <span class="line line--accent"><span data-i18n="hero.l3">Now they get it.</span></span>
+        </h1>
+        <p class="hero__lede" data-reveal style="--d: .5s" data-i18n="hero.lede">Brunell turns the cameras you already have into a system that detects, understands and alerts you when something matters. Everything happens on your own premises: not a single image goes to the cloud.</p>
+        <div class="hero__ctas" data-reveal style="--d: .65s">
+          <a class="btn btn--primary" href="#contacto" data-i18n="hero.cta1">Request a demo</a>
+          <a class="btn btn--ghost" href="#como-funciona" data-i18n="hero.cta2">See how it works</a>
+        </div>
+      </div>
+
+      <a class="scroll-cue" href="#manifiesto" aria-label="Keep scrolling" data-i18n-attr="aria-label:scroll.aria">
+        <span data-i18n="scroll.label">Scroll</span><i></i>
+      </a>
+    </section>
+
+    <!-- ============ TICKER ============ -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__track">
+        <span data-i18n="ticker.1">Detects people and vehicles</span><span data-i18n="ticker.2">Follows every path</span><span data-i18n="ticker.3">Counts who comes and goes</span>
+        <span data-i18n="ticker.4">Recognizes risky behavior</span><span data-i18n="ticker.5">Alerts you instantly</span><span data-i18n="ticker.6">Writes its own reports</span>
+        <span data-i18n="ticker.1">Detects people and vehicles</span><span data-i18n="ticker.2">Follows every path</span><span data-i18n="ticker.3">Counts who comes and goes</span>
+        <span data-i18n="ticker.4">Recognizes risky behavior</span><span data-i18n="ticker.5">Alerts you instantly</span><span data-i18n="ticker.6">Writes its own reports</span>
+      </div>
+    </div>
+
+    <!-- ============ MANIFIESTO ============ -->
+    <section class="manifesto" id="manifiesto">
+      <div class="manifesto__sticky">
+        <p class="eyebrow" data-i18n="manifesto.eyebrow">The problem</p>
+        <p class="manifesto__text" data-scrub data-i18n="manifesto.text">A regular camera records hours of footage nobody ever gets to watch. Brunell watches it for you, understands what is happening and speaks up only when it truly matters.</p>
+      </div>
+    </section>
+
+    <!-- ============ CÓMO FUNCIONA (scroll pinneado) ============ -->
+    <section class="story" id="como-funciona" aria-labelledby="story-title">
+      <header class="section-head">
+        <p class="eyebrow" data-reveal data-i18n="story.eyebrow">How it works</p>
+        <h2 id="story-title" class="section-title" data-reveal data-i18n="story.title">From images to answers,<br>in three steps.</h2>
+      </header>
+
+      <div class="story__track">
+        <div class="story__sticky">
+          <div class="story__copy">
+            <div class="story__counter" aria-hidden="true"><span data-step-num>01</span> / 03</div>
+            <div class="story__rail" aria-hidden="true"><span></span></div>
+            <ol class="story__steps">
+              <li class="step is-active" data-step="0">
+                <p class="step__kicker" data-i18n="step1.kicker">Connect</p>
+                <h3 data-i18n="step1.title">Use the cameras you already have.</h3>
+                <p data-i18n="step1.text">Brunell runs on a computer inside your premises and connects to your network cameras. It can even find them on its own. Within minutes you see your whole site on a single screen.</p>
+              </li>
+              <li class="step" data-step="1">
+                <p class="step__kicker" data-i18n="step2.kicker">Understand</p>
+                <h3 data-i18n="step2.title">Every frame, analyzed instantly.</h3>
+                <p data-i18n="step2.text">Artificial intelligence recognizes people and vehicles, follows their path and counts how many come in, go out or stay in each zone you define.</p>
+              </li>
+              <li class="step" data-step="2">
+                <p class="step__kicker" data-i18n="step3.kicker">Alert</p>
+                <h3 data-i18n="step3.title">It speaks up when it matters.</h3>
+                <p data-i18n="step3.text">If someone loiters, falls or gets into a fight, you get the alert right away on your computer, with the clip ready to review or share.</p>
+              </li>
+            </ol>
+          </div>
+
+          <div class="story__stage" data-stage="0" aria-hidden="true">
+            <div class="monitor">
+              <figure class="feed">
+                <canvas class="scene" data-scene="feed" data-layout="plaza" data-seed="11"></canvas>
+                <figcaption data-i18n="feed.1">CAM 01 · Entrance</figcaption>
+              </figure>
+              <figure class="feed feed--suspect">
+                <canvas class="scene" data-scene="feed" data-layout="bodega" data-seed="27" data-suspect="true"></canvas>
+                <figcaption data-i18n="feed.2">CAM 02 · Warehouse</figcaption>
+              </figure>
+              <figure class="feed">
+                <canvas class="scene" data-scene="feed" data-layout="estacionamiento" data-seed="5"></canvas>
+                <figcaption data-i18n="feed.3">CAM 03 · Parking lot</figcaption>
+              </figure>
+              <figure class="feed">
+                <canvas class="scene" data-scene="feed" data-layout="pasillo" data-seed="42"></canvas>
+                <figcaption data-i18n="feed.4">CAM 04 · Hallway</figcaption>
+              </figure>
+            </div>
+            <div class="toast">
+              <span class="toast__icon"></span>
+              <div>
+                <strong data-i18n="toast.title">Loitering detected</strong>
+                <span data-i18n="toast.meta">CAM 02 · Warehouse · just now</span>
+              </div>
+              <span class="toast__cta" data-i18n="toast.cta">View clip</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ INCIDENTES ============ -->
+    <section class="incidents" id="incidentes" aria-labelledby="incidents-title">
+      <header class="section-head section-head--split">
+        <div>
+          <p class="eyebrow" data-reveal data-i18n="incidents.eyebrow">Behavior</p>
+          <h2 id="incidents-title" class="section-title" data-reveal data-i18n="incidents.title">It recognizes situations,<br>not just motion.</h2>
+        </div>
+        <p class="section-lede" data-reveal data-i18n="incidents.lede">A typical system goes off at every shadow. Brunell understands what people are doing and tells everyday activity apart from what needs your attention.</p>
+      </header>
+
+      <div class="incidents__body">
+        <div class="incidents__side">
+        <div class="incidents__tabs" role="tablist" aria-label="Incident types" data-i18n-attr="aria-label:incidents.tabsAria">
+          <button class="itab is-active" role="tab" aria-selected="true" aria-controls="incident-screen" data-scenario="loiter" type="button">
+            <span class="itab__num">01</span>
+            <span class="itab__name" data-i18n="tab1.name">Loitering</span>
+            <span class="itab__desc" data-i18n="tab1.desc">Someone stays too long where they shouldn’t be.</span>
+            <span class="itab__bar"><i></i></span>
+          </button>
+          <button class="itab" role="tab" aria-selected="false" aria-controls="incident-screen" data-scenario="sudden" type="button" tabindex="-1">
+            <span class="itab__num">02</span>
+            <span class="itab__name" data-i18n="tab2.name">Sudden movement</span>
+            <span class="itab__desc" data-i18n="tab2.desc">A sprint or an abrupt movement out of the ordinary.</span>
+            <span class="itab__bar"><i></i></span>
+          </button>
+          <button class="itab" role="tab" aria-selected="false" aria-controls="incident-screen" data-scenario="fall" type="button" tabindex="-1">
+            <span class="itab__num">03</span>
+            <span class="itab__name" data-i18n="tab3.name">Possible fall</span>
+            <span class="itab__desc" data-i18n="tab3.desc">A person falls and doesn’t get up. Every second counts.</span>
+            <span class="itab__bar"><i></i></span>
+          </button>
+          <button class="itab" role="tab" aria-selected="false" aria-controls="incident-screen" data-scenario="fight" type="button" tabindex="-1">
+            <span class="itab__num">04</span>
+            <span class="itab__name" data-i18n="tab4.name">Altercation</span>
+            <span class="itab__desc" data-i18n="tab4.desc">Two people in a physical confrontation.</span>
+            <span class="itab__bar"><i></i></span>
+          </button>
+        </div>
+        <p class="incidents__more" data-i18n="incidents.more">It also recognizes crowding, fast movement and sudden changes of direction.</p>
+        </div>
+
+        <div class="incidents__screen" id="incident-screen" role="tabpanel" aria-label="Simulation of the selected incident" data-i18n-attr="aria-label:screen.aria">
+          <canvas class="scene" data-scene="incident" aria-hidden="true"></canvas>
+          <div class="screen-hud" aria-hidden="true">
+            <span><i class="rec"></i><span data-i18n="screen.cam">CAM 03 · Inner courtyard</span></span>
+            <span class="screen-hud__status" data-incident-status>Observando</span>
+          </div>
+          <p class="incidents__note" data-i18n="screen.note">Illustrative simulation</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DASHBOARDS Y REPORTES ============ -->
+    <!-- Todo lo que muestra esta sección existe hoy en la app (pestañas Dashboard, Detalle,
+         Incidentes y Reportes). Las cifras de la ventana son de ejemplo. -->
+    <section class="dashboards" id="dashboards" aria-labelledby="dash-title">
+      <header class="section-head section-head--split">
+        <div>
+          <p class="eyebrow" data-reveal data-i18n="dash.eyebrow">Available today · Dashboards</p>
+          <h2 id="dash-title" class="section-title" data-reveal data-i18n="dash.title">Everything that happens,<br>on a single screen.</h2>
+        </div>
+        <p class="section-lede" data-reveal data-i18n="dash.lede">Panels that update themselves so you know what is happening right now, and reports to understand what happened. No spreadsheets, no hours of footage.</p>
+      </header>
+
+      <div class="dash" data-reveal>
+        <div class="dash__tabs" role="tablist" aria-label="Panel views" data-i18n-attr="aria-label:dash.tabsAria">
+          <button class="dtab" role="tab" type="button" aria-selected="true" aria-controls="dview-general" id="dtab-general" data-view="general"><span class="dtab__dot"></span><span data-i18n="dash.tab1">Dashboard</span></button>
+          <button class="dtab" role="tab" type="button" aria-selected="false" aria-controls="dview-detail" id="dtab-detail" data-view="detail" tabindex="-1"><span class="dtab__dot"></span><span data-i18n="dash.tab2">Camera detail</span></button>
+          <button class="dtab" role="tab" type="button" aria-selected="false" aria-controls="dview-incidents" id="dtab-incidents" data-view="incidents" tabindex="-1"><span class="dtab__dot"></span><span data-i18n="dash.tab3">Incidents</span></button>
+          <button class="dtab" role="tab" type="button" aria-selected="false" aria-controls="dview-reports" id="dtab-reports" data-view="reports" tabindex="-1"><span class="dtab__dot"></span><span data-i18n="dash.tab4">Reports</span></button>
+        </div>
+
+        <div class="dash__window">
+          <div class="dash__bar" aria-hidden="true">
+            <span class="dash__logo">B</span>
+            <span class="dash__title">Brunell</span>
+            <span class="dash__online"><i></i><span data-i18n="dash.online">Online</span></span>
+            <span class="dash__bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><b>3</b></span>
+          </div>
+
+          <div class="dash__body">
+            <!-- Dashboard: totales y una fila por cámara, en vivo -->
+            <div class="dview is-active" id="dview-general" role="tabpanel" aria-labelledby="dtab-general">
+              <div class="kpis">
+                <div class="kpi"><span class="kpi__value" data-kpi="4">4</span><span class="kpi__label" data-i18n="kpi.cams">Cameras</span></div>
+                <div class="kpi kpi--ok"><span class="kpi__value" data-kpi="4">4</span><span class="kpi__label" data-i18n="kpi.active">Active</span></div>
+                <div class="kpi"><span class="kpi__value" data-kpi="6">6</span><span class="kpi__label" data-i18n="kpi.zones">Zones</span></div>
+                <div class="kpi kpi--alert"><span class="kpi__value" data-kpi="23">23</span><span class="kpi__label" data-i18n="kpi.events">Events</span></div>
+              </div>
+              <div class="panels">
+                <div class="panel">
+                  <div class="panel__head"><span class="panel__title" data-i18n="panel.cameras">Cameras</span><span class="panel__meta" data-i18n="panel.live">Live</span></div>
+                  <div class="rows">
+                    <div class="row"><span class="cam-dot">01</span><span class="row__name"><span data-i18n="cam.1">Main entrance</span><small data-i18n="cam.1m">312 in · 298 out · 14 in zone</small></span><span class="badge badge--ok" data-i18n="badge.active">Active</span></div>
+                    <div class="row"><span class="cam-dot">02</span><span class="row__name"><span data-i18n="cam.2">Warehouse</span><small data-i18n="cam.2m">Loitering in zone B · 4 min ago</small></span><span class="badge badge--alert" data-i18n="badge.alert">Alert</span></div>
+                    <div class="row"><span class="cam-dot">03</span><span class="row__name"><span data-i18n="cam.3">Parking lot</span><small data-i18n="cam.3m">84 in · 79 out · 5 in zone</small></span><span class="badge badge--ok" data-i18n="badge.active">Active</span></div>
+                    <div class="row"><span class="cam-dot">04</span><span class="row__name"><span data-i18n="cam.4">Hallway</span><small data-i18n="cam.4m">All quiet</small></span><span class="badge badge--ok" data-i18n="badge.active">Active</span></div>
+                  </div>
+                </div>
+                <div class="panel">
+                  <div class="panel__head"><span class="panel__title" data-i18n="panel.occupancy">Occupancy by zone</span><span class="panel__meta" data-i18n="panel.now">Now</span></div>
+                  <div class="hbars">
+                    <div class="hbar" style="--v: 82%"><span data-i18n="zone.1">Main entrance</span><b>14</b><i></i></div>
+                    <div class="hbar" style="--v: 56%"><span data-i18n="zone.2">Parking lot</span><b>5</b><i></i></div>
+                    <div class="hbar hbar--alert" style="--v: 34%"><span data-i18n="zone.3">Warehouse · zone B</span><b>2</b><i></i></div>
+                    <div class="hbar" style="--v: 12%"><span data-i18n="zone.4">Hallway</span><b>1</b><i></i></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Detalle por cámara: detecciones por hora, entradas y salidas, hora más activa -->
+            <div class="dview" id="dview-detail" role="tabpanel" aria-labelledby="dtab-detail">
+              <div class="kpis kpis--plain">
+                <div class="kpi"><span class="kpi__value" data-kpi="7">7</span><span class="kpi__label" data-i18n="kpi.now">In view now</span></div>
+                <div class="kpi"><span class="kpi__value" data-kpi="31">31</span><span class="kpi__label" data-i18n="kpi.peak">Today’s peak</span></div>
+                <div class="kpi"><span class="kpi__value">17:00</span><span class="kpi__label" data-i18n="kpi.busiest">Busiest hour</span></div>
+                <div class="kpi"><span class="kpi__value" data-kpi="2">2</span><span class="kpi__label" data-i18n="kpi.loiter">Loitering</span></div>
+              </div>
+              <div class="panels">
+                <div class="panel">
+                  <div class="panel__head"><span class="panel__title" data-i18n="panel.byhour">Detections per hour</span><span class="panel__meta" data-i18n="panel.cam1">CAM 01 · Entrance</span></div>
+                  <svg class="chart" viewBox="0 0 520 190" data-chart='{"a":[4,2,1,1,2,6,18,42,66,58,47,52,71,63,49,55,68,80,74,52,33,21,12,7],"b":[1,1,0,0,1,3,9,19,24,20,15,16,22,19,15,17,23,28,25,16,10,6,3,2]}' aria-hidden="true"></svg>
+                  <div class="chart__legend"><span><i></i><span data-i18n="legend.people">People</span></span><span><i class="ok"></i><span data-i18n="legend.vehicles">Vehicles</span></span></div>
+                </div>
+                <div class="panel">
+                  <div class="panel__head"><span class="panel__title" data-i18n="panel.inout">Entries and exits</span><span class="panel__meta" data-i18n="panel.today">Today</span></div>
+                  <div class="vbars" data-vbars='[[12,4],[38,9],[64,22],[52,30],[45,41],[70,48],[58,62],[40,55],[66,49],[74,70],[36,68],[18,44]]' data-labels='["8","9","10","11","12","13","14","15","16","17","18","19"]'></div>
+                  <div class="chart__legend"><span><i></i><span data-i18n="legend.in">Entries</span></span><span><i class="ok"></i><span data-i18n="legend.out">Exits</span></span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Incidentes: con miniatura, filtro por cámara y tipo, CSV y clip -->
+            <div class="dview" id="dview-incidents" role="tabpanel" aria-labelledby="dtab-incidents">
+              <div class="panels">
+                <div class="panel">
+                  <div class="panel__head"><span class="panel__title" data-i18n="panel.recent">Recent incidents</span><span class="badge badge--brand" data-i18n="panel.csv">Export CSV</span></div>
+                  <div class="rows">
+                    <div class="row"><span class="thumb"></span><span class="row__name"><span data-i18n="inc.1">Loitering</span><small data-i18n="inc.1m">Warehouse · 4 min ago · clip available</small></span><span class="badge badge--alert">82%</span></div>
+                    <div class="row"><span class="thumb"></span><span class="row__name"><span data-i18n="inc.2">Possible fall</span><small data-i18n="inc.2m">Parking lot · 38 min ago</small></span><span class="badge badge--alert">74%</span></div>
+                    <div class="row"><span class="thumb"></span><span class="row__name"><span data-i18n="inc.5">Crowding</span><small data-i18n="inc.5m">Main entrance · 1 h ago</small></span><span class="badge badge--alert">77%</span></div>
+                    <div class="row"><span class="thumb"></span><span class="row__name"><span data-i18n="inc.3">Sudden movement</span><small data-i18n="inc.3m">Hallway · 2 h ago</small></span><span class="badge badge--alert">71%</span></div>
+                  </div>
+                </div>
+                <div class="panel">
+                  <div class="panel__head"><span class="panel__title" data-i18n="panel.bytype">By type</span><span class="panel__meta" data-i18n="panel.week">Last 7 days</span></div>
+                  <div class="hbars">
+                    <div class="hbar hbar--alert" style="--v: 90%"><span data-i18n="inc.1">Loitering</span><b>9</b><i></i></div>
+                    <div class="hbar hbar--alert" style="--v: 60%"><span data-i18n="inc.5">Crowding</span><b>6</b><i></i></div>
+                    <div class="hbar hbar--alert" style="--v: 50%"><span data-i18n="inc.3">Sudden movement</span><b>5</b><i></i></div>
+                    <div class="hbar hbar--alert" style="--v: 30%"><span data-i18n="inc.2">Possible fall</span><b>3</b><i></i></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Reportes: a pedido (PDF/CSV) y programados (por correo, con CSV adjunto) -->
+            <div class="dview" id="dview-reports" role="tabpanel" aria-labelledby="dtab-reports">
+              <div class="report-list">
+                <div class="report"><span class="report__icon">CSV</span><span class="report__name"><span data-i18n="rep.1">Daily summary</span><small data-i18n="rep.1m">Every day · 07:00 · by email</small></span><span class="badge badge--ok" data-i18n="badge.sent">Sent</span></div>
+                <div class="report"><span class="report__icon">CSV</span><span class="report__name"><span data-i18n="rep.2">Night shift · behavior</span><small data-i18n="rep.2m">Every day · only 20:00 to 06:00 · by email</small></span><span class="badge badge--brand" data-i18n="badge.scheduled">Scheduled</span></div>
+                <div class="report"><span class="report__icon">CSV</span><span class="report__name"><span data-i18n="rep.3">Weekly traffic flow</span><small data-i18n="rep.3m">Every Monday · by email</small></span><span class="badge badge--brand" data-i18n="badge.scheduled">Scheduled</span></div>
+                <div class="report"><span class="report__icon">PDF</span><span class="report__name"><span data-i18n="rep.4">Zone activity · September</span><small data-i18n="rep.4m">On demand · 4 cameras · September 1–30</small></span><span class="badge badge--brand" data-i18n="badge.download">Download</span></div>
+              </div>
+            </div>
+
+            <p class="dash__note" data-i18n="dash.note">Sample data</p>
+          </div>
+        </div>
+
+        <!-- Las 10 vistas reales de la app -->
+        <div class="views" data-reveal>
+          <span class="views__label" data-i18n="views.label">10 views, all live:</span>
+          <span data-i18n="views.1">Cameras</span><span data-i18n="views.2">Dashboard</span><span data-i18n="views.3">Detail</span><span data-i18n="views.4">Reports</span><span data-i18n="views.5">Incidents</span><span data-i18n="views.6">Heat map</span><span data-i18n="views.7">Multi-camera</span><span data-i18n="views.8">Tracking</span><span data-i18n="views.9">System health</span><span data-i18n="views.10">Administration</span>
+        </div>
+      </div>
+
+      <div class="reports">
+        <div class="reports__copy">
+          <p class="eyebrow" data-reveal data-i18n="reports.eyebrow">Available today · Reports</p>
+          <h3 class="reports__title" data-reveal data-i18n="reports.headline">Reports ready to share, with nothing to put together by hand.</h3>
+          <p class="section-lede" data-reveal data-i18n="reports.lede">Pick the dates and cameras, and view them on screen with charts or download them as PDF or CSV. You can also schedule them daily, weekly or monthly, even for a single shift, and get them in the inbox you choose.</p>
+          <div class="reports__ways" data-reveal>
+            <span data-i18n="reports.way1">On demand, with charts</span>
+            <span data-i18n="reports.way2">PDF and CSV</span>
+            <span data-i18n="reports.way3">Daily, weekly or monthly</span>
+            <span data-i18n="reports.way4">Per shift</span>
+            <span data-i18n="reports.way5">By email</span>
+          </div>
+        </div>
+        <div class="reports__types">
+          <div class="rtype" data-reveal><b data-i18n="rtype.1">Detections</b><span data-i18n="rtype.1d">How many people, vehicles and objects each camera saw.</span></div>
+          <div class="rtype" data-reveal style="--d:.05s"><b data-i18n="rtype.2">Behavior</b><span data-i18n="rtype.2d">Loitering, falls, sprints and crowding, with date and camera.</span></div>
+          <div class="rtype" data-reveal style="--d:.1s"><b data-i18n="rtype.3">Zone activity</b><span data-i18n="rtype.3d">Entries, exits and occupancy for every zone you defined.</span></div>
+          <div class="rtype" data-reveal style="--d:.15s"><b data-i18n="rtype.4">Traffic flow</b><span data-i18n="rtype.4d">Movement hour by hour, to spot your peak times.</span></div>
+          <div class="rtype" data-reveal style="--d:.2s"><b data-i18n="rtype.5">Occupancy</b><span data-i18n="rtype.5d">Peak and average number of people in each space.</span></div>
+          <div class="rtype" data-reveal style="--d:.25s"><b data-i18n="rtype.6">General summary</b><span data-i18n="rtype.6d">The highlights of the period, on a single page.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CAPACIDADES (bento) ============ -->
+    <section class="capabilities" id="capacidades" aria-labelledby="cap-title">
+      <header class="section-head section-head--split">
+        <div>
+          <p class="eyebrow" data-reveal data-i18n="cap.eyebrow">Capabilities</p>
+          <h2 id="cap-title" class="section-title" data-reveal data-i18n="cap.title">One platform.<br>Everything under control.</h2>
+        </div>
+        <p class="section-lede" data-reveal data-i18n="cap.lede">Built for the people who look after a place: shops, warehouses, buildings, schools or homes. No confusing screens, no endless setup.</p>
+      </header>
+
+      <div class="bento">
+        <article class="card card--heat" data-reveal>
+          <div class="card__visual card__visual--canvas">
+            <canvas class="scene" data-scene="heat" aria-hidden="true"></canvas>
+          </div>
+          <div class="card__body">
+            <p class="card__kicker" data-i18n="heat.kicker">Heat map</p>
+            <h3 data-i18n="heat.title">See where people move.</h3>
+            <p data-i18n="heat.text">Visualize the busiest areas of each camera over the last 24 hours, 7 or 30 days, and make decisions with real information about your space.</p>
+          </div>
+        </article>
+
+        <article class="card card--wide" data-reveal style="--d:.08s">
+          <div class="card__body">
+            <p class="card__kicker" data-i18n="multi.kicker">Multi-camera</p>
+            <h3 data-i18n="multi.title">The same person, from camera to camera.</h3>
+            <p data-i18n="multi.text">It recognizes anyone who shows up on two or more cameras and shows you their path: where they were, when they first appeared and when they were last seen.</p>
+          </div>
+          <div class="trail" aria-hidden="true">
+            <span class="trail__id">ID 0417</span>
+            <ol class="trail__stops">
+              <li><i></i><b>CAM 01</b><span data-i18n="multi.stop1">Entrance · 14:02</span></li>
+              <li><i></i><b>CAM 03</b><span data-i18n="multi.stop2">Parking lot · 14:05</span></li>
+              <li><i></i><b>CAM 02</b><span data-i18n="multi.stop3">Warehouse · 14:09</span></li>
+            </ol>
+          </div>
+        </article>
+
+        <article class="card" data-reveal style="--d:.12s">
+          <div class="mini-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="card__body">
+            <p class="card__kicker" data-i18n="track.kicker">Tracking</p>
+            <h3 data-i18n="track.title">How long everyone stays.</h3>
+            <p data-i18n="track.text">It follows every person and vehicle in view and works out how long they stay and how fast they move.</p>
+          </div>
+        </article>
+
+        <article class="card" data-reveal style="--d:.16s">
+          <div class="rule" aria-hidden="true">
+            <span data-i18n="rule.who">Person</span><span data-i18n="rule.where">in Warehouse</span><span data-i18n="rule.when">22:00 – 06:00</span><span class="rule__then" data-i18n="rule.then">Alert</span>
+          </div>
+          <div class="card__body">
+            <p class="card__kicker" data-i18n="rules.kicker">Alert rules</p>
+            <h3 data-i18n="rules.title">You decide what alerts you.</h3>
+            <p data-i18n="rules.text">Pick the zone, the schedule and the type of event. Everything else stays quiet.</p>
+          </div>
+        </article>
+
+        <article class="card card--half" data-reveal>
+          <div class="chips" aria-hidden="true"><span data-i18n="roles.admin">Administrator</span><span data-i18n="roles.operator">Operator</span><span data-i18n="roles.viewer">User</span></div>
+          <div class="card__body">
+            <p class="card__kicker" data-i18n="roles.kicker">Access</p>
+            <h3 data-i18n="roles.title">Everyone sees only their part.</h3>
+            <p data-i18n="roles.text">You decide who configures, who operates and who can only watch.</p>
+          </div>
+        </article>
+
+        <article class="card card--half" data-reveal style="--d:.06s">
+          <div class="link-pill" aria-hidden="true"><span data-i18n="share.pill">clip · incident</span><b data-i18n="share.expires">expires in 60 min</b></div>
+          <div class="card__body">
+            <p class="card__kicker" data-i18n="share.kicker">Sharing</p>
+            <h3 data-i18n="share.title">Share without exposing.</h3>
+            <p data-i18n="share.text">Send an incident clip with a link that expires on its own and that you can revoke anytime.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ PRIVACIDAD ============ -->
+    <section class="privacy" id="privacidad" aria-labelledby="privacy-title">
+      <div class="privacy__grid">
+        <div class="privacy__copy">
+          <p class="eyebrow" data-reveal data-i18n="privacy.eyebrow">Privacy by design</p>
+          <h2 id="privacy-title" class="section-title" data-reveal data-i18n="privacy.title">What happens on your premises stays on your premises.</h2>
+          <p class="section-lede" data-reveal data-i18n="privacy.lede">Brunell runs inside your network. Images are analyzed on your own computer and nothing goes out to the internet unless you decide so.</p>
+          <ul class="checklist">
+            <li data-reveal data-i18n="privacy.check1">Works even without an internet connection.</li>
+            <li data-reveal style="--d:.08s" data-i18n="privacy.check2">Your images never pass through third-party servers.</li>
+            <li data-reveal style="--d:.16s" data-i18n="privacy.check3">Every access protected, with per-person permissions.</li>
+          </ul>
+        </div>
+
+        <div class="privacy__diagram" data-reveal aria-hidden="true">
+          <svg viewBox="0 0 480 420" class="diagram">
+            <defs>
+              <radialGradient id="nodeGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#667eea" stop-opacity=".45"/>
+                <stop offset="100%" stop-color="#764ba2" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <!-- nube tachada -->
+            <g class="diagram__cloud">
+              <path d="M196 70c-14 0-25-10-25-23s11-23 25-23c4-14 17-23 32-23 17 0 31 12 33 28 13 1 23 10 23 22 0 12-11 21-24 21z" />
+              <line x1="176" y1="88" x2="292" y2="4" />
+              <text x="230" y="112" text-anchor="middle" data-i18n="diagram.cloud">External cloud</text>
+            </g>
+            <line class="diagram__blocked" x1="240" y1="196" x2="240" y2="124"/>
+
+            <!-- cámaras -->
+            <g class="diagram__cam" transform="translate(28 168)"><rect width="56" height="34" rx="7"/><circle cx="28" cy="17" r="8"/><text x="28" y="56" text-anchor="middle">CAM 01</text></g>
+            <g class="diagram__cam" transform="translate(28 248)"><rect width="56" height="34" rx="7"/><circle cx="28" cy="17" r="8"/><text x="28" y="56" text-anchor="middle">CAM 02</text></g>
+            <g class="diagram__cam" transform="translate(28 328)"><rect width="56" height="34" rx="7"/><circle cx="28" cy="17" r="8"/><text x="28" y="56" text-anchor="middle">CAM 03</text></g>
+
+            <!-- flujos -->
+            <path class="diagram__flow" d="M86 185 C150 185 150 250 190 262"/>
+            <path class="diagram__flow" d="M86 265 C140 265 150 268 190 270"/>
+            <path class="diagram__flow" d="M86 345 C150 345 150 290 190 278"/>
+            <path class="diagram__flow diagram__flow--out" d="M290 270 L392 270"/>
+
+            <!-- nodo -->
+            <circle cx="240" cy="270" r="110" fill="url(#nodeGlow)"/>
+            <g class="diagram__node">
+              <rect x="190" y="220" width="100" height="100" rx="18"/>
+              <text x="240" y="276" text-anchor="middle" class="diagram__node-b">B</text>
+              <text x="240" y="346" text-anchor="middle" data-i18n="diagram.node">Your computer</text>
+            </g>
+
+            <!-- pantalla -->
+            <g class="diagram__screen" transform="translate(394 248)"><rect width="66" height="44" rx="5"/><line x1="20" y1="54" x2="46" y2="54"/><text x="33" y="76" text-anchor="middle" data-i18n="diagram.monitor">Monitor</text></g>
+
+            <!-- borde de "tu red" -->
+            <rect class="diagram__perimeter" x="8" y="146" width="464" height="268" rx="22"/>
+            <text class="diagram__perimeter-label" x="24" y="140" data-i18n="diagram.network">Your network</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CIFRAS ============ -->
+    <section class="figures" aria-label="Brunell in numbers" data-i18n-attr="aria-label:figures.aria">
+      <div class="figure" data-reveal><span class="figure__num" data-count="100" data-suffix="%">100%</span><span class="figure__label" data-i18n="fig1">of the analysis happens on your own computer</span></div>
+      <div class="figure" data-reveal style="--d:.08s"><span class="figure__num" data-count="7">7</span><span class="figure__label" data-i18n="fig2">types of behavior it recognizes</span></div>
+      <div class="figure" data-reveal style="--d:.16s"><span class="figure__num" data-count="3">3</span><span class="figure__label" data-i18n="fig3">access levels for your team</span></div>
+    </section>
+
+    <!-- ============ ROADMAP ============ -->
+    <!-- Cifras: las escribe node tools/producto.mjs --aplicar desde scripts/loop_progress.sh de Brunell_Node (docs/producto.json). A mano quedan sólo 3× (meta M1 del plan: 8→24 cámaras) y --now. -->
+    <section class="roadmap" id="roadmap" aria-labelledby="roadmap-title">
+      <header class="section-head section-head--split">
+        <div>
+          <p class="eyebrow" data-reveal data-i18n="roadmap.eyebrow">Roadmap · December 2026</p>
+          <h2 id="roadmap-title" class="section-title" data-reveal data-i18n="roadmap.title">What we’ve achieved.<br>What’s next.</h2>
+        </div>
+        <p class="section-lede" data-reveal data-i18n="roadmap.lede">Brunell moves forward in stages: first a complete platform, now stability and scale, and then reaching more places just as easily.</p>
+      </header>
+
+      <div class="roadmap__summary">
+        <div class="rsum" data-reveal><span class="rsum__num" data-count="87" data-suffix="%" data-cifra="backlog.pct">87%</span><span data-i18n="rsum.1">of the current plan is already complete</span></div>
+        <div class="rsum" data-reveal style="--d:.08s"><span class="rsum__num" data-count="1600" data-cifra="backlog.cerrados">1600</span><span data-i18n="rsum.2">improvements and fixes delivered</span></div>
+        <div class="rsum" data-reveal style="--d:.16s"><span class="rsum__num" data-count="3" data-suffix="×">3×</span><span data-i18n="rsum.3">more cameras per computer: the goal of the current stage</span></div>
+      </div>
+
+      <div class="timeline" style="--now: 58%">
+        <div class="timeline__rail" aria-hidden="true"><span></span><em class="timeline__now" data-i18n="roadmap.now">Today</em></div>
+
+        <article class="stage stage--done" data-fase="2" data-reveal>
+          <span class="stage__dot" aria-hidden="true"></span>
+          <span class="stage__status" data-i18n="stage.done">Completed</span>
+          <h3 data-i18n="stage1.title">Complete platform</h3>
+          <div class="stage__progress"><i style="--p: 100%"></i><small data-i18n="stage1.progress">9 of 9 goals</small></div>
+          <ul>
+            <li class="done" data-i18n="stage1.i1">Instant on-screen alerts</li>
+            <li class="done" data-i18n="stage1.i2">Dashboards, reports and incidents with clips</li>
+            <li class="done" data-i18n="stage1.i3">Automatic discovery of cameras on your network</li>
+            <li class="done" data-i18n="stage1.i4">Per-person access, in Spanish and English</li>
+            <li class="done" data-i18n="stage1.i5">Connection to other systems, when you turn it on</li>
+          </ul>
+        </article>
+
+        <article class="stage stage--now" data-fase="0" data-reveal style="--d:.08s">
+          <span class="stage__dot" aria-hidden="true"></span>
+          <span class="stage__status" data-i18n="stage.now">In progress</span>
+          <h3 data-i18n="stage2.title">Stability</h3>
+          <div class="stage__progress"><i style="--p: 87%"></i><small data-i18n="stage2.progress">7 of 8 goals</small></div>
+          <ul>
+            <li class="done" data-i18n="stage2.i1" data-cifra="backlog.cerrados" data-cifra-formato="mas-de">More than 1590 improvements and fixes already delivered</li>
+            <li class="done" data-i18n="stage2.i2">Automatic recovery if something stops</li>
+            <li data-i18n="stage2.i3">Automatic review of every improvement before release</li>
+            <li data-i18n="stage2.i4">A 24-hour continuous operation test</li>
+          </ul>
+        </article>
+
+        <article class="stage stage--now" data-fase="1" data-reveal style="--d:.16s">
+          <span class="stage__dot" aria-hidden="true"></span>
+          <span class="stage__status" data-i18n="stage.now">In progress</span>
+          <h3 data-i18n="stage3.title">More cameras per computer</h3>
+          <div class="stage__progress"><i style="--p: 71%"></i><small data-i18n="stage3.progress">5 of 7 goals</small></div>
+          <ul>
+            <li class="done" data-i18n="stage3.i1">Measuring how many cameras each computer can handle</li>
+            <li data-i18n="stage3.i2">Going from 8 recommended cameras to 24 per computer</li>
+            <li data-i18n="stage3.i3">Up to 48 on computers with a graphics card, using it by default</li>
+          </ul>
+        </article>
+
+        <article class="stage stage--next" data-fase="3" data-reveal style="--d:.24s">
+          <span class="stage__dot" aria-hidden="true"></span>
+          <span class="stage__status" data-i18n="stage.next">Next</span>
+          <h3 data-i18n="stage4.title">Reaching more places</h3>
+          <div class="stage__progress"><i style="--p: 60%"></i><small data-i18n="stage4.progress">3 of 5 goals</small></div>
+          <ul>
+            <li class="done" data-i18n="stage4.i1">Single-step installation</li>
+            <li class="done" data-i18n="stage4.i2">Demo mode and an English guide</li>
+            <li data-i18n="stage4.i3">Official releases, ready to download</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="horizon" data-reveal>
+        <p class="horizon__label" data-i18n="horizon.label">On the horizon</p>
+        <ul class="horizon__list">
+          <li data-i18n="horizon.1">License plate reading</li>
+          <li data-i18n="horizon.2">Smoother live video</li>
+          <li data-i18n="horizon.3">Search in your own words, right from the screen</li>
+          <li data-i18n="horizon.4">Sound detection</li>
+          <li data-i18n="horizon.5">Fire and smoke</li>
+          <li data-i18n="horizon.6">Vehicle color</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="faq" id="preguntas" aria-labelledby="faq-title">
+      <header class="section-head">
+        <p class="eyebrow" data-reveal data-i18n="faq.eyebrow">FAQ</p>
+        <h2 id="faq-title" class="section-title" data-reveal data-i18n="faq.title">What people usually ask us.</h2>
+      </header>
+      <div class="faq__list">
+        <details data-reveal>
+          <summary data-i18n="faq1.q">Do I need internet to use it?</summary>
+          <div class="faq__answer"><p data-i18n="faq1.a">No. Brunell works inside your network, even offline. Only if you turn it on can it send alerts outside or connect to other systems.</p></div>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="faq2.q">Does it work with the cameras I already have?</summary>
+          <div class="faq__answer"><p data-i18n="faq2.a">It works with standard network (IP) cameras, the most common kind in businesses, buildings and homes. It can also find them automatically on your network.</p></div>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="faq3.q">Where are the images stored?</summary>
+          <div class="faq__answer"><p data-i18n="faq3.a">On your own computer. Images are never uploaded to the cloud or passed through third-party servers.</p></div>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="faq5.q">Who can see the cameras?</summary>
+          <div class="faq__answer"><p data-i18n="faq5.a">Only the people you authorize. There are three access levels, administrator, operator and read-only user, so everyone sees and does only what they should.</p></div>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="faq8.q">Can I get reports automatically?</summary>
+          <div class="faq__answer"><p data-i18n="faq8.a">Yes. Schedule them daily, weekly or monthly, at the time you want, and they reach the inbox of the people you choose once email sending is set up. You can also download them as PDF or CSV whenever you need.</p></div>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="faq7.q">What language is it in?</summary>
+          <div class="faq__answer"><p data-i18n="faq7.a">Spanish and English. Switch with one click, without losing what you’re looking at.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ CTA FINAL ============ -->
+    <section class="cta" id="contacto" aria-labelledby="cta-title">
+      <div class="cta__media" aria-hidden="true">
+        <canvas class="scene" data-scene="feed" data-layout="pasillo" data-seed="77" data-overlays="true"></canvas>
+      </div>
+      <div class="cta__content">
+        <p class="eyebrow" data-reveal>Brunell</p>
+        <h2 id="cta-title" class="cta__title" data-reveal data-i18n="cta.title">See what your cameras<br>aren’t telling you.</h2>
+        <!-- Cambia el correo de destino en este enlace (mailto:tu@correo.cl?subject=...).
+             El asunto se traduce solo según el idioma; el destinatario no se toca. -->
+        <a class="btn btn--primary btn--large" data-reveal data-i18n="cta.button" data-i18n-subject="cta.subject" href="mailto:?subject=I%E2%80%99d%20like%20to%20learn%20more%20about%20Brunell">Request a demo</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__brand">
+      <span class="brand__mark">B</span>
+      <span>Brunell</span>
+    </div>
+    <nav class="footer__nav" aria-label="Footer" data-i18n-attr="aria-label:footer.aria">
+      <a href="#como-funciona" data-i18n="nav.how">How it works</a>
+      <a href="#dashboards" data-i18n="nav.dashboards">Dashboards</a>
+      <a href="#incidentes" data-i18n="nav.incidents">Incidents</a>
+      <a href="#capacidades" data-i18n="nav.capabilities">Capabilities</a>
+      <a href="#privacidad" data-i18n="nav.privacy">Privacy</a>
+      <a href="#roadmap" data-i18n="nav.roadmap">Roadmap</a>
+      <a href="#preguntas" data-i18n="nav.faq">FAQ</a>
+    </nav>
+    <p class="footer__legal">© <span data-year>2026</span> <span data-i18n="footer.legal">Brunell. Smart, local and private video monitoring.</span></p>
+  </footer>
+
+  <script src="../assets/js/i18n.js" defer></script>
+  <script src="../assets/js/scene.js" defer></script>
+  <script src="../assets/js/main.js" defer></script>
+</body>
+</html>

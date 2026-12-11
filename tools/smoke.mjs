@@ -285,6 +285,20 @@ console.log('Escritorio sin ?lang, locale es-CL');
   await page.context().close();
 }
 
+console.log('Escritorio sin JavaScript, /en/ (prerender)');
+{
+  const page = await abrir({ ...escritorio, javaScriptEnabled: false });
+  await step(page, 'en/ sin JS: título, idioma y textos en inglés', async () => {
+    await page.goto(`${base}/en/`);
+    await page.waitForLoadState('load');
+    const r = await page.evaluate(() => ({ lang: document.documentElement.lang, titulo: document.title, salto: document.querySelector('.skip-link').textContent.trim() }));
+    if (r.lang !== 'en') throw new Error(`html[lang] = ${r.lang}`);
+    if (!/^Brunell — Cameras/.test(r.titulo)) throw new Error(`título «${r.titulo}»`);
+    if (r.salto !== 'Skip to content') throw new Error(`enlace de salto «${r.salto}»`);
+  });
+  await page.context().close();
+}
+
 await browser.close();
 server.close();
 

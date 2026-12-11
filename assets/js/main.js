@@ -13,7 +13,9 @@
   // El español es el texto original del HTML; el inglés vive en i18n.js.
   // El idioma inicial ya lo decidió el script del <head> (html[lang]).
   const I18N = window.BrunellI18n || { en: {}, es: {} };
-  let lang = root.lang === 'en' ? 'en' : 'es';
+  // En una página prerenderizada (en/index.html) el HTML ya está en su idioma: el otro es otra URL.
+  const fija = root.dataset.prerender || null;
+  let lang = fija || (root.lang === 'en' ? 'en' : 'es');
   const tr = (key) => {
     const d = I18N[lang] || {};
     return d[key] != null ? d[key] : null;
@@ -69,6 +71,12 @@
   // Cambio con un breve fundido a negro, como un corte de cámara.
   function switchLang(next) {
     if (next === lang) return;
+    if (fija) {
+      // Desde en/ al español: la página base, recordando la elección como lo hace applyLang.
+      try { localStorage.setItem('bn-lang', next); } catch (e) { /* sin almacenamiento */ }
+      location.href = new URL(`../?lang=${next}${location.hash}`, location.href).href;
+      return;
+    }
     if (reduce) { applyLang(next, true); return; }
     root.classList.add('lang-fade');
     setTimeout(() => {

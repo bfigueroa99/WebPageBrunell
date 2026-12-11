@@ -114,6 +114,9 @@ function revisarHtml(ruta) {
   const original = readFileSync(ruta, 'utf8');
   // Los comentarios se vacían conservando los saltos de línea, así las líneas siguen valiendo.
   const html = original.replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, ' '));
+  // en/index.html (tools/prerender.mjs) ya trae el inglés: las claves se validan, pero no se
+  // compara su texto con el de en (sería igual siempre); que coincida lo vigila prerender --check.
+  const prerender = /<html\b[^>]*\sdata-prerender=/i.test(html);
   const ids = new Map();
   const anclas = [];
   const pila = [];              // elementos abiertos: { nombre, i18n: {clave, línea, fin} | null }
@@ -132,7 +135,7 @@ function revisarHtml(ruta) {
       if (idx < 0) continue;
       const cerrados = pila.splice(idx);
       for (const p of cerrados) {
-        if (p.i18n) usadas.get(p.i18n.clave).push({ archivo, linea: p.i18n.linea, es: html.slice(p.i18n.fin, m.index).trim() });
+        if (p.i18n) usadas.get(p.i18n.clave).push({ archivo, linea: p.i18n.linea, es: prerender ? null : html.slice(p.i18n.fin, m.index).trim() });
       }
       continue;
     }
@@ -151,7 +154,8 @@ function revisarHtml(ruta) {
       revisarLocal(archivo, l, attrs.src, baseDir, 'src');
     }
     if (attrs.href != null) {
-      if (nombre === 'link') revisarHost(archivo, l, attrs.href, '<link href>');
+      // canonical y alternate (hreflang) nombran la URL pública; el navegador no las pide.
+      if (nombre === 'link' && !/^(canonical|alternate)$/i.test(attrs.rel || '')) revisarHost(archivo, l, attrs.href, '<link href>');
       revisarLocal(archivo, l, attrs.href, baseDir, 'href');
     }
     if (attrs.srcset != null) {

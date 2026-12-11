@@ -66,7 +66,7 @@ segunda columna a la primera.
 | Eje | Hoy | Siguiente |
 | --- | --- | --- |
 | Fidelidad | cifras de `#roadmap` desde el panel del producto (`tools/producto.mjs`); revisión narrativa cada cuatro iteraciones | afirmaciones con fuente (`docs/afirmaciones.json`); «Novedades» desde el ROADMAP del producto |
-| Descubribilidad | una sola página; `og:title` y `og:description`; `twitter:card` sin imagen | prerender por idioma con canonical, hreflang, sitemap y robots; imagen Open Graph; JSON-LD; `404.html` |
+| Descubribilidad | `en/` prerenderizado (`tools/prerender.mjs`) con canonical, hreflang, sitemap y robots sobre la URL provisional; `og:title` y `og:description`; `twitter:card` sin imagen | imagen Open Graph; JSON-LD; `404.html` |
 | Contenido | hero, manifiesto, cómo funciona, incidentes, dashboards, capacidades, privacidad, cifras, hoja de ruta y FAQ | capturas reales del producto; capacidades que la página calla; página «Empezar» |
 | Conversión | botón de demo por `mailto:` sin destinatario | «Última versión» con enlace a Releases y requisitos |
 | Accesibilidad | saltar al contenido, pestañas con flechas, `<details>` nativo, menos movimiento respetado; la cabecera oculta vuelve con el foco del teclado (guarda de `tools/check.mjs`) | línea base medida (`smoke --medir`); hoja de estilos de impresión |
@@ -135,7 +135,8 @@ Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquie
 
 - `i18n-pending` con timeout de 3 s: si `i18n.js` tarda, destello en español.
 - `--now: 58%` de la línea de tiempo sin regla: derivarlo de las fases.
-- `runCounter` imprime `1000` sin separador cuando los cerrados pasen de 999 (hoy 901).
+- **Alta**: `runCounter` imprime `1600` sin separador de miles: con las cifras del 2026-12-11 los
+  cerrados pasaron de 999 (1600; `fmt` de los dashboards ya usa `toLocaleString`).
 - fig2 «7 tipos de comportamiento» sin lista canónica (README: 4 + detección;
   `TIPOS_EVENTO_VALIDOS`: 11): lo decide FIDELIDAD.
 - Comprobación «sin traducir» de `tools/check.mjs` como FALLA con excepciones (hoy 6 AVISO
@@ -167,10 +168,11 @@ Lo que necesita a un humano. El loop no lo hace: lo anota acá y en su informe.
 ## Cómo validar
 
 ```sh
-bash tools/verificar.sh                 # check · test · producto · loop · smoke; termina en «Todo en verde.»
+bash tools/verificar.sh                 # check · prerender · test · producto · loop · smoke; termina en «Todo en verde.»
 bash tools/verificar.sh --rapido        # lo mismo sin el smoke (< 10 s)
 bash tools/verificar.sh --en-curso      # acepta «PR: pendiente» en la última entrada de la bitácora
 node tools/check.mjs                    # sintaxis, claves es/en, anclas, ids, alt, rutas y hosts externos
+node tools/prerender.mjs [--check]      # en/index.html, canonical/hreflang, sitemap.xml y robots.txt desde index.html + i18n.js
 node --test tools/*.test.mjs            # pruebas de las herramientas (tools/*.test.mjs)
 node tools/producto.mjs --medir         # panel de Brunell_Node → docs/producto.json (necesita el checkout o red)
 node tools/producto.mjs --check         # la página contra docs/producto.json (sin red)
