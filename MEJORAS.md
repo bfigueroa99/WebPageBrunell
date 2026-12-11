@@ -23,12 +23,16 @@ Pedido de Benjamin, 2026-10-12: **la página fiel al producto y con el mayor alc
 
 ## Cómo elige cada iteración
 
-1. **N** = (la mayor «Iteración k» de la Bitácora de este archivo y de `BITACORA_ARCHIVO.md`,
-   leídos de `origin/master`) + 1. Lo que no está fusionado no cuenta. Lo calcula
-   `node tools/loop.mjs --siguiente`, que también dice el modo, el ítem y la rama
-   `loop/<N>-<slug>`.
-2. **Cifras primero.** Toda iteración arranca con `node tools/producto.mjs --medir`, y el
-   `docs/producto.json` refrescado entra **siempre** en el PR de esa iteración, haya o no desvío:
+1. **N** = el menor número que no tiene entrada fusionada (en la Bitácora de este archivo, en
+   `BITACORA_ARCHIVO.md` o en `docs/bitacora/<N>.md`, leídos de `origin/master`) ni reclamo
+   vigente de otra corrida; sin huecos, la mayor + 1. Lo calcula y lo reserva
+   `node tools/loop.mjs --siguiente --reclamar`, que también dice el modo, el ítem (nunca uno que
+   otra corrida tiene en curso) y la rama `loop/<N>-<slug>`. Pueden correr hasta
+   `LOOP_MAX_PARALELO` (3) iteraciones a la vez: cómo, en «Varias iteraciones a la vez» de la
+   skill.
+2. **Cifras primero.** Toda iteración arranca con `node tools/producto.mjs --medir`, y la que
+   tiene el candado `cifras` (`node tools/loop.mjs --candado cifras`; sin otras corridas, siempre
+   la única) mete el `docs/producto.json` refrescado **siempre** en su PR, haya o no desvío:
    es el «previo» de la próxima FIDELIDAD y la vigencia de 7 días mira el JSON de master. Si
    `node tools/producto.mjs --check` da 1, `node tools/producto.mjs --aplicar` entra también, sea
    cual sea el modo: las cifras se corrigen por evento, no por turno.
@@ -174,6 +178,8 @@ node tools/producto.mjs --medir         # panel de Brunell_Node → docs/product
 node tools/producto.mjs --check         # la página contra docs/producto.json (sin red)
 node tools/producto.mjs --aplicar       # corrige los literales de #roadmap e i18n.js
 node tools/loop.mjs --siguiente         # N, modo, ítem y rama de la próxima iteración
+node tools/loop.mjs --siguiente --reclamar   # además reserva N en origin (iteraciones simultáneas)
+node tools/loop.mjs --reclamos          # reclamos y candados vigentes, vencidos y liberados
 node tools/loop.mjs --check             # guardas de este archivo, docs/ROUTINE.md y docs/producto.json
 node tools/smoke.mjs                    # la página en Chromium: escritorio, celular, menos movimiento, es-CL
 ```
@@ -182,6 +188,10 @@ Códigos de salida de todas las herramientas: 0 ok · 1 desvío · 2 no evaluabl
 escribe nada). El smoke necesita Playwright con Chromium (`PLAYWRIGHT_CHROMIUM_PATH` elige otro).
 
 ## Bitácora
+
+Desde la iteración 2, cada entrada vive en su archivo `docs/bitacora/<N>.md` (así dos iteraciones
+simultáneas no chocan al final de este archivo); acá quedan las anteriores. `tools/loop.mjs` lee
+las tres fuentes.
 
 ### 2026-10-12 · Iteración 1 · FIDELIDAD · Fidelidad
 

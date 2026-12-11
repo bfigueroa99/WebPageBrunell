@@ -11,7 +11,9 @@ Cero preguntas: lo que sea del humano va a «Pendiente de Benjamin» y al inform
 
 ## §0 Arranque
 
-- `git fetch origin master` y `git checkout --detach origin/master`.
+- `git fetch origin master` y `git checkout --detach origin/master`. Si en la misma máquina corre
+  otra iteración, cada una en su worktree: `git worktree add --detach ../wpb-<algo> origin/master`
+  (ver «## Varias iteraciones a la vez»).
 - `git ls-remote --heads origin 'loop/*'`: las ramas sin PR abierto van al informe; no se borran
   ni se rescatan (`tools/loop.mjs --siguiente` las esquiva solo).
 
@@ -19,9 +21,14 @@ Cero preguntas: lo que sea del humano va a «Pendiente de Benjamin» y al inform
 
 - `node tools/producto.mjs --medir`. Si sale 2 («sin medir»): seguir con el `docs/producto.json`
   de master, usar `--sin-producto` en cada `verificar.sh` de esta iteración y decirlo en el informe.
-- `node tools/loop.mjs --siguiente` → `N`, `modo`, `eje`, `item`, `cifras`, `rama` (si la rama
-  determinista ya existía en origin, imprime `-2`, `-3`… y un AVISO).
-- Si sale **3** (ya hay PR #k para N): `git fetch origin <rama del PR> && git checkout -B
+- `node tools/loop.mjs --siguiente --reclamar` → `N`, `modo`, `eje`, `item`, `cifras`, `rama`,
+  `corrida` y `vence` (si la rama determinista ya existía en origin, imprime `-2`, `-3`… y un
+  AVISO). Reserva N en origin (`refs/loop-claims/iter/<N>`): guardar `corrida` como `C`, la piden
+  §2, §6 y el informe. Si `--reclamar` sale 2 porque no puede leer ni empujar reclamos, seguir con
+  `--siguiente` a secas y decir en el informe que esta corrida no reservó N.
+- Si sale **4**: ya corren `LOOP_MAX_PARALELO` iteraciones (o perdió seis carreras seguidas). No se
+  itera: el informe dice `tope de corridas` con la línea que imprimió, y se termina.
+- Si sale **3** (ya hay PR #k para N; el reclamo de N queda a nombre de esta corrida): `git fetch origin <rama del PR> && git checkout -B
   <rama del PR> FETCH_HEAD`, `bash tools/verificar.sh --en-curso`. Verde → si la bitácora dice
   `PR: pendiente` (la sesión anterior murió antes de anotarlo), escribir `PR: #k`, tachar el ítem
   `hecho en #k` si falta, `bash tools/verificar.sh --rapido` → `Todo en verde.`, commit, `git push
@@ -33,9 +40,13 @@ Cero preguntas: lo que sea del humano va a «Pendiente de Benjamin» y al inform
 
 ## §2 Cifras
 
-`docs/producto.json` refrescado por `--medir` entra **siempre** en este PR, haya o no desvío: es el
-«previo» de la próxima FIDELIDAD y la vigencia de 7 días mira el JSON de master. Si
-`cifras=desvío` → además `node tools/producto.mjs --aplicar`.
+`node tools/loop.mjs --candado cifras --corrida C`. Sale **0**: esta corrida es la dueña de las
+cifras y `docs/producto.json` refrescado por `--medir` entra **siempre** en este PR, haya o no
+desvío: es el «previo» de la próxima FIDELIDAD y la vigencia de 7 días mira el JSON de master. Si
+`cifras=desvío` → además `node tools/producto.mjs --aplicar`. Sale **4**: otra corrida en paralelo
+las tiene; ésta usa la medición para leer (FIDELIDAD), pero deja `docs/producto.json` y los
+literales como en master (`git checkout origin/master -- docs/producto.json`) y, si la puerta da
+rc 2 por JSON viejo, usa `--sin-producto` y lo dice. Así dos PR no tocan las mismas líneas.
 
 ## §3 Hacer el ítem
 
@@ -61,10 +72,13 @@ arregla o se recorta: nunca se sube en rojo.
 
 ## §5 Registrar
 
-En `MEJORAS.md`: entrada `### AAAA-MM-DD · Iteración N · MODO · Eje` en la bitácora con
-`- PR: pendiente`, `- Validado: …` y `- **Siguiente:** …`; fila del Mapa de alcance; Hoja de ruta
-(reponer a 12 si quedan menos de 8; el ítem hecho se tacha recién en §6, cuando se sabe el número
-del PR); Calidad; Pendiente de Benjamin.
+La entrada de bitácora va en su propio archivo, `docs/bitacora/<N>.md` (una sola entrada
+`### AAAA-MM-DD · Iteración N · MODO · Eje` con `- PR: pendiente`, `- Validado: …` y
+`- **Siguiente:** …`), nunca al final de `MEJORAS.md`: dos iteraciones simultáneas que escriben
+al final del mismo archivo chocan al fusionar. En `MEJORAS.md`, sólo lo propio: fila del Mapa de
+alcance; Calidad; Pendiente de Benjamin. El ítem hecho se tacha recién en §6, cuando se sabe el
+número del PR; reponer la Hoja de ruta a 12 (si quedan menos de 8) también se hace en §6, con el
+candado `fusion`, para que dos corridas no agreguen los mismos números.
 
 ## §6 Cerrar
 
@@ -74,12 +88,21 @@ del PR); Calidad; Pendiente de Benjamin.
 - `mcp__github__create_pull_request` base `master`, head la rama empujada, título
   `Iteración N · <MODO>: <qué>`, cuerpo en español con la salida de `node tools/producto.mjs
   --json` y la tabla de `verificar.sh`.
-- `PR: pendiente` → `PR: #k` en la bitácora; tachar el ítem `~~**Título**~~ hecho en #k · Eje.`;
-  `bash tools/verificar.sh --rapido` (sin `--en-curso`; con `--sin-producto` si aplica) →
-  `Todo en verde.`; commit; `git push origin <rama>`.
-- `mcp__github__merge_pull_request` method `squash`, `commit_title "<título> (#k)"`. Si master
-  avanzó: `git merge origin/master`, `bash tools/verificar.sh --rapido`, push, y recién entonces
-  fusionar.
+- `PR: pendiente` → `PR: #k` en `docs/bitacora/<N>.md`; tachar el ítem
+  `~~**Título**~~ hecho en #k · Eje.`.
+- **Fusión serializada.** `node tools/loop.mjs --candado fusion --corrida C`; si sale 4, esperar
+  2 min y reintentar (hasta el minuto 85 del presupuesto; si sigue ocupado, el PR queda abierto
+  con la rama empujada y el informe lo dice: la próxima corrida lo retoma por la salida 3). Con
+  el candado: `git fetch origin master && git merge origin/master`. Choques: en `MEJORAS.md` se
+  conservan los cambios de los dos lados (filas, tachados, pendientes); en `docs/producto.json`
+  queda el de `medido_en` más nuevo y, si `producto --check` da 1 y esta corrida tiene `cifras`,
+  `--aplicar`. Reponer la Hoja si hace falta. `bash tools/verificar.sh --rapido` (sin
+  `--en-curso`; con `--sin-producto` si aplica) → `Todo en verde.`; commit; `git push origin
+  <rama>`.
+- `mcp__github__merge_pull_request` method `squash`, `commit_title "<título> (#k)"`. Si aun así
+  master avanzó (alguien fusionó fuera del loop), repetir el paso anterior una vez.
+- `node tools/loop.mjs --soltar --corrida C`: libera `iter/N`, `cifras` y `fusion`. Si la corrida
+  se descarta sin fusionar, también se suelta: su N queda libre para la próxima.
 - Sin `mcp__github__*`: `gh api repos/bfigueroa99/WebPageBrunell/pulls -X POST -f title=… -f
   head=… -f base=master -f body=…` (y `…/pulls/<k>/merge -X PUT -f merge_method=squash -f
   commit_title=…`). Si tampoco: dejar la rama empujada y decirlo en el informe.
@@ -92,8 +115,30 @@ Nunca `enabled`, nunca borrar, nunca `fire_trigger`.
 
 ## §8 Informe (5 líneas)
 
-`N/modo/eje` · `PR #k` · `cifras: commit_dev <sha12>` · `validación: …` · `Para Benjamin: …`
-(lo nuevo de esa sección más las ramas `loop/*` sin PR).
+`N/modo/eje · corrida C` · `PR #k` · `cifras: commit_dev <sha12>` (o `cifras: de otra corrida`) ·
+`validación: …` · `Para Benjamin: …` (lo nuevo de esa sección más las ramas `loop/*` sin PR y los
+reclamos vencidos de `node tools/loop.mjs --reclamos`).
+
+## Varias iteraciones a la vez
+
+Cada corrida es una sesión con su propio clon (o su worktree si comparten máquina) y sigue esta
+skill entera; nada más hace falta para lanzar N a la vez.
+
+- **Tope:** `LOOP_MAX_PARALELO` (por defecto 3). La corrida que llega con el tope lleno sale 4 en
+  §1 y no itera. Más de 3 no conviene: cada EXPANSIÓN toca `index.html` e `i18n.js`, y los choques
+  de §6 crecen con cada una.
+- **Qué no choca:** N (reclamo atómico), el ítem (el que está en curso no se repite), la rama
+  (`loop/<N>-…`), la bitácora (un archivo por N), las cifras (candado `cifras`) y la fusión
+  (candado `fusion`, de a una). El smoke levanta su servidor en un puerto libre.
+- **Qué puede chocar igual:** dos ítems que editan las mismas líneas de `index.html`, `i18n.js` o
+  `MEJORAS.md`. Se resuelve en §6, con el candado, conservando los dos lados.
+- **Vencimientos:** `iter/<N>` vence a los `LOOP_RECLAMO_MIN` (120) minutos; si una corrida se
+  pasa del presupuesto, `node tools/loop.mjs --renovar --corrida C` antes de §6. Una corrida que
+  muere deja su reclamo vencido y la próxima reusa su N.
+- **Reclamos:** son refs `refs/loop-claims/*` de origin, no ramas; nunca se borran ni se fuerzan.
+  `node tools/loop.mjs --reclamos` los lista. Para probar, un remoto falso:
+  `git clone --bare . /tmp/falso.git && git remote add falso /tmp/falso.git` y
+  `LOOP_REMOTO=falso node tools/loop.mjs …` (así lo hacen las pruebas de `tools/loop.test.mjs`).
 
 ## Reglas
 

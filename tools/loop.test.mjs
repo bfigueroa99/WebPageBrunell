@@ -68,6 +68,8 @@ async function conRaiz(fn, { contenido = mejoras(), prs = [], routine = routineV
     const dir = join(base, 'repo');
     mkdirSync(dir);
     for (const f of ['index.html', 'assets', 'tools', 'docs', 'CLAUDE.md', '.claude']) cpSync(join(raiz, f), join(dir, f), { recursive: true });
+    // Los fragmentos reales de la bitácora no entran: cada caso arma la suya.
+    rmSync(join(dir, 'docs', 'bitacora'), { recursive: true, force: true });
     writeFileSync(join(dir, 'MEJORAS.md'), contenido);
     writeFileSync(join(dir, 'docs', 'ROUTINE.md'), routine);
     // La vigencia de 7 días mira medido_en: la copia se da por medida ahora, así la suite no
@@ -449,7 +451,7 @@ test('la bitácora en fragmentos: docs/bitacora/<N>.md cuenta para N (de master 
     assert.match(r.out, /^N=4 modo=EXPANSION /m, 'lee docs/bitacora/ de falso/master');
   }, { fragmentos: { 2: frag(2), 3: frag(3) } });
   await conRaiz(({ dir, correr }) => {
-    mkdirSync(join(dir, 'docs', 'bitacora'));
+    mkdirSync(join(dir, 'docs', 'bitacora'), { recursive: true });
     writeFileSync(join(dir, 'docs', 'bitacora', '2.md'), frag(2));
     let r = correr('--check');
     assert.equal(r.rc, 0, r.out + r.err);
@@ -462,7 +464,7 @@ test('la bitácora en fragmentos: docs/bitacora/<N>.md cuenta para N (de master 
     assert.match(r.out, /FALLA guarda 4: docs\/bitacora\/nota\.md: el nombre tiene que ser <N>\.md/);
   });
   await conRaiz(({ dir, correr }) => {
-    mkdirSync(join(dir, 'docs', 'bitacora'));
+    mkdirSync(join(dir, 'docs', 'bitacora'), { recursive: true });
     writeFileSync(join(dir, 'docs', 'bitacora', '2.md'), bitacoraDe([2], { pendientePr: [2] }));
     assert.match(correr('--check').out, /FALLA guarda 5: la iteración 2 no tiene «PR: #n»/);
     assert.equal(correr('--check', '--en-curso').rc, 0);

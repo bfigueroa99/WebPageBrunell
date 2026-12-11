@@ -19,6 +19,10 @@ desde `master` con GitHub Pages. Prosa, comentarios, commits y PR en español co
   sus propias Routines escribiendo en `dev`.
 - **Git:** nunca push directo a `master`, nunca force-push, nunca `git push --delete`. Una rama
   por iteración: `loop/<N>-<slug>`.
+- **Iteraciones simultáneas:** hasta `LOOP_MAX_PARALELO` (3) a la vez. Cada una reserva su N con
+  `node tools/loop.mjs --siguiente --reclamar` (refs `refs/loop-claims/*` de origin, nunca se
+  borran), escribe su bitácora en `docs/bitacora/<N>.md` y fusiona con el candado `fusion`.
+  Para probar reclamos, un remoto falso (`LOOP_REMOTO`), nunca origin.
 - **Routines:** nunca crear ni borrar una; sólo `update_trigger` desde la skill, con el prompt de
   `docs/ROUTINE.md`. Nunca `fire_trigger`.
 
