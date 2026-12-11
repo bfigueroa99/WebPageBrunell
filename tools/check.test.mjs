@@ -117,3 +117,16 @@ test('un JS con error de sintaxis falla antes de todo', async () => {
     assert.match(out, /FALLA assets\/js\/main\.js no pasa node --check/);
   });
 });
+
+test('la cabecera que se oculta al bajar tiene que volver con el foco del teclado', async () => {
+  await conCopia((dir) => {
+    editar(join(dir, 'assets/css/styles.css'), '.header.is-hidden:focus-within { transform: none; }', '');
+    const { rc, out } = correr(dir);
+    assert.equal(rc, 1);
+    assert.match(out, /FALLA assets\/css\/styles\.css:\d+ \.header\.is-hidden oculta un contenedor sin «\.header\.is-hidden:focus-within» que lo devuelva con el foco/);
+  });
+  await conCopia((dir) => {
+    editar(join(dir, 'assets/css/styles.css'), '.header.is-hidden:focus-within { transform: none; }', '.header:focus-within { transform: none; }');
+    assert.equal(correr(dir).rc, 0);
+  });
+});

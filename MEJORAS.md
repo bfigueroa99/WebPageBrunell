@@ -69,7 +69,7 @@ segunda columna a la primera.
 | Descubribilidad | una sola página; `og:title` y `og:description`; `twitter:card` sin imagen | prerender por idioma con canonical, hreflang, sitemap y robots; imagen Open Graph; JSON-LD; `404.html` |
 | Contenido | hero, manifiesto, cómo funciona, incidentes, dashboards, capacidades, privacidad, cifras, hoja de ruta y FAQ | capturas reales del producto; capacidades que la página calla; página «Empezar» |
 | Conversión | botón de demo por `mailto:` sin destinatario | «Última versión» con enlace a Releases y requisitos |
-| Accesibilidad | saltar al contenido, pestañas con flechas, `<details>` nativo, menos movimiento respetado | línea base medida (`smoke --medir`); hoja de estilos de impresión |
+| Accesibilidad | saltar al contenido, pestañas con flechas, `<details>` nativo, menos movimiento respetado; la cabecera oculta vuelve con el foco del teclado (guarda de `tools/check.mjs`) | línea base medida (`smoke --medir`); hoja de estilos de impresión |
 | Rendimiento y privacidad | sin dependencias ni CDN; Google Fonts es el único host externo | fuentes autoalojadas; CSP cerrada |
 | Idiomas | es en el HTML y en en `i18n.js`, paridad de claves vigilada por `tools/check.mjs` | mecanismo N-ario; pt-BR sólo cuando el producto lo hable |
 
@@ -133,8 +133,6 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 
 Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquiera. En orden.
 
-- La cabecera se oculta al bajar (`.header.is-hidden`) y tapa el selector de idioma: el smoke
-  vuelve arriba antes de clicar; evaluar si el selector debería quedar accesible al subir 1 px.
 - `i18n-pending` con timeout de 3 s: si `i18n.js` tarda, destello en español.
 - `--now: 58%` de la línea de tiempo sin regla: derivarlo de las fases.
 - `runCounter` imprime `1000` sin separador cuando los cerrados pasen de 999 (hoy 901).

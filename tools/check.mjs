@@ -210,6 +210,34 @@ for (const f of existsSync(dirCss) ? readdirSync(dirCss).filter((x) => x.endsWit
   }
 }
 
+/* ---------- 3c. Lo que se oculta al desplazar vuelve con el foco ---------- */
+
+// Un contenedor que se esconde con `.is-hidden` (la cabecera al bajar) puede tener enlaces y el
+// selector de idioma: si el teclado llega ahí, el foco quedaría fuera de la pantalla. Cada
+// `X.is-hidden` necesita su `X.is-hidden:focus-within` (o `X:focus-within`) que lo devuelva.
+{
+  const reglas = [];
+  for (const f of existsSync(dirCss) ? readdirSync(dirCss).filter((x) => x.endsWith('.css')).sort() : []) {
+    const ruta = join(dirCss, f);
+    const css = readFileSync(ruta, 'utf8').replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
+    const re = /([^{}]+)\{([^{}]*)\}/g;
+    let m;
+    while ((m = re.exec(css))) {
+      const l = css.slice(0, m.index + m[1].length - m[1].trimStart().length).split('\n').length;
+      for (const sel of m[1].split(',').map((x) => x.trim().replace(/\s+/g, ' '))) reglas.push({ archivo: rel(ruta), linea: l, sel, cuerpo: m[2] });
+    }
+  }
+  const selectores = new Set(reglas.map((r) => r.sel));
+  for (const r of reglas) {
+    const mm = /^(.*\S)\.is-hidden$/.exec(r.sel);
+    if (!mm || !/\b(transform|visibility|opacity|display)\s*:/.test(r.cuerpo)) continue;
+    const base = mm[1];
+    if (!selectores.has(`${base}.is-hidden:focus-within`) && !selectores.has(`${base}:focus-within`)) {
+      falla(r.archivo, r.linea, `${r.sel} oculta un contenedor sin «${base}.is-hidden:focus-within» que lo devuelva con el foco`);
+    }
+  }
+}
+
 /* ---------- 4. Claves: HTML + JS contra en ---------- */
 
 const porJs = new Set();

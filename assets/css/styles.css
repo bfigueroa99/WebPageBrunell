@@ -361,6 +361,9 @@ ol, ul { padding: 0; list-style: none; }
 }
 .header.is-scrolled::before { opacity: 1; }
 .header.is-hidden { transform: translateY(-100%); }
+/* Quien navega con el teclado no puede quedar con el foco dentro de una cabecera fuera de
+   pantalla (WCAG 2.4.11): con el foco adentro, vuelve. tools/check.mjs lo exige. */
+.header.is-hidden:focus-within { transform: none; }
 
 .brand { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 12px; font-weight: 600; letter-spacing: -0.01em; }
 .brand__mark {
