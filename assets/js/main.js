@@ -336,21 +336,26 @@
 
   /* ---------- Contadores ---------- */
 
+  // Con separador de miles del idioma (1.600 / 1,600), como los dashboards.
+  const fmtCuenta = (n) => Math.round(n).toLocaleString(lang === 'en' ? 'en-US' : 'es-CL');
   function runCounter(el) {
     const to = Number(el.dataset.count);
     const from = to === 0 ? 12 : 0;
     const suffix = el.dataset.suffix || '';
-    if (reduce) { el.textContent = to + suffix; return; }
+    if (reduce) { el.textContent = fmtCuenta(to) + suffix; el.dataset.listo = '1'; return; }
     const dur = 1600;
     const t0 = performance.now();
     const step = (now) => {
       const p = clamp((now - t0) / dur, 0, 1);
       const e = 1 - Math.pow(1 - p, 4);
-      el.textContent = Math.round(from + (to - from) * e) + suffix;
+      el.textContent = fmtCuenta(from + (to - from) * e) + suffix;
       if (p < 1) requestAnimationFrame(step);
+      else el.dataset.listo = '1';
     };
     requestAnimationFrame(step);
   }
+  // Al cambiar de idioma, los contadores que ya terminaron cambian de separador.
+  langHooks.push(() => $$('[data-count][data-listo]').forEach((el) => { el.textContent = fmtCuenta(Number(el.dataset.count)) + (el.dataset.suffix || ''); }));
   const countIO = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
       if (!e.isIntersecting) return;

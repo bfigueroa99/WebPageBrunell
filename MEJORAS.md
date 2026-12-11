@@ -135,8 +135,8 @@ Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquie
 
 - `i18n-pending` con timeout de 3 s: si `i18n.js` tarda, destello en español.
 - `--now: 58%` de la línea de tiempo sin regla: derivarlo de las fases.
-- **Alta**: `runCounter` imprime `1600` sin separador de miles: con las cifras del 2026-12-11 los
-  cerrados pasaron de 999 (1600; `fmt` de los dashboards ya usa `toLocaleString`).
+- Sin JavaScript (y en `en/`), el texto estático de `backlog.cerrados` dice «1600»: que
+  `producto.mjs --aplicar` escriba el literal con separador (1.600 / 1,600) y lo compare igual.
 - fig2 «7 tipos de comportamiento» sin lista canónica (README: 4 + detección;
   `TIPOS_EVENTO_VALIDOS`: 11): lo decide FIDELIDAD.
 - Comprobación «sin traducir» de `tools/check.mjs` como FALLA con excepciones (hoy 6 AVISO

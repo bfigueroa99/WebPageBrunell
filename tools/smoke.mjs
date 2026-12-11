@@ -139,8 +139,9 @@ const esperaIntro = async (page) => {
 };
 // En la emulación de celular, innerWidth crece con el contenido; clientWidth es el ancho real de la pantalla.
 const desborde = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+// El valor final lleva el separador de miles del idioma de la página (1.600 / 1,600).
 const contadoresListos = (page, sel = '[data-count]') => page.waitForFunction(
-  (s) => Array.from(document.querySelectorAll(s)).every((el) => el.textContent === el.dataset.count + (el.dataset.suffix || '')),
+  (s) => Array.from(document.querySelectorAll(s)).every((el) => el.textContent === Number(el.dataset.count).toLocaleString(document.documentElement.lang === 'en' ? 'en-US' : 'es-CL') + (el.dataset.suffix || '')),
   sel, { timeout: 5000 });
 const centrar = (page, sel) => page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), sel);
 
@@ -259,7 +260,7 @@ console.log('Celular 390×844, ?lang=es, menos movimiento');
     const r = await page.evaluate(() => ({
       intro: document.querySelectorAll('.intro').length,
       done: document.documentElement.classList.contains('intro-done'),
-      pendientes: Array.from(document.querySelectorAll('[data-count]')).filter((el) => el.textContent !== el.dataset.count + (el.dataset.suffix || '')).map((el) => el.textContent),
+      pendientes: Array.from(document.querySelectorAll('[data-count]')).filter((el) => el.textContent !== Number(el.dataset.count).toLocaleString('es-CL') + (el.dataset.suffix || '')).map((el) => el.textContent),
     }));
     if (r.intro) throw new Error('la intro sigue en el DOM');
     if (!r.done) throw new Error('html no tiene intro-done al cargar');
