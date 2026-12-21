@@ -9,8 +9,9 @@
          **Alta**; si no, FIDELIDAD cuando N mod 4 = 1; si no, el issue abierto más viejo del dueño
          (modo ISSUE); si no, el modo de N mod 4.
          Imprime `N=… modo=… eje=… item="…" motivo="…" cifras=… rama=loop/N-slug` y una línea
-         `issues: …`. Salida: 0 decidido · 2 no puede decidir · 3 ya hay PR abierto para N ·
-         4 REPOSO: el PR de N espera a Benjamin (`--frenar`), no se reintenta el merge.
+         `issues: …`. Salida: 0 decidido · 2 no puede decidir (también sin la lista de PR o de
+         issues) · 3 ya hay PR abierto para N · 4 REPOSO: el PR de N espera a Benjamin
+         (`--frenar`), o Benjamin lo cerró sin fusionar y su freno sigue abierto.
      node tools/loop.mjs --frenar <k> --motivo "<texto>"
          Lo que la sesión no puede resolver pasa a Benjamin: un issue recibe la etiqueta
          loop:necesita-humano y un comentario; un PR que no se pudo fusionar, un issue con esa
@@ -41,12 +42,12 @@ const ETIQUETAS_FRENO = ['loop:ignorar', ETIQUETA_HUMANO, 'loop:en-curso'];
 const MARCA = '<!-- loop -->';
 /** Título del issue que deja `--frenar` para un PR; `--siguiente` lo busca con `nombraPr`. */
 const tituloFreno = (k, titulo) => `PR #${k} espera a Benjamin: ${titulo}`;
-const nombraPr = (texto, k) => new RegExp(`(^|[^\\w#])PR #${k}(?!\\d)`).test(texto);
+const nombraPr = (texto, k) => new RegExp(`^PR #${k} espera a Benjamin`).test(texto);
 // La cadencia del disparo vive sólo en docs/ROUTINE.md (guarda 9): escrita en otro lado, se pudre.
 // Sólo cuando habla del disparo (en cualquier orden), para no confundirla con lo que hace el
 // producto («el panel se refresca cada 5 min»); y un cron escrito tal cual.
-const FRECUENCIA = String.raw`cada\s+(?:(?:\d+|una|dos|tres|cuatro|seis|ocho|doce|veinticuatro)\s*(?:h|horas?|min|minutos|d[ií]as?)|hora|d[ií]a|semana|noche)\b`;
-const DISPARO = String.raw`(?:iteraci[oó]n(?:es)?|disparos?|loop|routine|rotaci[oó]n|turnos?)\b`;
+const FRECUENCIA = String.raw`cada\s+(?:(?:\d+|una|dos|tres|cuatro|seis|ocho|doce|veinticuatro)\s*(?:h|hrs?|horas?|min|minutos|d[ií]as?)|media hora|hora|d[ií]a|semana|noche)\b`;
+const DISPARO = String.raw`(?:iteraci[oó]n(?:es)?|disparos?|loop|routine|rotaci[oó]n)\b`;
 const CADENCIA = new RegExp(String.raw`\b${DISPARO}[^.\n]{0,40}?\b${FRECUENCIA}|\b${FRECUENCIA}[^.\n]{0,40}?\b${DISPARO}`, 'i');
 const CRON = /(?:^|[\s`(])(?:[\d*][\d*,/-]*\s+){4}[\d*][\d*,/-]*(?=[\s`).,]|$)/m;
 const TAREAS_PROGRAMADAS = [...['create_trigger', 'update_trigger', 'delete_trigger', 'fire_trigger', 'send_later'].map((t) => `mcp__claude-code-remote__${t}`), 'CronCreate'];
@@ -208,15 +209,15 @@ function siguiente() {
   // Sin la lista de PR no se sabe si N ya tiene PR o está frenado: decidir igual rehace N entera.
   const prs = prsAbiertos();
   if (!prs.ok) noEvaluable(`no pude listar los PR abiertos (${prs.error}): sin eso no se sabe si la iteración ${N} ya tiene PR o espera a Benjamin`);
+  // Sin los issues tampoco: no se ve un freno (ni un PR que Benjamin rechazó) ni los pedidos del dueño.
   const iss = issuesAbiertos();
-  if (!iss.ok) aviso(`issues no comprobados (${iss.error})`);
+  if (!iss.ok) noEvaluable(`no pude leer los issues (${iss.error}): sin eso no se ven los frenos ni los pedidos del dueño`);
   const reposo = (m) => { console.log(`REPOSO: ${m}`); process.exit(4); };
   const deN = prs.filas.filter((pr) => new RegExp(`Iteración\\s+${N}\\b`).test(pr.title || ''));
   for (const pr of deN) {
     const freno = (pr.labels || []).includes(ETIQUETA_HUMANO) ? `el PR tiene la etiqueta ${ETIQUETA_HUMANO}` : frenoDe(iss.filas, pr.number) ? `issue #${frenoDe(iss.filas, pr.number).number}` : null;
     if (freno) reposo(`el PR #${pr.number} de la iteración ${N} espera a Benjamin (${freno}): no reintentar el merge; despierta cuando lo fusione o lo cierre`);
   }
-  if (deN.length && !iss.ok) noEvaluable(`no pude leer los issues (${iss.error}): el PR #${deN[0].number} de la iteración ${N} puede estar esperando a Benjamin`);
   if (deN.length) {
     console.log(`ya hay PR #${deN[0].number} para la iteración ${N}: ${deN[0].title}`);
     process.exit(3);
@@ -231,6 +232,8 @@ function siguiente() {
     const pr = gh(`repos/${REPO}/pulls/${m[1]}`, '--jq', '{merged: (.merged_at != null)}');
     if (!pr.ok || !pr.filas.length) noEvaluable(`no pude leer el PR #${m[1]} que frena el issue #${i.number} (${pr.error || 'sin respuesta'})`);
     if (pr.filas[0].merged) aviso(`el issue #${i.number} frena el PR #${m[1]}, que ya se fusionó: cerrarlo`);
+    // Sólo el rechazo de la iteración N la detiene; el de otro PR ya está decidido.
+    else if (!new RegExp(`Iteración\\s+${N}\\b`).test(i.title)) aviso(`el issue #${i.number} frena el PR #${m[1]}, que se cerró sin fusionar y no es de la iteración ${N}: cerrarlo`);
     else reposo(`el PR #${m[1]} se cerró sin fusionar y el issue #${i.number} sigue abierto: Benjamin decide si se rehace (cierra #${i.number}) o se descarta (saca el ítem o pone loop:ignorar en su issue, y cierra #${i.number})`);
   }
 
@@ -275,9 +278,7 @@ function siguiente() {
   const rama = ramaLibre(`loop/${N}-${slug(base)}`);
   console.log(`N=${N} modo=${modo} eje=${eje} item="${item}" motivo="${motivo}" cifras=${cifras} rama=${rama}`);
   const lista = (ns) => (ns.length ? ns.map((n) => `#${n}`).join(' ') : 'ninguno');
-  console.log(iss.ok
-    ? `issues: del dueño ${lista(propios.map((i) => i.number))} · frenados ${lista(frenados)} · ajenos sin abrir ${lista(ajenos)}`
-    : `issues: no comprobados (${iss.error})`);
+  console.log(`issues: del dueño ${lista(propios.map((i) => i.number))} · frenados ${lista(frenados)} · ajenos sin abrir ${lista(ajenos)}`);
 }
 
 /** La rama es determinista: si una sesión anterior la empujó y murió antes del PR, el push de la
@@ -428,8 +429,9 @@ function check() {
   const rutaSkill = join(raiz, '.claude', 'skills', 'pagina-loop', 'SKILL.md');
   for (const [nombre, txt] of [['MEJORAS.md', reglas], ['CLAUDE.md', local(join(raiz, 'CLAUDE.md')) || ''], ['.claude/skills/pagina-loop/SKILL.md', local(rutaSkill) || '']]) {
     // Los párrafos se parten a ~100 columnas: un salto simple no separa la frase.
-    const prosa = txt.replace(/([^\n])\n(?!\n)/g, '$1 ');
-    const m = CADENCIA.exec(prosa) || [...txt.matchAll(new RegExp(CRON.source, 'gm'))].find((c) => c[0].includes('*'));
+    // Sin las marcas de Markdown («cada **6 h**»).
+    const prosa = txt.replace(/([^\n])\n(?!\n)/g, '$1 ').replace(/[*_`]/g, '');
+    const m = CADENCIA.exec(prosa) || [...txt.matchAll(new RegExp(CRON.source, 'gm'))].find((c) => c[0].includes('*') && /\d/.test(c[0]));
     if (m) falla(9, `${nombre} dice la cadencia del disparo («${m[0].replace(/^[\s`(]+/, '').replace(/\s+/g, ' ')}»): vive sólo en docs/ROUTINE.md`);
   }
   const settings = local(join(raiz, '.claude', 'settings.json'));

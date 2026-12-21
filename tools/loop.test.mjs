@@ -372,12 +372,12 @@ test('--siguiente: FIDELIDAD y un pendiente **Alta** no ceden su turno a un issu
 });
 
 test('--siguiente: issues que no se pudieron leer no son «no hay issues»', async () => {
+  // Sin issues no se ven los frenos ni los pedidos del dueño: no se decide.
   await conRaiz(({ correr }) => {
     const r = correr('--siguiente');
-    assert.equal(r.rc, 0, r.err);
-    assert.match(r.out, /^N=2 modo=EXPANSION /m);
-    assert.match(r.err, /^AVISO: issues no comprobados \(gh: HTTP 403 \(falso\)\)$/m);
-    assert.match(r.out, /^issues: no comprobados/m);
+    assert.equal(r.rc, 2, r.out);
+    assert.equal(r.out, '');
+    assert.match(r.err, /^FALLO: no pude leer los issues \(gh: HTTP 403 \(falso\)\): sin eso no se ven los frenos ni los pedidos del dueño$/m);
   }, { gh: { falla: ['/issues?state=open'] } });
   // Sin la lista de PR no se decide: N podría tener un PR frenado y se rehace entera.
   await conRaiz(({ correr }) => {
@@ -390,12 +390,13 @@ test('--siguiente: issues que no se pudieron leer no son «no hay issues»', asy
   await conRaiz(({ correr }) => {
     const r = correr('--siguiente');
     assert.equal(r.rc, 2, r.out);
-    assert.match(r.err, /^FALLO: no pude leer los issues .*: el PR #12 de la iteración 2 puede estar esperando a Benjamin$/m);
+    assert.match(r.err, /^FALLO: no pude leer los issues /m);
   }, { prs: [{ number: 12, title: 'Iteración 2 · EXPANSIÓN: algo', labels: [] }], gh: { falla: ['/issues?state=open'] } });
   // Listado vacío y control vacío: tampoco se da por limpio.
   await conRaiz(({ correr }) => {
     const r = correr('--siguiente');
-    assert.match(r.out, /^issues: no comprobados \(el listado volvió vacío y el control issues\?state=all también/m);
+    assert.equal(r.rc, 2, r.out);
+    assert.match(r.err, /^FALLO: no pude leer los issues \(el listado volvió vacío y el control issues\?state=all también/m);
   }, { gh: { control: [] } });
   // Listado vacío con el control que trae algo: no hay pedidos.
   await conRaiz(({ correr }) => {
@@ -430,7 +431,7 @@ test('--siguiente sale 4 (REPOSO) si el PR de N espera a Benjamin; un freno de o
   }, { prs: [{ ...prs[0], number: 14 }, prs[0]], gh: { issues: [issue(30, 'PR #12 espera a Benjamin: x', { labels: ['loop:necesita-humano'] })] } });
   // Un freno cuyo PR ya se fusionó se avisa para cerrarlo; si se cerró sin fusionar, Benjamin lo
   // rechazó: reposo hasta que cierre el freno, en vez de rehacer lo mismo.
-  const viejo = { issues: [issue(30, 'PR #11 espera a Benjamin: vieja', { labels: ['loop:necesita-humano'] }), issue(6, 'Pedido')] };
+  const viejo = { issues: [issue(30, 'PR #11 espera a Benjamin: Iteración 2 · EXPANSIÓN: vieja', { labels: ['loop:necesita-humano'] }), issue(6, 'Pedido')] };
   await conRaiz(({ correr }) => {
     const r = correr('--siguiente');
     assert.equal(r.rc, 0, r.err);
@@ -447,6 +448,18 @@ test('--siguiente sale 4 (REPOSO) si el PR de N espera a Benjamin; un freno de o
     assert.equal(r.rc, 2, r.out);
     assert.match(r.err, /^FALLO: no pude leer el PR #11 que frena el issue #30/m);
   }, { gh: viejo });
+  // El rechazo de un PR que no es de la iteración N no detiene el loop.
+  await conRaiz(({ correr }) => {
+    const r = correr('--siguiente');
+    assert.equal(r.rc, 0, r.out + r.err);
+    assert.match(r.err, /^AVISO: el issue #20 frena el PR #7, que se cerró sin fusionar y no es de la iteración 2: cerrarlo$/m);
+  }, { gh: { issues: [issue(20, 'PR #7 espera a Benjamin: Arreglo de un README', { labels: ['loop:necesita-humano'] })], cerrados: { 7: { merged: false } } } });
+  // Un freno se atribuye por el comienzo de su título, no por un «PR #k» que cite el PR original.
+  await conRaiz(({ correr }) => {
+    const r = correr('--siguiente');
+    assert.equal(r.rc, 3, r.out + r.err);
+    assert.match(r.out, /^ya hay PR #15 para la iteración 2/m);
+  }, { prs: [{ number: 15, title: 'Iteración 2 · EXPANSIÓN: otra', labels: [] }, { number: 12, title: 'Iteración 9 · X: corrige PR #15', labels: [] }], gh: { issues: [issue(20, 'PR #12 espera a Benjamin: Iteración 9 · X: corrige PR #15', { labels: ['loop:necesita-humano'] })] } });
 });
 
 test('--frenar: un issue recibe la etiqueta y un comentario con la marca del loop', async () => {
@@ -492,6 +505,12 @@ test('--frenar: un PR abre un issue que lo nombra, o reusa el que ya hay; cerrad
     assert.match(r.out, /^PR #12 frenado: issue #30 \(ya estaba/m);
     assert.deepEqual(llamadas().filter((l) => l.post).map((l) => l.ruta), ['repos/bfigueroa99/WebPageBrunell/issues/30/comments']);
   }, { gh: { uno, issues: [issue(30, 'PR #12 espera a Benjamin: x', { labels: ['loop:necesita-humano'] }), issue(31, 'PR #120 espera a Benjamin: y', { labels: ['loop:necesita-humano'] })] } });
+  // El freno de otro PR que cita al #12 en su título no es el del #12: se abre uno propio.
+  await conRaiz(({ correr }) => {
+    const r = correr('--frenar', '12', '--motivo', 'x');
+    assert.equal(r.rc, 0, r.err);
+    assert.match(r.out, /^PR #12 frenado: issue #99$/m);
+  }, { gh: { uno, issues: [issue(20, 'PR #15 espera a Benjamin: Iteración 9 · revierte PR #12', { labels: ['loop:necesita-humano'] })] } });
   await conRaiz(({ correr, llamadas }) => {
     let r = correr('--frenar', '12', '--motivo', 'x');
     assert.equal(r.rc, 2);
@@ -527,14 +546,14 @@ test('guarda 9: la cadencia sólo en docs/ROUTINE.md; los permisos no dejan toca
     const r = correr('--check');
     assert.equal(r.rc, 0, r.out);
   }, { contenido: mejoras({ hoja: hojaDe(15, { titulos: ['El panel se refresca cada 5 min'] }) }) });
-  for (const frase of ['El producto corre un chequeo de cámaras cada 5 min.', 'La app corre su respaldo cada 24 h.']) {
+  for (const frase of ['El producto corre un chequeo de cámaras cada 5 min.', 'La app corre su respaldo cada 24 h.', 'El producto manda el resumen del turno de guardia cada día.', 'Reporte por turno: el tablero lo actualiza cada hora.', '* * * * *']) {
     await conRaiz(({ correr }) => {
       const r = correr('--check');
       assert.equal(r.rc, 0, `${frase}\n${r.out}`);
     }, { contenido: mejoras().replace('# Mejoras\n', `# Mejoras\n\n${frase}\n`) });
   }
   // Partida en dos líneas, al revés, en letras o como cron, también es la cadencia.
-  for (const [frase, cita] of [['Una iteración\ncada 6 h.', 'iteración cada 6 h'], ['Cada 6 h corre una iteración.', 'Cada 6 h corre una iteración'], ['Una iteración cada seis horas.', 'iteración cada seis horas'], ['Cron: `31 */6 * * *`.', '31 */6 * * *']]) {
+  for (const [frase, cita] of [['Una iteración\ncada 6 h.', 'iteración cada 6 h'], ['Cada 6 h corre una iteración.', 'Cada 6 h corre una iteración'], ['Una iteración cada seis horas.', 'iteración cada seis horas'], ['Cron: `31 */6 * * *`.', '31 */6 * * *'], ['El loop corre cada **6 h**.', 'loop corre cada 6 h'], ['Una iteración cada media hora.', 'iteración cada media hora'], ['Una iteración cada 6 hrs.', 'iteración cada 6 hrs']]) {
     await conRaiz(({ correr }) => {
       const r = correr('--check');
       assert.equal(r.rc, 1, frase);
