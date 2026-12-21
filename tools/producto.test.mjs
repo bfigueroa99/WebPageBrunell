@@ -65,8 +65,10 @@ function sitio(base) {
   return dir;
 }
 
+// Sin BRUNELL_NODE del entorno de quien corre las pruebas: el checkout lo eligen ellas.
+const envSinProducto = Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'BRUNELL_NODE'));
 const correr = (dir, ...extra) => {
-  const r = spawnSync(process.execPath, [herramienta, ...extra, '--raiz', dir], { encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [herramienta, ...extra, '--raiz', dir], { encoding: 'utf8', env: envSinProducto });
   return { rc: r.status, out: r.stdout, err: r.stderr };
 };
 
@@ -196,5 +198,41 @@ test('un JSON de 8 días obliga a medir de nuevo (salida 2)', async () => {
     rmSync(ruta);
     assert.equal(correr(sitio, '--check').rc, 2);
     assert.equal(correr(sitio, '--aplicar').rc, 2);
+  });
+});
+
+/* ---------- Dónde está el checkout ---------- */
+
+/** Un clon de `src` al lado del sitio, con el origin que se pida (sin red: origin/dev ya está). */
+function vecino(base, nombre, origin) {
+  const dir = join(base, nombre);
+  for (const a of [['clone', '-q', join(base, 'src'), dir], ['-C', dir, 'remote', 'set-url', 'origin', origin]]) {
+    const r = spawnSync('git', a, { encoding: 'utf8', env: envGit });
+    assert.equal(r.status, 0, r.stderr);
+  }
+  return dir;
+}
+
+test('--medir sin --brunell encuentra el clon de al lado en minúsculas (como lo deja add_repo) y dice cuál leyó', async () => {
+  await conEntorno(({ sitio, sha }) => {
+    const base = dirname(sitio);
+    const dir = vecino(base, 'brunell_node', 'http://local_proxy@127.0.0.1:1234/git/bfigueroa99/Brunell_Node');
+    const { rc, out, err } = correr(sitio, '--medir', '--sin-red');
+    assert.equal(rc, 0, err);
+    assert.match(out, new RegExp(`^origin/dev ${sha.slice(0, 12)} `, 'm'));
+    assert.ok(out.split('\n').includes(`producto: ${dir}`), out);
+    assert.equal(JSON.parse(readFileSync(join(sitio, 'docs', 'producto.json'), 'utf8')).origen, 'checkout');
+  });
+});
+
+test('un clon de al lado que no es Brunell_Node no se usa; sin checkout, el FALLO dice cómo adjuntarlo', async () => {
+  await conEntorno(({ sitio }) => {
+    const base = dirname(sitio);
+    vecino(base, 'brunell_node', 'https://github.com/otro/Brunell_Node_fork');
+    const { rc, err } = correr(sitio, '--medir', '--sin-red');
+    assert.equal(rc, 2);
+    assert.match(err, /^AVISO: .*brunell_node no es un clon de Brunell_Node \(origin: https:\/\/github\.com\/otro\/Brunell_Node_fork\): no lo uso$/m);
+    assert.match(err, /FALLO: no pude obtener Brunell_Node \(sin red y sin checkout en .*Brunell_Node ni .*brunell_node; en la nube: add_repo bfigueroa99\/Brunell_Node \(lectura\) y repetir con --brunell <ruta del clon>\)/);
+    assert.equal(existsSync(join(sitio, 'docs', 'producto.json')), false);
   });
 });

@@ -5,6 +5,9 @@
          Lee origin/dev de Brunell_Node (el checkout, o un clon disperso si no hay),
          corre su panel `scripts/loop_progress.sh --check` sobre una copia exportada
          con `git archive` y escribe docs/producto.json. Nunca escribe en el checkout.
+         El checkout: --brunell, BRUNELL_NODE o, al lado de este repo, Brunell_Node o
+         brunell_node (así lo clona add_repo en la nube) cuyo origin sea Brunell_Node.
+         Imprime cuál leyó (`producto: …`): la revisión de FIDELIDAD usa ese.
      node tools/producto.mjs --check        (por defecto; sin red)
          Compara docs/producto.json con los literales de index.html y assets/js/i18n.js.
      node tools/producto.mjs --aplicar
@@ -31,7 +34,11 @@ const RUTA_HTML = join(raiz, 'index.html');
 const RUTA_I18N = join(raiz, 'assets', 'js', 'i18n.js');
 
 const REPO_PRODUCTO = 'https://github.com/bfigueroa99/Brunell_Node';
-const CHECKOUT_PRODUCTO = '/home/user/Brunell_Node';
+// El checkout se busca al lado de este repo (en la nube, /home/user/): con el nombre del repo o en
+// minúsculas, que es como lo deja add_repo. Sólo vale si su origin es Brunell_Node.
+const NOMBRES_CHECKOUT = ['Brunell_Node', 'brunell_node'];
+const ORIGIN_PRODUCTO = /[/:]bfigueroa99\/Brunell_Node(?:\.git)?\/?$/i;
+const COMO_ADJUNTAR = 'en la nube: add_repo bfigueroa99/Brunell_Node (lectura) y repetir con --brunell <ruta del clon>';
 // El panel sólo lee los dos PRODUCT_LOOP; README y ROADMAP sirven a la revisión de fidelidad.
 const ARCHIVOS_PANEL = ['docs/PRODUCT_LOOP.md', 'docs/PRODUCT_LOOP_ARCHIVE.md', 'docs/ROADMAP.md', 'README.md', 'scripts/loop_progress.sh'];
 const FASES_ESPERADAS = ['0', '1', '2', '3'];
@@ -67,11 +74,26 @@ function ultimaVersion(tags) {
   return lista[0] || null;
 }
 
+/** El checkout de Brunell_Node: el que se pidió (--brunell, BRUNELL_NODE) o el primero de al lado
+    cuyo origin es el producto. null si no hay. */
+function checkoutPedido() {
+  const pedido = opt('--brunell') || process.env.BRUNELL_NODE;
+  if (pedido) return existsSync(pedido) ? pedido : null;
+  for (const nombre of NOMBRES_CHECKOUT) {
+    const dir = join(dirname(raiz), nombre);
+    if (!existsSync(dir)) continue;
+    const url = git(dir, 'remote', 'get-url', 'origin');
+    if (url.status === 0 && ORIGIN_PRODUCTO.test(url.stdout.trim())) return dir;
+    aviso(`${dir} no es un clon de Brunell_Node (origin: ${url.stdout.trim() || 'ninguno'}): no lo uso`);
+  }
+  return null;
+}
+
 /** Devuelve { dir, origen } con origin/dev listo para leer; nunca toca el checkout. */
 function ubicarProducto(tmp) {
   const sinRed = flag('--sin-red');
-  const dir = opt('--brunell') || process.env.BRUNELL_NODE || CHECKOUT_PRODUCTO;
-  if (existsSync(dir)) {
+  const dir = checkoutPedido();
+  if (dir) {
     if (git(dir, 'rev-parse', '--git-dir').status !== 0) fallo(`${dir} existe pero no es un repo git`);
     const local = () => git(dir, 'rev-parse', '--short=12', 'origin/dev').stdout.trim();
     const fetched = sinRed ? null : git(dir, 'fetch', '-q', 'origin', 'dev');
@@ -82,10 +104,11 @@ function ubicarProducto(tmp) {
     }
     return { dir, origen: 'checkout' };
   }
-  if (sinRed) fallo(`no pude obtener Brunell_Node (sin red y sin checkout en ${dir})`);
+  const buscados = opt('--brunell') || process.env.BRUNELL_NODE || NOMBRES_CHECKOUT.map((n) => join(dirname(raiz), n)).join(' ni ');
+  if (sinRed) fallo(`no pude obtener Brunell_Node (sin red y sin checkout en ${buscados}; ${COMO_ADJUNTAR})`);
   const clon = join(tmp, 'clon');
   const c = spawnSync('git', ['clone', '-q', '--depth', '1', '--filter=blob:none', '--sparse', '-b', 'dev', REPO_PRODUCTO, clon], { encoding: 'utf8' });
-  if (c.status !== 0) fallo(`no pude obtener Brunell_Node (${(c.stderr || c.error?.message || '').trim().split('\n').pop() || `git clone salió con ${c.status}`})`);
+  if (c.status !== 0) fallo(`no pude obtener Brunell_Node (sin checkout en ${buscados}; el clon falló: ${(c.stderr || c.error?.message || '').trim().split('\n').pop() || `git clone salió con ${c.status}`}; ${COMO_ADJUNTAR})`);
   const s = git(clon, 'sparse-checkout', 'set', 'docs', 'scripts');
   if (s.status !== 0) fallo(`no pude obtener Brunell_Node (${s.stderr.trim()})`);
   return { dir: clon, origen: 'clon' };
@@ -182,6 +205,7 @@ function medir() {
     writeFileSync(RUTA_JSON, formatearJson(json));
     for (const l of panel.lineasPanel) console.log(l);
     console.log(`origin/dev ${json.commit_dev} ${json.fecha_dev} · release ${json.release ?? 'ninguna'}`);
+    console.log(origen === 'checkout' ? `producto: ${dir}` : `producto: clon temporal, ya borrado (para el diff de FIDELIDAD hace falta un checkout: ${COMO_ADJUNTAR})`);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
