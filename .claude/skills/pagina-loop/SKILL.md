@@ -16,6 +16,9 @@ corre igual con cualquiera de los dos.
 - `git fetch origin master` y `git checkout --detach origin/master`.
 - `git ls-remote --heads origin 'loop/*'`: las ramas sin PR abierto van al informe; no se borran
   ni se rescatan (`tools/loop.mjs --siguiente` las esquiva solo).
+- Si quien lanzó la sesión trae PR o issues pendientes (el `arrastre` de la rotación): un PR que
+  nombra un issue `loop:necesita-humano` abierto espera a Benjamin y no se toca (ni puerta, ni
+  merge, ni cierre); se nombra en el informe y se sigue en §1. Los demás, como dice §1 con salida 3.
 
 ## §1 Elegir
 
@@ -24,22 +27,28 @@ corre igual con cualquiera de los dos.
   §3. Si sale 2 sin checkout: `add_repo` de `bfigueroa99/Brunell_Node` con acceso de lectura,
   clonarlo como diga su respuesta y repetir con `--brunell <ruta del clon>`. Si sigue en 2
   («sin medir»): seguir con el `docs/producto.json` de master, usar `--sin-producto` en cada
-  `verificar.sh` de esta iteración y decirlo en el informe.
+  `verificar.sh` de esta iteración y decirlo en el informe. Si avisa «clon superficial» y toca
+  FIDELIDAD, el `git -C $PRODUCTO fetch --unshallow origin dev` que imprime va antes del diff.
 - `node tools/loop.mjs --siguiente` → `N`, `modo`, `eje`, `item`, `cifras`, `rama` (si la rama
   determinista ya existía en origin, imprime `-2`, `-3`… y un AVISO) y la línea `issues: …`.
-  Un AVISO «el issue #m frena el PR #k, que ya no está abierto» se cierra:
+  Un AVISO «el issue #m frena el PR #k, que ya se fusionó» se cierra:
   `gh api repos/bfigueroa99/WebPageBrunell/issues/<m> -X PATCH -f state=closed`.
-- Si sale **4** (REPOSO: el PR de N espera a Benjamin): no se reintenta el merge ni se abre
-  trabajo; sin rama, commit ni bitácora. El informe es la línea que imprimió, y se termina.
-- Si sale **3** (ya hay PR #k para N): `git fetch origin <rama del PR> && git checkout -B
-  <rama del PR> FETCH_HEAD`, `bash tools/verificar.sh --en-curso`. Verde → si la bitácora dice
+- Si sale **4** (REPOSO: el PR de N espera a Benjamin, o Benjamin cerró sin fusionar un PR que
+  tenía frenado y su issue sigue abierto): no se reintenta el merge ni se abre trabajo; sin rama,
+  commit ni bitácora. El informe es la línea que imprimió, y se termina.
+- Si sale **3** (ya hay PR #k para N): `git checkout -- docs/producto.json` (la medida de recién
+  chocaría con la del PR), `git fetch origin <rama del PR> && git checkout -B <rama del PR>
+  FETCH_HEAD`, `bash tools/verificar.sh --en-curso`. Verde → si la bitácora dice
   `PR: pendiente` (la sesión anterior murió antes de anotarlo), escribir `PR: #k`, tachar el ítem
   `hecho en #k` si falta, `bash tools/verificar.sh --rapido` → `Todo en verde.`, commit, `git push
   origin <rama del PR>`; después el merge de §6 (con su caso «no se puede fusionar»). Rojo por otra
   cosa → `mcp__github__add_issue_comment` con el paso que falló y `mcp__github__update_pull_request`
   `state=closed` (la rama queda). Volver a §0.
 - Si sale 0: `git checkout -B <rama> origin/master` con la rama que imprimió.
-- Si sale 2: no se puede decidir (hoja vacía, archivo mal formado); arreglar eso es la iteración.
+- Si sale 2 por GitHub (`no pude listar los PR`, `no pude leer los issues`, `no pude leer el PR`):
+  sin eso no se sabe si N ya tiene PR o espera a Benjamin. No se abre trabajo: el informe es esa
+  línea y se termina. Si sale 2 por otra cosa (hoja vacía, archivo mal formado), arreglar eso es la
+  iteración.
 
 ## §2 Cifras
 
@@ -103,7 +112,8 @@ del PR); Calidad; Pendiente de Benjamin. En modo ISSUE, el eje de la entrada es 
   sesión lo prohíbe, como la rotación de turnos-loops, que no toca `master`): no se reintenta ni se
   busca otro camino. `node tools/loop.mjs --frenar <k> --motivo "<la negación tal cual>"`: el PR
   queda abierto y en verde, un issue `loop:necesita-humano` lo nombra, y las corridas siguientes
-  salen 4 (REPOSO) en §1 hasta que Benjamin lo fusione o lo cierre.
+  salen 4 (REPOSO) en §1 hasta que Benjamin lo fusione o lo cierre. Si `--frenar` sale 2, el
+  informe lo dice con su salida: sin el freno, la próxima corrida volverá a intentar el merge.
 
 ## §7 Sólo en CALIDAD
 

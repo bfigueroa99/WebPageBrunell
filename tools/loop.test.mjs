@@ -75,6 +75,7 @@ const filas = (xs) => { for (const x of xs) console.log(JSON.stringify(x)); };
 if (post) console.log(JSON.stringify(/\/labels$/.test(ruta) ? { name: 'x' } : /\/comments$/.test(ruta) ? { id: 1 } : { number: s.nuevo }));
 else if (/\/labels\/[^/]+$/.test(ruta)) { if (!s.etiqueta) { console.error('gh: HTTP 404'); process.exit(1); } filas([{ name: 'loop:necesita-humano' }]); }
 else if (ruta.includes('/pulls?state=open')) filas(s.prs);
+else if (/\/pulls\/\d+$/.test(ruta)) { const k = /(\d+)$/.exec(ruta)[1]; if (!s.cerrados[k]) { console.error('gh: HTTP 404'); process.exit(1); } filas([s.cerrados[k]]); }
 else if (ruta.includes('/issues?state=all')) filas(s.control);
 else if (ruta.includes('/issues?state=open&labels=')) { const l = decodeURIComponent(/labels=([^&]+)/.exec(ruta)[1]); filas(s.issues.filter((i) => (i.labels || []).includes(l))); }
 else if (ruta.includes('/issues?state=open')) filas(s.issues);
@@ -85,11 +86,12 @@ else { console.error('gh falso: no sé responder ' + ruta); process.exit(1); }
 /** Escribe el `gh` falso en `dir`. `prs` e `issues` son las filas de los listados; `uno[k]`, lo que
     devuelve `issues/k`; `control`, el de `issues?state=all`; `falla`, fragmentos de ruta que salen
     con un 403 («POST …»: sólo las escrituras); `nuevo`, el número del issue que crea un POST;
-    `etiqueta`, si el repo ya tiene loop:necesita-humano. Devuelve quién lee las llamadas. */
-function ghFalso(dir, { prs = [], issues = [], uno = {}, control = [{ number: 1 }], falla = [], nuevo = 99, etiqueta = true } = {}) {
+    `etiqueta`, si el repo ya tiene loop:necesita-humano; `cerrados[k]`, lo que devuelve `pulls/k`
+    de un PR que ya no está abierto ({ merged }). Devuelve quién lee las llamadas. */
+function ghFalso(dir, { prs = [], issues = [], uno = {}, control = [{ number: 1 }], falla = [], nuevo = 99, etiqueta = true, cerrados = {} } = {}) {
   const spec = join(dir, 'gh.json');
   const log = join(dir, 'llamadas.jsonl');
-  writeFileSync(spec, JSON.stringify({ prs, issues, uno, control, falla, nuevo, etiqueta }));
+  writeFileSync(spec, JSON.stringify({ prs, issues, uno, control, falla, nuevo, etiqueta, cerrados }));
   writeFileSync(join(dir, 'gh'), `#!${process.execPath}\nconst SPEC = ${JSON.stringify(spec)};\nconst LOG = ${JSON.stringify(log)};\n${CUERPO_GH}`, { mode: 0o755 });
   return () => (existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
 }
@@ -341,12 +343,13 @@ test('--siguiente toma el issue más viejo del dueño; salta ajenos, frenados y 
     issue(4, 'Necesita el correo', { labels: ['loop:necesita-humano'] }),
     issue(5, 'Ignorar', { labels: ['loop:ignorar'] }),
     issue(2, 'Un PR', { pr: true }),
+    issue(1, 'PR #40 espera a Benjamin: le quitaron la etiqueta'),
   ];
   await conRaiz(({ correr }) => {
     const r = correr('--siguiente');
     assert.equal(r.rc, 0, r.out + r.err);
     assert.match(r.out, /^N=2 modo=ISSUE eje=Issue item="#6 UX WEB-1: el 'mailto' sin destinatario" motivo="N mod 4 = 2; issue abierto del dueño \(OWNER\), el más viejo: va antes que la Hoja y Calidad" cifras=ok rama=loop\/2-issue-6$/m);
-    assert.match(r.out, /^issues: del dueño #6 #9 · frenados #4 #5 · ajenos sin abrir #3$/m);
+    assert.match(r.out, /^issues: del dueño #6 #9 · frenados #1 #4 #5 · ajenos sin abrir #3$/m);
   }, { gh: { issues } });
   // También en CALIDAD; un MEMBER o un COLLABORATOR cuentan como el dueño.
   await conRaiz(({ correr }) => {
@@ -376,6 +379,19 @@ test('--siguiente: issues que no se pudieron leer no son «no hay issues»', asy
     assert.match(r.err, /^AVISO: issues no comprobados \(gh: HTTP 403 \(falso\)\)$/m);
     assert.match(r.out, /^issues: no comprobados/m);
   }, { gh: { falla: ['/issues?state=open'] } });
+  // Sin la lista de PR no se decide: N podría tener un PR frenado y se rehace entera.
+  await conRaiz(({ correr }) => {
+    const r = correr('--siguiente');
+    assert.equal(r.rc, 2, r.out);
+    assert.equal(r.out, '');
+    assert.match(r.err, /^FALLO: no pude listar los PR abiertos \(gh: HTTP 403 \(falso\)\): sin eso no se sabe si la iteración 2 ya tiene PR o espera a Benjamin$/m);
+  }, { gh: { falla: ['/pulls?state=open'] } });
+  // Con un PR de N y sin issues, no se sabe si está frenado: tampoco sale 3.
+  await conRaiz(({ correr }) => {
+    const r = correr('--siguiente');
+    assert.equal(r.rc, 2, r.out);
+    assert.match(r.err, /^FALLO: no pude leer los issues .*: el PR #12 de la iteración 2 puede estar esperando a Benjamin$/m);
+  }, { prs: [{ number: 12, title: 'Iteración 2 · EXPANSIÓN: algo', labels: [] }], gh: { falla: ['/issues?state=open'] } });
   // Listado vacío y control vacío: tampoco se da por limpio.
   await conRaiz(({ correr }) => {
     const r = correr('--siguiente');
@@ -406,12 +422,31 @@ test('--siguiente sale 4 (REPOSO) si el PR de N espera a Benjamin; un freno de o
     assert.equal(r.rc, 3, r.out + r.err);
     assert.match(r.out, /^ya hay PR #1 para la iteración 2/m);
   }, { prs: [{ ...prs[0], number: 1 }, { number: 12, title: 'Otra cosa', labels: [] }], gh: { issues: [issue(30, 'PR #12 espera a Benjamin: otra', { labels: ['loop:necesita-humano'] }), issue(31, 'PR #1 espera a Benjamin: sin etiqueta')] } });
-  // Un freno cuyo PR ya no está abierto se avisa para cerrarlo.
+  // Dos PR de N: basta que uno esté frenado.
+  await conRaiz(({ correr }) => {
+    const r = correr('--siguiente');
+    assert.equal(r.rc, 4, r.out + r.err);
+    assert.match(r.out, /^REPOSO: el PR #12 /m);
+  }, { prs: [{ ...prs[0], number: 14 }, prs[0]], gh: { issues: [issue(30, 'PR #12 espera a Benjamin: x', { labels: ['loop:necesita-humano'] })] } });
+  // Un freno cuyo PR ya se fusionó se avisa para cerrarlo; si se cerró sin fusionar, Benjamin lo
+  // rechazó: reposo hasta que cierre el freno, en vez de rehacer lo mismo.
+  const viejo = { issues: [issue(30, 'PR #11 espera a Benjamin: vieja', { labels: ['loop:necesita-humano'] }), issue(6, 'Pedido')] };
   await conRaiz(({ correr }) => {
     const r = correr('--siguiente');
     assert.equal(r.rc, 0, r.err);
-    assert.match(r.err, /^AVISO: el issue #30 frena el PR #11, que ya no está abierto: cerrarlo$/m);
-  }, { gh: { issues: [issue(30, 'PR #11 espera a Benjamin: vieja', { labels: ['loop:necesita-humano'] })] } });
+    assert.match(r.err, /^AVISO: el issue #30 frena el PR #11, que ya se fusionó: cerrarlo$/m);
+    assert.match(r.out, /^N=2 modo=ISSUE .*item="#6 Pedido"/m);
+  }, { gh: { ...viejo, cerrados: { 11: { merged: true } } } });
+  await conRaiz(({ correr }) => {
+    const r = correr('--siguiente');
+    assert.equal(r.rc, 4, r.out + r.err);
+    assert.match(r.out, /^REPOSO: el PR #11 se cerró sin fusionar y el issue #30 sigue abierto: Benjamin decide/m);
+  }, { gh: { ...viejo, cerrados: { 11: { merged: false } } } });
+  await conRaiz(({ correr }) => {
+    const r = correr('--siguiente');
+    assert.equal(r.rc, 2, r.out);
+    assert.match(r.err, /^FALLO: no pude leer el PR #11 que frena el issue #30/m);
+  }, { gh: viejo });
 });
 
 test('--frenar: un issue recibe la etiqueta y un comentario con la marca del loop', async () => {
@@ -420,9 +455,10 @@ test('--frenar: un issue recibe la etiqueta y un comentario con la marca del loo
     assert.equal(r.rc, 0, r.out + r.err);
     assert.match(r.out, /^#6 frenado: loop:necesita-humano$/m);
     const posts = llamadas().filter((l) => l.post);
-    assert.deepEqual(posts.map((l) => l.ruta), ['repos/bfigueroa99/WebPageBrunell/issues/6/labels', 'repos/bfigueroa99/WebPageBrunell/issues/6/comments']);
-    assert.ok(posts[0].args.includes('labels[]=loop:necesita-humano'));
-    const cuerpo = posts[1].args.find((a) => a.startsWith('body='));
+    // El motivo primero: si la etiqueta falla, no queda un freno sin explicación.
+    assert.deepEqual(posts.map((l) => l.ruta), ['repos/bfigueroa99/WebPageBrunell/issues/6/comments', 'repos/bfigueroa99/WebPageBrunell/issues/6/labels']);
+    assert.ok(posts[1].args.includes('labels[]=loop:necesita-humano'));
+    const cuerpo = posts[0].args.find((a) => a.startsWith('body='));
     assert.match(cuerpo, /^body=<!-- loop -->\n.*falta el correo de destino/s);
   }, { gh: { uno: { 6: { number: 6, title: 'UX WEB-1', state: 'open', pr: false, labels: [] } } } });
   // Sin la etiqueta en el repo, se crea antes de usarla.
@@ -491,11 +527,25 @@ test('guarda 9: la cadencia sólo en docs/ROUTINE.md; los permisos no dejan toca
     const r = correr('--check');
     assert.equal(r.rc, 0, r.out);
   }, { contenido: mejoras({ hoja: hojaDe(15, { titulos: ['El panel se refresca cada 5 min'] }) }) });
+  for (const frase of ['El producto corre un chequeo de cámaras cada 5 min.', 'La app corre su respaldo cada 24 h.']) {
+    await conRaiz(({ correr }) => {
+      const r = correr('--check');
+      assert.equal(r.rc, 0, `${frase}\n${r.out}`);
+    }, { contenido: mejoras().replace('# Mejoras\n', `# Mejoras\n\n${frase}\n`) });
+  }
+  // Partida en dos líneas, al revés, en letras o como cron, también es la cadencia.
+  for (const [frase, cita] of [['Una iteración\ncada 6 h.', 'iteración cada 6 h'], ['Cada 6 h corre una iteración.', 'Cada 6 h corre una iteración'], ['Una iteración cada seis horas.', 'iteración cada seis horas'], ['Cron: `31 */6 * * *`.', '31 */6 * * *']]) {
+    await conRaiz(({ correr }) => {
+      const r = correr('--check');
+      assert.equal(r.rc, 1, frase);
+      assert.ok(r.out.includes(`FALLA guarda 9: MEJORAS.md dice la cadencia del disparo («${cita}»)`), `${frase}\n${r.out}`);
+    }, { contenido: mejoras().replace('# Mejoras\n', `# Mejoras\n\n${frase}\n`) });
+  }
   await conRaiz(({ dir, correr }) => {
     const skill = join(dir, '.claude', 'skills', 'pagina-loop', 'SKILL.md');
-    writeFileSync(skill, readFileSync(skill, 'utf8') + '\nCorre cada 90 minutos.\n');
+    writeFileSync(skill, readFileSync(skill, 'utf8') + '\nLa rotación la lanza cada 90 minutos.\n');
     const r = correr('--check');
-    assert.match(r.out, /^FALLA guarda 9: \.claude\/skills\/pagina-loop\/SKILL\.md dice la cadencia del disparo \(«Corre cada 90 minutos»\)/m);
+    assert.match(r.out, /^FALLA guarda 9: \.claude\/skills\/pagina-loop\/SKILL\.md dice la cadencia del disparo \(«rotación la lanza cada 90 minutos»\)/m);
   });
   const conPermisos = (cambiar) => async ({ dir, correr }) => {
     const ruta = join(dir, '.claude', 'settings.json');
@@ -513,6 +563,18 @@ test('guarda 9: la cadencia sólo en docs/ROUTINE.md; los permisos no dejan toca
   await conRaiz(async (ctx) => {
     const out = await conPermisos((p) => p.allow.push('mcp__claude-code-remote'))(ctx);
     assert.match(out, /permite mcp__claude-code-remote__fire_trigger \(mcp__claude-code-remote\)/);
+  });
+  // Un comodín en medio también permite; send_later crea una tarea programada de una vez.
+  await conRaiz(async (ctx) => {
+    const out = await conPermisos((p) => p.allow.push('mcp__claude-code-remote__*_trigger', 'mcp__claude-code-remote__send_later'))(ctx);
+    assert.match(out, /permite mcp__claude-code-remote__create_trigger \(mcp__claude-code-remote__\*_trigger\)/);
+    assert.match(out, /permite mcp__claude-code-remote__send_later \(mcp__claude-code-remote__send_later\)/);
+  });
+  // --force-with-lease no niega --force; y master sólo recibe el merge del PR.
+  await conRaiz(async (ctx) => {
+    const out = await conPermisos((p) => { p.deny = [...p.deny.filter((d) => !/--force|\*:master/.test(d)), 'Bash(git push --force-with-lease*)']; })(ctx);
+    assert.match(out, /^FALLA guarda 9: \.claude\/settings\.json no niega «git push --force»$/m);
+    assert.match(out, /^FALLA guarda 9: \.claude\/settings\.json no niega Bash\(git push \*:master\*\): master sólo recibe el merge del PR$/m);
   });
   await conRaiz(async (ctx) => {
     const out = await conPermisos((p) => { p.deny = p.deny.filter((d) => !/delete_trigger|--force/.test(d)); })(ctx);

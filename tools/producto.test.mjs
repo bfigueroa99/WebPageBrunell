@@ -236,3 +236,23 @@ test('un clon de al lado que no es Brunell_Node no se usa; sin checkout, el FALL
     assert.equal(existsSync(join(sitio, 'docs', 'producto.json')), false);
   });
 });
+
+test('un checkout superficial sin tags lee las versiones del remoto y avisa; sin ninguna versión, no escribe un release nulo', async () => {
+  await conEntorno(({ sitio, sha }) => {
+    const base = dirname(sitio);
+    const corto = join(base, 'corto');
+    const c = spawnSync('git', ['clone', '-q', '--depth', '1', '--no-tags', '-b', 'dev', `file://${join(base, 'src')}`, corto], { encoding: 'utf8', env: envGit });
+    assert.equal(c.status, 0, c.stderr);
+    assert.equal(spawnSync('git', ['-C', corto, 'tag', '--list'], { encoding: 'utf8' }).stdout.trim(), '');
+    let r = correr(sitio, '--medir', '--brunell', corto);
+    assert.equal(r.rc, 0, r.err);
+    assert.match(r.out, new RegExp(`^origin/dev ${sha.slice(0, 12)} 2026-03-05 · release v1\\.10\\.0$`, 'm'));
+    assert.match(r.err, /^AVISO: .*corto es un clon superficial: el diff de FIDELIDAD necesita antes git -C .*corto fetch --unshallow origin dev$/m);
+    rmSync(join(sitio, 'docs', 'producto.json'));
+    // Sin red no hay a quién preguntar: FALLO y nada escrito.
+    r = correr(sitio, '--medir', '--brunell', corto, '--sin-red');
+    assert.equal(r.rc, 2);
+    assert.match(r.err, /FALLO: no pude leer las versiones v\* de Brunell_Node/);
+    assert.equal(existsSync(join(sitio, 'docs', 'producto.json')), false);
+  });
+});

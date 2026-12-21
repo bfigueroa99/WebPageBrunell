@@ -35,10 +35,16 @@
       "Bash(git push * --delete *)",
       "Bash(git push origin master*)",
       "Bash(git push origin HEAD:master*)",
+      "Bash(git push * master)",
+      "Bash(git push * master *)",
+      "Bash(git push *:master*)",
+      "Bash(git push *:refs/heads/master*)",
       "mcp__claude-code-remote__create_trigger",
       "mcp__claude-code-remote__update_trigger",
       "mcp__claude-code-remote__delete_trigger",
-      "mcp__claude-code-remote__fire_trigger"
+      "mcp__claude-code-remote__fire_trigger",
+      "mcp__claude-code-remote__send_later",
+      "CronCreate"
     ]
   }
 }

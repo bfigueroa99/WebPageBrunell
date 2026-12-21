@@ -183,13 +183,15 @@ function medir() {
     const log = git(dir, 'log', '-1', '--format=%H%n%cI', 'origin/dev');
     if (log.status !== 0) fallo(`no pude leer origin/dev (${log.stderr.trim()})`);
     const [sha, fecha] = log.stdout.trim().split('\n');
-    let tags;
-    if (origen === 'checkout') {
-      tags = git(dir, 'tag', '--list', 'v*').stdout.split('\n');
-    } else {
-      // El clon disperso no trae tags: se preguntan al remoto.
-      tags = git(dir, 'ls-remote', '--tags', 'origin', 'v*').stdout.split('\n')
-        .map((l) => l.split('\t')[1] || '').filter((r) => r && !r.endsWith('^{}')).map((r) => r.replace('refs/tags/', ''));
+    const remotos = () => (flag('--sin-red') ? [] : git(dir, 'ls-remote', '--tags', 'origin', 'v*').stdout.split('\n')
+      .map((l) => l.split('\t')[1] || '').filter((r) => r && !r.endsWith('^{}')).map((r) => r.replace('refs/tags/', '')));
+    // El clon disperso no trae tags, y un checkout superficial (el de add_repo puede serlo) tampoco:
+    // sin tags locales se preguntan al remoto, y sin ninguna versión no se escribe un release nulo.
+    let tags = origen === 'checkout' ? git(dir, 'tag', '--list', 'v*').stdout.split('\n').filter((t) => t.trim()) : [];
+    if (!tags.length) tags = remotos();
+    if (!ultimaVersion(tags.map((s) => s.trim()))) fallo(`no pude leer las versiones v* de Brunell_Node (ni en ${dir} ni en su origin)`);
+    if (origen === 'checkout' && git(dir, 'rev-parse', '--is-shallow-repository').stdout.trim() === 'true') {
+      aviso(`${dir} es un clon superficial: el diff de FIDELIDAD necesita antes git -C ${dir} fetch --unshallow origin dev`);
     }
     const json = {
       medido_en: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),

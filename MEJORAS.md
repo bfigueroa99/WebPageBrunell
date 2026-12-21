@@ -11,8 +11,8 @@ Pedido de Benjamin, 2026-10-12: **la página fiel al producto y con el mayor alc
 
 - La fidelidad manda sobre la expansión: antes de sumar algo, lo que la página ya dice tiene que
   ser cierto hoy.
-- Nada que el producto no tenga hoy en `origin/dev` de Brunell_Node (checkout en
-  `/home/user/Brunell_Node`, sólo lectura): ni precios, ni formularios con terceros, ni idiomas
+- Nada que el producto no tenga hoy en `origin/dev` de Brunell_Node (el checkout que imprime
+  `producto.mjs --medir`, sólo lectura): ni precios, ni formularios con terceros, ni idiomas
   que la app no habla (es y en). Lo que está en desarrollo va sólo en `#roadmap`, como no hecho.
 - Las cifras de la hoja de ruta las escribe sólo `node tools/producto.mjs --aplicar`, desde el
   panel `scripts/loop_progress.sh` de Brunell_Node (`docs/producto.json`); nunca a mano. A mano
@@ -35,7 +35,8 @@ Pedido de Benjamin, 2026-10-12: **la página fiel al producto y con el mayor alc
 3. **Modo por `N mod 4`:**
    - **1 → FIDELIDAD.** Revisión narrativa contra el producto: diff del README y del ROADMAP de
      Brunell_Node entre el `commit_dev` de `git show origin/master:docs/producto.json` y el nuevo
-     (`git -C /home/user/Brunell_Node diff <previo>..origin/dev -- README.md docs/ROADMAP.md`);
+     (`git -C <producto> diff <previo>..origin/dev -- README.md docs/ROADMAP.md`, con la ruta de
+     la línea `producto:` de `--medir`);
      revisar `#capacidades`, `#incidentes`, `.figures`, los ítems hechos y no hechos de `#roadmap`
      contra `quedan` de cada fase, y la FAQ, contra la tabla «## Qué hace» del README. Cada
      afirmación revisada deja su fila en la bitácora; lo dudoso va a Pendiente de Benjamin.
@@ -160,7 +161,9 @@ Lo que necesita a un humano. El loop no lo hace: lo anota acá y en su informe.
 - Dominio / URL canónica (provisional `https://bfigueroa99.github.io/WebPageBrunell/`).
 - Quién dispara (`docs/ROUTINE.md`): la rotación de turnos-loops o la Routine propia (creada
   apagada; encenderla es consentir el merge automático), no las dos a la vez: la skill no reclama
-  N. Al crearla, la Routine avisó que no guarda conectores MCP: la skill cae a `gh api`.
+  N. Al crearla, la Routine avisó que no guarda conectores MCP: la skill cae a `gh api`. Su
+  prompt aún nombra `/home/user/Brunell_Node`: si la enciendes, la skill manda (el checkout es
+  el que imprime `--medir`).
 - (2026-12-21) La rotación no toca `master` (regla 5 de su skill `turno`; `RELEASE` en
   `turnos.py`), y acá `master` es la rama de integración: con la rotación, cada PR del loop queda
   frenado (`--frenar`) hasta que lo fusiones. Decidir: (a) una `dev` de integración que tú
@@ -201,11 +204,14 @@ escribe nada). El smoke necesita Playwright con Chromium (`PLAYWRIGHT_CHROMIUM_P
 Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla que corrige.
 
 - 2026-12-21 (sesión de mejora, fuera del loop): `--siguiente` toma los issues del dueño (cinco
-  abiertos desde el 2026-12-17 que el loop no leía); `--frenar` y la salida 4 (la rotación no
-  toca `master`: sin esto, cada turno reintentaría el mismo merge); `producto.mjs` busca
-  `brunell_node` al lado del repo (así lo clona `add_repo`; `/home/user/Brunell_Node` no existe en
-  la nube) y dice cómo adjuntarlo; el loop ya no cambia su tarea programada y la guarda 9 vigila
-  la cadencia escrita fuera de `docs/ROUTINE.md` y los permisos.
+  abiertos desde el 2026-12-17 que el loop no leía); `--frenar` y la salida 4 (la rotación no toca
+  `master`: sin esto, cada turno reintentaría el mismo merge), también si Benjamin cerró sin
+  fusionar el PR frenado; sin la lista de PR, `--siguiente` sale 2 en vez de rehacer N;
+  `producto.mjs` busca `brunell_node` al lado del repo (así lo clona `add_repo`;
+  `/home/user/Brunell_Node` no existe en la nube) y dice cómo adjuntarlo, y con un clon
+  superficial lee las versiones del remoto en vez de escribir un release nulo; el loop ya no
+  cambia su tarea programada y la guarda 9 vigila la cadencia escrita fuera de `docs/ROUTINE.md` y
+  los permisos (tareas programadas, `--force`, `master`).
 
 ## Bitácora
 
