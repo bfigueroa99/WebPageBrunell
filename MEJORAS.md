@@ -27,7 +27,8 @@ Pedido de Benjamin, 2026-10-12: **la página fiel al producto y con el mayor alc
    leídos de `origin/master`) + 1. Lo que no está fusionado no cuenta. Lo calcula
    `node tools/loop.mjs --siguiente`, que también dice el modo, el ítem y la rama
    `loop/<N>-<slug>`.
-2. **Cifras primero.** Toda iteración arranca con `node tools/producto.mjs --medir`, y el
+2. **Cifras primero.** Toda iteración que trabaja (no la de REPOSO) arranca, después de
+   `--siguiente`, con `node tools/producto.mjs --medir`, y el
    `docs/producto.json` refrescado entra **siempre** en el PR de esa iteración, haya o no desvío:
    es el «previo» de la próxima FIDELIDAD y la vigencia de 7 días mira el JSON de master. Si
    `node tools/producto.mjs --check` da 1, `node tools/producto.mjs --aplicar` entra también, sea
@@ -203,15 +204,16 @@ escribe nada). El smoke necesita Playwright con Chromium (`PLAYWRIGHT_CHROMIUM_P
 
 Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla que corrige.
 
-- 2026-12-21 (sesión de mejora, fuera del loop): `--siguiente` toma los issues del dueño (cinco
-  abiertos desde el 2026-12-17 que el loop no leía); `--frenar` y la salida 4 (la rotación no toca
-  `master`: sin esto, cada turno reintentaría el mismo merge), también si Benjamin cerró sin
-  fusionar el PR frenado; sin la lista de PR, `--siguiente` sale 2 en vez de rehacer N;
-  `producto.mjs` busca `brunell_node` al lado del repo (así lo clona `add_repo`;
-  `/home/user/Brunell_Node` no existe en la nube) y dice cómo adjuntarlo, y con un clon
-  superficial lee las versiones del remoto en vez de escribir un release nulo; el loop ya no
-  cambia su tarea programada y la guarda 9 vigila la cadencia escrita fuera de `docs/ROUTINE.md` y
-  los permisos (tareas programadas, `--force`, `master`).
+- 2026-12-21 (sesión de mejora, fuera del loop): `--siguiente` (que ahora va antes de medir) toma
+  los issues del dueño (cinco abiertos desde el 2026-12-17 que el loop no leía); `--frenar` y la
+  salida 4 (la rotación no toca `master`: sin esto, cada turno reintentaría el mismo merge),
+  también si Benjamin cerró sin fusionar el PR frenado; sin la lista de PR, `--siguiente` sale 2
+  en vez de rehacer N; `producto.mjs` busca `brunell_node` al lado del repo (así lo clona
+  `add_repo`; `/home/user/Brunell_Node` no existe en la nube) y dice cómo adjuntarlo, pide `dev`
+  con su refspec (un clon de una sola rama medía un `dev` viejo) y con un clon superficial lee las
+  versiones del remoto en vez de escribir un release nulo; el loop ya no cambia su tarea
+  programada y la guarda 9 vigila la cadencia escrita fuera de `docs/ROUTINE.md` y los permisos
+  (tareas programadas, `--force`, `master`).
 
 ## Bitácora
 

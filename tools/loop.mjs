@@ -46,13 +46,17 @@ const nombraPr = (texto, k) => new RegExp(`^PR #${k} espera a Benjamin`).test(te
 // La cadencia del disparo vive sólo en docs/ROUTINE.md (guarda 9): escrita en otro lado, se pudre.
 // Sólo cuando habla del disparo (en cualquier orden), para no confundirla con lo que hace el
 // producto («el panel se refresca cada 5 min»); y un cron escrito tal cual.
-const FRECUENCIA = String.raw`cada\s+(?:(?:\d+|una|dos|tres|cuatro|seis|ocho|doce|veinticuatro)\s*(?:h|hrs?|horas?|min|minutos|d[ií]as?)|media hora|hora|d[ií]a|semana|noche)\b`;
-const DISPARO = String.raw`(?:iteraci[oó]n(?:es)?|disparos?|loop|routine|rotaci[oó]n)\b`;
-const CADENCIA = new RegExp(String.raw`\b${DISPARO}[^.\n]{0,40}?\b${FRECUENCIA}|\b${FRECUENCIA}[^.\n]{0,40}?\b${DISPARO}`, 'i');
-const CRON = /(?:^|[\s`(])(?:[\d*][\d*,/-]*\s+){4}[\d*][\d*,/-]*(?=[\s`).,]|$)/m;
+const FRECUENCIA = String.raw`(?:cada\s+(?:(?:\d+|una|dos|tres|cuatro|seis|ocho|doce|veinticuatro)\s*(?:h|hrs?|horas?|min|minutos|d[ií]as?)|media hora|hora|d[ií]a|semana|noche)|(?:\d+|dos|tres|cuatro)\s+veces\s+al\s+d[ií]a|todas\s+las\s+(?:noches|mañanas)|todos\s+los\s+d[ií]as|diariamente|a\s+diario)\b`;
+const DISPARO = String.raw`(?:iteraci[oó]n(?:es)?|disparos?|loop|routine|rotaci[oó]n|tareas?\s+programadas?)\b`;
+// Cerca (25 caracteres) y sin cruzar una frase, un «;» ni una celda de tabla.
+const CADENCIA = new RegExp(String.raw`\b${DISPARO}[^.;|\n]{0,25}?${FRECUENCIA}|${FRECUENCIA}[^.;|\n]{0,25}?\b${DISPARO}`, 'i');
+// Cinco campos; los dos últimos admiten nombres (MON-FRI). Se exige un «*» y un dígito.
+const CRON = /(?:^|[\s`(])(?:[\d*][\d*,/-]*\s+){3}[\d*A-Za-z][\w*,/-]*\s+[\d*A-Za-z][\w*,/-]*(?=[\s`).,]|$)/m;
 const TAREAS_PROGRAMADAS = [...['create_trigger', 'update_trigger', 'delete_trigger', 'fire_trigger', 'send_later'].map((t) => `mcp__claude-code-remote__${t}`), 'CronCreate'];
 // La rama de integración es también la del release: nadie empuja a master (sólo el merge del PR).
-const DENY_MASTER = ['Bash(git push origin master*)', 'Bash(git push * master)', 'Bash(git push * master *)', 'Bash(git push *:master*)', 'Bash(git push *:refs/heads/master*)'];
+// Lo que el deny tiene que traer entero: sin force, sin borrar ramas, nada a master.
+const DENY_GIT = ['Bash(git push --force*)', 'Bash(git push -f *)', 'Bash(git push * --force*)', 'Bash(git push * -f *)', 'Bash(git push --delete *)', 'Bash(git push * --delete *)'];
+const DENY_MASTER = ['Bash(git push origin master*)', 'Bash(git push origin HEAD:master*)', 'Bash(git push * master)', 'Bash(git push * master *)', 'Bash(git push *:master*)', 'Bash(git push *:refs/heads/master*)', 'Bash(git push * refs/heads/master*)'];
 
 const args = process.argv.slice(2);
 const flag = (n) => args.includes(n);
@@ -213,7 +217,7 @@ function siguiente() {
   const iss = issuesAbiertos();
   if (!iss.ok) noEvaluable(`no pude leer los issues (${iss.error}): sin eso no se ven los frenos ni los pedidos del dueño`);
   const reposo = (m) => { console.log(`REPOSO: ${m}`); process.exit(4); };
-  const deN = prs.filas.filter((pr) => new RegExp(`Iteración\\s+${N}\\b`).test(pr.title || ''));
+  const deN = prs.filas.filter((pr) => new RegExp(`^Iteración\\s+${N}\\b`).test(pr.title || ''));
   for (const pr of deN) {
     const freno = (pr.labels || []).includes(ETIQUETA_HUMANO) ? `el PR tiene la etiqueta ${ETIQUETA_HUMANO}` : frenoDe(iss.filas, pr.number) ? `issue #${frenoDe(iss.filas, pr.number).number}` : null;
     if (freno) reposo(`el PR #${pr.number} de la iteración ${N} espera a Benjamin (${freno}): no reintentar el merge; despierta cuando lo fusione o lo cierre`);
@@ -233,7 +237,7 @@ function siguiente() {
     if (!pr.ok || !pr.filas.length) noEvaluable(`no pude leer el PR #${m[1]} que frena el issue #${i.number} (${pr.error || 'sin respuesta'})`);
     if (pr.filas[0].merged) aviso(`el issue #${i.number} frena el PR #${m[1]}, que ya se fusionó: cerrarlo`);
     // Sólo el rechazo de la iteración N la detiene; el de otro PR ya está decidido.
-    else if (!new RegExp(`Iteración\\s+${N}\\b`).test(i.title)) aviso(`el issue #${i.number} frena el PR #${m[1]}, que se cerró sin fusionar y no es de la iteración ${N}: cerrarlo`);
+    else if (!new RegExp(`^PR #\\d+ espera a Benjamin: Iteración\\s+${N}\\b`).test(i.title)) aviso(`el issue #${i.number} frena el PR #${m[1]}, que se cerró sin fusionar y no es de la iteración ${N}: cerrarlo`);
     else reposo(`el PR #${m[1]} se cerró sin fusionar y el issue #${i.number} sigue abierto: Benjamin decide si se rehace (cierra #${i.number}) o se descarta (saca el ítem o pone loop:ignorar en su issue, y cierra #${i.number})`);
   }
 
@@ -429,7 +433,7 @@ function check() {
   const rutaSkill = join(raiz, '.claude', 'skills', 'pagina-loop', 'SKILL.md');
   for (const [nombre, txt] of [['MEJORAS.md', reglas], ['CLAUDE.md', local(join(raiz, 'CLAUDE.md')) || ''], ['.claude/skills/pagina-loop/SKILL.md', local(rutaSkill) || '']]) {
     // Los párrafos se parten a ~100 columnas: un salto simple no separa la frase.
-    // Sin las marcas de Markdown («cada **6 h**»).
+    // Sin las marcas de Markdown («cada **6 h**»). Una fila de tabla no se cruza: el «|» corta.
     const prosa = txt.replace(/([^\n])\n(?!\n)/g, '$1 ').replace(/[*_`]/g, '');
     const m = CADENCIA.exec(prosa) || [...txt.matchAll(new RegExp(CRON.source, 'gm'))].find((c) => c[0].includes('*') && /\d/.test(c[0]));
     if (m) falla(9, `${nombre} dice la cadencia del disparo («${m[0].replace(/^[\s`(]+/, '').replace(/\s+/g, ' ')}»): vive sólo en docs/ROUTINE.md`);
@@ -445,14 +449,15 @@ function check() {
     const deny = permisos.deny || [];
     // Un permiso del servidor entero (o con comodín en cualquier parte) también deja usar la herramienta.
     const comodin = (regla) => new RegExp(`^${regla.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`);
-    const cubre = (regla, t) => regla === t || regla === t.split('__').slice(0, 2).join('__') || (regla.includes('*') && comodin(regla).test(t));
+    // «CronCreate(*)» es la herramienta entera.
+    const cubre = (r, t) => { const regla = r.replace(/\(\*?\)$/, ''); return regla === t || regla === t.split('__').slice(0, 2).join('__') || (regla.includes('*') && comodin(regla).test(t)); };
     for (const t of TAREAS_PROGRAMADAS) {
       const permite = allow.find((a) => cubre(a, t));
       if (permite) falla(9, `.claude/settings.json permite ${t} (${permite}): el loop no toca su tarea programada`);
       if (!deny.some((d) => cubre(d, t))) falla(9, `.claude/settings.json no niega ${t}`);
     }
-    // Exacto: «--force-with-lease*» no niega «--force».
-    if (!deny.some((d) => /^Bash\(git push (?:\* )?--force(?:\*|:\*)\)$/.test(d))) falla(9, '.claude/settings.json no niega «git push --force»');
+    // Exactos: «--force-with-lease*» no niega «--force».
+    for (const d of DENY_GIT) if (!deny.includes(d)) falla(9, `.claude/settings.json no niega ${d}`);
     for (const d of DENY_MASTER) if (!deny.includes(d)) falla(9, `.claude/settings.json no niega ${d}: master sólo recibe el merge del PR`);
   }
 

@@ -23,41 +23,41 @@ corre igual con cualquiera de los dos.
 
 ## §1 Elegir
 
-- `node tools/producto.mjs --medir`. Busca el checkout de Brunell_Node al lado de este repo
-  (`Brunell_Node` o `brunell_node`) e imprime cuál leyó (`producto: …`); ese es `$PRODUCTO` para
-  §3. Si sale 2 sin checkout: `add_repo` de `bfigueroa99/Brunell_Node` con acceso de lectura,
-  clonarlo como diga su respuesta y repetir con `--brunell <ruta del clon>`. Si sigue en 2
-  («sin medir»): seguir con el `docs/producto.json` de master, usar `--sin-producto` en cada
-  `verificar.sh` de esta iteración y decirlo en el informe. Si avisa «clon superficial» y toca
-  FIDELIDAD, el `git -C $PRODUCTO fetch --unshallow origin dev` que imprime va antes del diff.
-- `node tools/loop.mjs --siguiente` → `N`, `modo`, `eje`, `item`, `cifras`, `rama` (si la rama
+- `node tools/loop.mjs --siguiente` → `N`, `modo`, `eje`, `item`, `rama` (si la rama
   determinista ya existía en origin, imprime `-2`, `-3`… y un AVISO) y la línea `issues: …`.
-  Un AVISO «el issue #m frena el PR #k, … cerrarlo» se cierra:
-  `gh api repos/bfigueroa99/WebPageBrunell/issues/<m> -X PATCH -f state=closed`.
-- Si sale **4** (REPOSO: el PR de N espera a Benjamin, o Benjamin cerró sin fusionar un PR que
-  tenía frenado y su issue sigue abierto): no se reintenta el merge ni se abre trabajo; sin rama,
-  commit ni bitácora. El informe es la línea que imprimió, y se termina.
-- Si sale **3** (ya hay PR #k para N): `git checkout -- docs/producto.json` (la medida de recién
-  chocaría con la del PR), `git fetch origin <rama del PR> && git checkout -B <rama del PR>
-  FETCH_HEAD`, y otra vez `node tools/producto.mjs --medir` (`--aplicar` si hay desvío): el JSON
-  del PR puede tener más de 7 días. `bash tools/verificar.sh --en-curso` (con `--sin-producto` si
-  `--medir` salió 2). Verde → si la bitácora dice `PR: pendiente` (la sesión anterior murió antes
-  de anotarlo), escribir `PR: #k`, tachar el ítem `hecho en #k` si falta, `bash tools/verificar.sh
-  --rapido` → `Todo en verde.`, commit (con el JSON nuevo), `git push origin <rama del PR>`;
-  después el merge de §6 (con su caso «no se puede fusionar»). Rojo en `producto` nunca cierra un
-  PR. Rojo por otra cosa → `mcp__github__add_issue_comment` (empieza con `<!-- loop -->`) con el
-  paso que falló y `mcp__github__update_pull_request` `state=closed` (la rama queda). Volver a §0.
-- Si sale 0: `git checkout -B <rama> origin/master` con la rama que imprimió.
+  Va antes que medir: un REPOSO no gasta. Un AVISO «el issue #m frena el PR #k, … cerrarlo» se
+  cierra: `gh api repos/bfigueroa99/WebPageBrunell/issues/<m> -X PATCH -f state=closed`.
+- Si sale **4** (REPOSO: el PR de N espera a Benjamin, o Benjamin cerró sin fusionar el PR de N
+  que estaba frenado y su issue sigue abierto): no se reintenta el merge ni se abre trabajo; sin
+  medir, rama, commit ni bitácora. El informe es la línea que imprimió, y se termina.
 - Si sale 2 por GitHub (`no pude listar los PR`, `no pude leer los issues`, `no pude leer el PR`):
   sin eso no se sabe si N ya tiene PR o espera a Benjamin. No se abre trabajo: el informe es esa
-  línea y se termina. Si sale 2 por otra cosa (hoja vacía, archivo mal formado), arreglar eso es la
-  iteración.
+  línea y se termina. Si sale 2 por otra cosa (hoja vacía, archivo mal formado), arreglar eso es
+  la iteración.
+- Si sale 0: `git checkout -B <rama> origin/master` con la rama que imprimió, y a medir.
+- Si sale **3** (ya hay PR #k para N): `git fetch origin <rama del PR> && git checkout -B <rama del
+  PR> FETCH_HEAD` y a medir (el JSON del PR puede tener más de 7 días); después las cifras de §2,
+  y `bash tools/verificar.sh --en-curso`. Si la bitácora dice `PR: pendiente` (la sesión anterior
+  murió antes de anotarlo), escribir `PR: #k` y tachar el ítem `hecho en #k` si falta. Verde y
+  `git status --short` con algo → `bash tools/verificar.sh --rapido` → `Todo en verde.`, commit,
+  `git push origin <rama del PR>`; después el merge de §6 (con su caso «no se puede fusionar»).
+  Salida 2 de la puerta (`NO EVALUABLE`, o rojo sólo en `producto`) no cierra ni fusiona el PR:
+  va al informe. Rojo por otra cosa → `mcp__github__add_issue_comment` (empieza con
+  `<!-- loop -->`) con el paso que falló y `mcp__github__update_pull_request` `state=closed` (la
+  rama queda). Volver a §0.
+- **Medir:** `node tools/producto.mjs --medir`. Busca el checkout de Brunell_Node al lado de este
+  repo (`Brunell_Node` o `brunell_node`) e imprime cuál leyó (`producto: …`); ese es `$PRODUCTO`
+  para §3. Si sale 2 sin checkout: `add_repo` de `bfigueroa99/Brunell_Node` con acceso de
+  lectura, clonarlo como diga su respuesta y repetir con `--brunell <ruta del clon>`. Si sigue en
+  2 («sin medir»): seguir con el `docs/producto.json` de master, usar `--sin-producto` en cada
+  `verificar.sh` de esta iteración y decirlo en el informe. Si avisa «clon superficial» y toca
+  FIDELIDAD, el `fetch --unshallow` que imprime va antes del diff.
 
 ## §2 Cifras
 
 `docs/producto.json` refrescado por `--medir` entra **siempre** en este PR, haya o no desvío: es el
 «previo» de la próxima FIDELIDAD y la vigencia de 7 días mira el JSON de master. Si
-`cifras=desvío` → además `node tools/producto.mjs --aplicar`.
+`node tools/producto.mjs --check` sale 1 (desvío) → además `node tools/producto.mjs --aplicar`.
 
 ## §3 Hacer el ítem
 
@@ -85,7 +85,8 @@ Presupuesto 90 min; a los 75 se cierra con lo verde. Hasta que existan `loop --h
 
 `bash tools/verificar.sh --en-curso` → `Todo en verde.` Si `--medir` salió 2, la puerta es
 `bash tools/verificar.sh --en-curso --sin-producto` y el informe lo dice. Si no está en verde, se
-arregla o se recorta: nunca se sube en rojo.
+arregla o se recorta: nunca se sube en rojo. Si sale 2 (`NO EVALUABLE`: sin Chromium, sin red), no
+se sube: el informe lo dice con la línea de la puerta.
 
 ## §5 Registrar
 

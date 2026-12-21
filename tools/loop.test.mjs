@@ -423,6 +423,12 @@ test('--siguiente sale 4 (REPOSO) si el PR de N espera a Benjamin; un freno de o
     assert.equal(r.rc, 3, r.out + r.err);
     assert.match(r.out, /^ya hay PR #1 para la iteración 2/m);
   }, { prs: [{ ...prs[0], number: 1 }, { number: 12, title: 'Otra cosa', labels: [] }], gh: { issues: [issue(30, 'PR #12 espera a Benjamin: otra', { labels: ['loop:necesita-humano'] }), issue(31, 'PR #1 espera a Benjamin: sin etiqueta')] } });
+  // Un PR que sólo menciona la iteración N no es el de N.
+  await conRaiz(({ correr }) => {
+    const r = correr('--siguiente');
+    assert.equal(r.rc, 0, r.out + r.err);
+    assert.match(r.out, /^N=2 /m);
+  }, { prs: [{ number: 20, title: 'Arregla lo que dejó la Iteración 2', labels: [] }] });
   // Dos PR de N: basta que uno esté frenado.
   await conRaiz(({ correr }) => {
     const r = correr('--siguiente');
@@ -546,14 +552,14 @@ test('guarda 9: la cadencia sólo en docs/ROUTINE.md; los permisos no dejan toca
     const r = correr('--check');
     assert.equal(r.rc, 0, r.out);
   }, { contenido: mejoras({ hoja: hojaDe(15, { titulos: ['El panel se refresca cada 5 min'] }) }) });
-  for (const frase of ['El producto corre un chequeo de cámaras cada 5 min.', 'La app corre su respaldo cada 24 h.', 'El producto manda el resumen del turno de guardia cada día.', 'Reporte por turno: el tablero lo actualiza cada hora.', '* * * * *']) {
+  for (const frase of ['El producto corre un chequeo de cámaras cada 5 min.', 'La app corre su respaldo cada 24 h.', 'El producto manda el resumen del turno de guardia cada día.', 'Reporte por turno: el tablero lo actualiza cada hora.', '* * * * *', 'El hero es un video en loop; el contador cambia cada 3 min.', 'La iteración revisa que la cámara grabe cada 5 min.', '| Eje | Nota |\n| --- | --- |\n| Loop | x |\n| cada 5 min | y |']) {
     await conRaiz(({ correr }) => {
       const r = correr('--check');
       assert.equal(r.rc, 0, `${frase}\n${r.out}`);
     }, { contenido: mejoras().replace('# Mejoras\n', `# Mejoras\n\n${frase}\n`) });
   }
   // Partida en dos líneas, al revés, en letras o como cron, también es la cadencia.
-  for (const [frase, cita] of [['Una iteración\ncada 6 h.', 'iteración cada 6 h'], ['Cada 6 h corre una iteración.', 'Cada 6 h corre una iteración'], ['Una iteración cada seis horas.', 'iteración cada seis horas'], ['Cron: `31 */6 * * *`.', '31 */6 * * *'], ['El loop corre cada **6 h**.', 'loop corre cada 6 h'], ['Una iteración cada media hora.', 'iteración cada media hora'], ['Una iteración cada 6 hrs.', 'iteración cada 6 hrs']]) {
+  for (const [frase, cita] of [['Una iteración\ncada 6 h.', 'iteración cada 6 h'], ['Cada 6 h corre una iteración.', 'Cada 6 h corre una iteración'], ['Una iteración cada seis horas.', 'iteración cada seis horas'], ['Cron: `31 */6 * * *`.', '31 */6 * * *'], ['El loop corre cada **6 h**.', 'loop corre cada 6 h'], ['Una iteración cada media hora.', 'iteración cada media hora'], ['Una iteración cada 6 hrs.', 'iteración cada 6 hrs'], ['La tarea programada corre cada 6 h.', 'tarea programada corre cada 6 h'], ['El loop corre dos veces al día.', 'loop corre dos veces al día'], ['Una iteración todas las noches.', 'iteración todas las noches'], ['Cron: `0 9 * * MON-FRI`.', '0 9 * * MON-FRI']]) {
     await conRaiz(({ correr }) => {
       const r = correr('--check');
       assert.equal(r.rc, 1, frase);
@@ -592,12 +598,19 @@ test('guarda 9: la cadencia sólo en docs/ROUTINE.md; los permisos no dejan toca
   // --force-with-lease no niega --force; y master sólo recibe el merge del PR.
   await conRaiz(async (ctx) => {
     const out = await conPermisos((p) => { p.deny = [...p.deny.filter((d) => !/--force|\*:master/.test(d)), 'Bash(git push --force-with-lease*)']; })(ctx);
-    assert.match(out, /^FALLA guarda 9: \.claude\/settings\.json no niega «git push --force»$/m);
+    assert.match(out, /^FALLA guarda 9: \.claude\/settings\.json no niega Bash\(git push --force\*\)$/m);
     assert.match(out, /^FALLA guarda 9: \.claude\/settings\.json no niega Bash\(git push \*:master\*\): master sólo recibe el merge del PR$/m);
+  });
+  // El deny va entero (también -f y --delete); «CronCreate(*)» permite la herramienta.
+  await conRaiz(async (ctx) => {
+    const out = await conPermisos((p) => { p.deny = p.deny.filter((d) => d !== 'Bash(git push -f *)' && d !== 'Bash(git push --delete *)'); p.allow.push('CronCreate(*)'); })(ctx);
+    assert.match(out, /^FALLA guarda 9: \.claude\/settings\.json no niega Bash\(git push -f \*\)$/m);
+    assert.match(out, /^FALLA guarda 9: \.claude\/settings\.json no niega Bash\(git push --delete \*\)$/m);
+    assert.match(out, /^FALLA guarda 9: \.claude\/settings\.json permite CronCreate \(CronCreate\(\*\)\)/m);
   });
   await conRaiz(async (ctx) => {
     const out = await conPermisos((p) => { p.deny = p.deny.filter((d) => !/delete_trigger|--force/.test(d)); })(ctx);
     assert.match(out, /^FALLA guarda 9: \.claude\/settings\.json no niega mcp__claude-code-remote__delete_trigger$/m);
-    assert.match(out, /^FALLA guarda 9: \.claude\/settings\.json no niega «git push --force»$/m);
+    assert.match(out, /^FALLA guarda 9: \.claude\/settings\.json no niega Bash\(git push --force\*\)$/m);
   });
 });

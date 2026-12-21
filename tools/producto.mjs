@@ -36,6 +36,7 @@ const RUTA_I18N = join(raiz, 'assets', 'js', 'i18n.js');
 const REPO_PRODUCTO = 'https://github.com/bfigueroa99/Brunell_Node';
 // El checkout se busca al lado de este repo (en la nube, /home/user/): con el nombre del repo o en
 // minúsculas, que es como lo deja add_repo. Sólo vale si su origin es Brunell_Node.
+const REFSPEC_DEV = '+refs/heads/dev:refs/remotes/origin/dev';
 const NOMBRES_CHECKOUT = ['Brunell_Node', 'brunell_node'];
 const ORIGIN_PRODUCTO = /[/:]bfigueroa99\/Brunell_Node(?:\.git)?\/?$/i;
 const COMO_ADJUNTAR = 'en la nube: add_repo bfigueroa99/Brunell_Node (lectura) y repetir con --brunell <ruta del clon>';
@@ -96,7 +97,9 @@ function ubicarProducto(tmp) {
   if (dir) {
     if (git(dir, 'rev-parse', '--git-dir').status !== 0) fallo(`${dir} existe pero no es un repo git`);
     const local = () => git(dir, 'rev-parse', '--short=12', 'origin/dev').stdout.trim();
-    const fetched = sinRed ? null : git(dir, 'fetch', '-q', 'origin', 'dev');
+    // Refspec explícito: un clon de una sola rama (master, la de por defecto) o superficial no
+    // actualiza origin/dev con un `fetch origin dev` a secas, y se mediría un dev viejo.
+    const fetched = sinRed ? null : git(dir, 'fetch', '-q', 'origin', REFSPEC_DEV);
     if (!fetched || fetched.status !== 0) {
       const sha = local();
       if (!sha) fallo(`sin red y sin origin/dev local en ${dir}`);
@@ -191,7 +194,7 @@ function medir() {
     if (!tags.length) tags = remotos();
     if (!ultimaVersion(tags.map((s) => s.trim()))) fallo(`no pude leer las versiones v* de Brunell_Node (ni en ${dir} ni en su origin)`);
     if (origen === 'checkout' && git(dir, 'rev-parse', '--is-shallow-repository').stdout.trim() === 'true') {
-      aviso(`${dir} es un clon superficial: el diff de FIDELIDAD necesita antes git -C ${dir} fetch --unshallow origin dev`);
+      aviso(`${dir} es un clon superficial: el diff de FIDELIDAD necesita antes git -C ${dir} fetch --unshallow origin ${REFSPEC_DEV}`);
     }
     const json = {
       medido_en: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),

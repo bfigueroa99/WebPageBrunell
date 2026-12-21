@@ -247,12 +247,35 @@ test('un checkout superficial sin tags lee las versiones del remoto y avisa; sin
     let r = correr(sitio, '--medir', '--brunell', corto);
     assert.equal(r.rc, 0, r.err);
     assert.match(r.out, new RegExp(`^origin/dev ${sha.slice(0, 12)} 2026-03-05 · release v1\\.10\\.0$`, 'm'));
-    assert.match(r.err, /^AVISO: .*corto es un clon superficial: el diff de FIDELIDAD necesita antes git -C .*corto fetch --unshallow origin dev$/m);
+    assert.match(r.err, /^AVISO: .*corto es un clon superficial: el diff de FIDELIDAD necesita antes git -C .*corto fetch --unshallow origin \+refs\/heads\/dev:refs\/remotes\/origin\/dev$/m);
     rmSync(join(sitio, 'docs', 'producto.json'));
     // Sin red no hay a quién preguntar: FALLO y nada escrito.
     r = correr(sitio, '--medir', '--brunell', corto, '--sin-red');
     assert.equal(r.rc, 2);
     assert.match(r.err, /FALLO: no pude leer las versiones v\* de Brunell_Node/);
     assert.equal(existsSync(join(sitio, 'docs', 'producto.json')), false);
+  });
+});
+
+test('un clon de una sola rama (master, la de por defecto) mide el dev de verdad, no uno viejo ni ninguno', async () => {
+  await conEntorno(({ sitio, sha }) => {
+    const base = dirname(sitio);
+    const src = join(base, 'src');
+    const g = (...a) => {
+      const r = spawnSync('git', a, { encoding: 'utf8', env: envGit });
+      assert.equal(r.status, 0, r.stderr);
+      return r.stdout.trim();
+    };
+    g('-C', src, 'branch', 'master');
+    const solo = join(base, 'solo-master');
+    g('clone', '-q', '--single-branch', '-b', 'master', `file://${src}`, solo);
+    // dev avanza en el origin después del clon: hay que medir ese, no el de master.
+    writeFileSync(join(src, 'docs', 'ROADMAP.md'), '# roadmap 2\n');
+    g('-C', src, 'commit', '-q', '-am', 'avanza dev');
+    const nuevo = g('-C', src, 'rev-parse', 'HEAD');
+    assert.notEqual(nuevo, sha);
+    const r = correr(sitio, '--medir', '--brunell', solo);
+    assert.equal(r.rc, 0, r.err);
+    assert.match(r.out, new RegExp(`^origin/dev ${nuevo.slice(0, 12)} `, 'm'));
   });
 });

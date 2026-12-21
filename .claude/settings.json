@@ -39,6 +39,7 @@
       "Bash(git push * master *)",
       "Bash(git push *:master*)",
       "Bash(git push *:refs/heads/master*)",
+      "Bash(git push * refs/heads/master*)",
       "mcp__claude-code-remote__create_trigger",
       "mcp__claude-code-remote__update_trigger",
       "mcp__claude-code-remote__delete_trigger",
