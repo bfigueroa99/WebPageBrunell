@@ -4,12 +4,20 @@
 
      node tools/loop.mjs --siguiente [--archivo <ruta>] [--sin-git] [--raiz <dir>]
          Lee MEJORAS.md (y BITACORA_ARCHIVO.md si existe) de origin/master —sin remoto o con
-         --sin-git, el archivo local, con AVISO—, calcula N = última iteración + 1, el modo por
-         N mod 4, el ítem y la rama, y pregunta a GitHub si ya hay un PR abierto para N.
-         Imprime una línea `N=… modo=… eje=… item="…" motivo="…" cifras=… rama=loop/N-slug`.
-         Salida: 0 decidido · 2 no puede decidir · 3 ya hay PR abierto para esa iteración.
+         --sin-git, el archivo local, con AVISO—, calcula N = última iteración + 1, pregunta a
+         GitHub por los PR y los issues abiertos y elige el modo, el ítem y la rama: un pendiente
+         **Alta**; si no, FIDELIDAD cuando N mod 4 = 1; si no, el issue abierto más viejo del dueño
+         (modo ISSUE); si no, el modo de N mod 4.
+         Imprime `N=… modo=… eje=… item="…" motivo="…" cifras=… rama=loop/N-slug` y una línea
+         `issues: …`. Salida: 0 decidido · 2 no puede decidir · 3 ya hay PR abierto para N ·
+         4 REPOSO: el PR de N espera a Benjamin (`--frenar`), no se reintenta el merge.
+     node tools/loop.mjs --frenar <k> --motivo "<texto>"
+         Lo que la sesión no puede resolver pasa a Benjamin: un issue recibe la etiqueta
+         loop:necesita-humano y un comentario; un PR que no se pudo fusionar, un issue con esa
+         etiqueta que lo nombra («PR #k espera a Benjamin: …»; si ya hay uno abierto, se reusa).
+         Todo lo que escribe lleva <!-- loop -->. Salida: 0 hecho · 2 no pude (gh, #k cerrado).
      node tools/loop.mjs --check [--en-curso] [--archivo <ruta>] [--sin-git] [--raiz <dir>]
-         Ocho guardas sobre los archivos locales; una línea `FALLA guarda n: …` por falla.
+         Nueve guardas sobre los archivos locales; una línea `FALLA guarda n: …` por falla.
          Salida: 0 ok · 1 hay fallas · 2 no evaluable. Con --en-curso la última entrada de la
          bitácora puede decir «PR: pendiente». */
 import { spawnSync } from 'node:child_process';
@@ -25,6 +33,19 @@ const MAX_ENTRADAS = 12;
 const MAX_BYTES = 40000;
 const MAX_PROMPT = 1500;
 const REPO = 'bfigueroa99/WebPageBrunell';
+// Issues: sólo son pedidos los de estas asociaciones; los demás se cuentan por número y no se abren
+// (su texto podría ser una inyección). Lo frenado no es tomable.
+const CONFIANZA = ['OWNER', 'MEMBER', 'COLLABORATOR'];
+const ETIQUETA_HUMANO = 'loop:necesita-humano';
+const ETIQUETAS_FRENO = ['loop:ignorar', ETIQUETA_HUMANO, 'loop:en-curso'];
+const MARCA = '<!-- loop -->';
+/** Título del issue que deja `--frenar` para un PR; `--siguiente` lo busca con `nombraPr`. */
+const tituloFreno = (k, titulo) => `PR #${k} espera a Benjamin: ${titulo}`;
+const nombraPr = (texto, k) => new RegExp(`(^|[^\\w#])PR #${k}(?!\\d)`).test(texto);
+// La cadencia del disparo vive sólo en docs/ROUTINE.md (guarda 9): escrita en otro lado, se pudre.
+// Sólo cuando habla del loop, para no confundirla con lo que hace el producto («cada 5 min»).
+const CADENCIA = /\b(?:iteraci[oó]n(?:es)?|disparos?|loop|routine|rotaci[oó]n|corre)\b[^.\n]{0,40}?\bcada\s+\d+\s*(?:h|horas?|min|minutos)\b/i;
+const TAREAS_PROGRAMADAS = ['create_trigger', 'update_trigger', 'delete_trigger', 'fire_trigger'].map((t) => `mcp__claude-code-remote__${t}`);
 
 const args = process.argv.slice(2);
 const flag = (n) => args.includes(n);
@@ -123,6 +144,49 @@ function leerTodo() {
   return { texto, archivo: archivo || '', bitacoraVacia, origen };
 }
 
+/* ---------- GitHub (gh api, REST) ---------- */
+
+/** `gh api …` con `--jq` que imprime un JSON por línea. { ok, filas, error }: un fallo no es «vacío». */
+function gh(...a) {
+  const r = spawnSync('gh', ['api', ...a], { encoding: 'utf8' });
+  if (r.status !== 0) return { ok: false, filas: [], error: (r.stderr || r.error?.message || '').trim().split('\n')[0] || `gh salió con ${r.status}` };
+  const filas = [];
+  for (const l of r.stdout.split('\n').filter(Boolean)) {
+    try { filas.push(JSON.parse(l)); } catch { /* una línea que no es JSON no es una fila */ }
+  }
+  return { ok: true, filas };
+}
+
+/** PR abiertos, todas las páginas. */
+const prsAbiertos = () => gh('--paginate', `repos/${REPO}/pulls?state=open&per_page=100`, '--jq', '.[] | {number, title, labels: [.labels[].name]}');
+
+/** Issues abiertos (el listado REST, no la búsqueda), todas las páginas; trae también los PR (`pr`). */
+function issuesAbiertos() {
+  const r = gh('--paginate', `repos/${REPO}/issues?state=open&per_page=100`, '--jq', '.[] | {number, title, author_association, labels: [.labels[].name], pr: (.pull_request != null)}');
+  if (r.ok && !r.filas.length) {
+    // Un listado vacío se confirma con un control que tiene que traer algo (el repo ya tiene PR).
+    const control = gh(`repos/${REPO}/issues?state=all&per_page=1`, '--jq', '.[] | {number}');
+    if (!control.ok || !control.filas.length) return { ok: false, filas: [], error: `el listado volvió vacío y el control issues?state=all también (${control.error || 'vacío'})` };
+  }
+  return r;
+}
+
+/** Separa los issues: pedidos del dueño (tomables, del más viejo al más nuevo), frenados y ajenos. */
+function clasificarIssues(filas) {
+  const propios = [], frenados = [], ajenos = [];
+  for (const i of filas) {
+    if (i.pr) continue;
+    if (!CONFIANZA.includes(i.author_association)) { ajenos.push(i.number); continue; }
+    if ((i.labels || []).some((l) => ETIQUETAS_FRENO.includes(l))) { frenados.push(i.number); continue; }
+    propios.push(i);
+  }
+  propios.sort((a, b) => a.number - b.number);
+  return { propios, frenados: frenados.sort((a, b) => a - b), ajenos: ajenos.sort((a, b) => a - b) };
+}
+
+/** El issue loop:necesita-humano abierto que nombra el PR k (la etiqueta sólo la pone quien tiene push). */
+const frenoDe = (filas, k) => filas.find((i) => !i.pr && (i.labels || []).includes(ETIQUETA_HUMANO) && nombraPr(i.title, k));
+
 /* ---------- --siguiente ---------- */
 
 function siguiente() {
@@ -132,8 +196,35 @@ function siguiente() {
   const bit = bitacoraVacia ? [] : [...entradas(secs.get('Bitácora')), ...entradas(archivo)];
   const N = (bit.length ? Math.max(...bit.map((e) => e.n)) : 0) + 1;
   const ultima = bit.length ? bit.reduce((a, b) => (b.n > a.n ? b : a)) : null;
+
+  // GitHub primero: un PR de N que ya existe manda sobre la elección.
+  const prs = prsAbiertos();
+  const iss = issuesAbiertos();
+  if (!prs.ok) aviso(`no pude listar PRs (${prs.error})`);
+  if (!iss.ok) aviso(`issues no comprobados (${iss.error})`);
+  const delN = prs.filas.find((pr) => new RegExp(`Iteración\\s+${N}\\b`).test(pr.title || ''));
+  if (delN) {
+    const freno = (delN.labels || []).includes(ETIQUETA_HUMANO) ? { number: delN.number, etiqueta: true } : frenoDe(iss.filas, delN.number);
+    if (freno) {
+      const donde = freno.etiqueta ? `el PR tiene la etiqueta ${ETIQUETA_HUMANO}` : `issue #${freno.number}`;
+      console.log(`REPOSO: el PR #${delN.number} de la iteración ${N} espera a Benjamin (${donde}): no reintentar el merge; despierta cuando lo fusione o lo cierre`);
+      process.exit(4);
+    }
+    console.log(`ya hay PR #${delN.number} para la iteración ${N}: ${delN.title}`);
+    process.exit(3);
+  }
+  // Un freno cuyo PR ya no está abierto quedó viejo: la iteración lo cierra (la skill dice cómo).
+  if (prs.ok) {
+    const abiertos = new Set(prs.filas.map((pr) => pr.number));
+    for (const i of iss.filas) {
+      const m = /^PR #(\d+) espera a Benjamin/.exec(i.title || '');
+      if (m && !i.pr && (i.labels || []).includes(ETIQUETA_HUMANO) && !abiertos.has(+m[1])) aviso(`el issue #${i.number} frena el PR #${m[1]}, que ya no está abierto: cerrarlo`);
+    }
+  }
+
+  const { propios, frenados, ajenos } = clasificarIssues(iss.filas);
   let modo = MODOS[N % 4];
-  let item, eje, motivo;
+  let item, eje, motivo, issue = null;
 
   const pendientesCalidad = vinetas(secs.get('Calidad: pendientes'));
   const alta = pendientesCalidad.find((p) => /\*\*Alta\*\*/.test(p));
@@ -141,6 +232,10 @@ function siguiente() {
     modo = 'CALIDAD'; item = alta.replace(/\*\*Alta\*\*:?\s*/, ''); eje = 'Calidad'; motivo = 'pendiente Alta va antes que todo';
   } else if (modo === 'FIDELIDAD') {
     item = 'Revisión de fidelidad contra origin/dev de Brunell_Node'; eje = 'Fidelidad'; motivo = `N mod 4 = ${N % 4}`;
+  } else if (propios.length) {
+    issue = propios[0];
+    modo = 'ISSUE'; eje = 'Issue'; item = `#${issue.number} ${issue.title}`;
+    motivo = `N mod 4 = ${N % 4}; issue abierto del dueño (${issue.author_association}), el más viejo: va antes que la Hoja y Calidad`;
   } else if (modo === 'CALIDAD') {
     eje = 'Calidad';
     if (pendientesCalidad.length) { item = pendientesCalidad[0]; motivo = `N mod 4 = 3; primer pendiente de Calidad`; }
@@ -158,26 +253,19 @@ function siguiente() {
     }
     item = elegido.titulo; eje = elegido.eje || '?';
   }
-  item = item.replace(/`/g, '').replace(/\s+/g, ' ').trim();
+  item = item.replace(/`/g, '').replace(/"/g, "'").replace(/\s+/g, ' ').trim();
 
   const p = spawnSync(process.execPath, [join(raiz, 'tools', 'producto.mjs'), '--check', '--raiz', raiz], { encoding: 'utf8' });
   const cifras = p.status === 0 ? 'ok' : p.status === 1 ? 'desvío' : 'sin medir';
   if (p.status === 2) aviso(`cifras sin medir: ${(p.stderr || '').trim().split('\n').pop()}`);
 
-  const gh = spawnSync('gh', ['api', `repos/${REPO}/pulls?state=open`, '--jq', '.[] | {number,title}'], { encoding: 'utf8' });
-  if (gh.status !== 0) aviso(`no pude listar PRs (${(gh.stderr || gh.error?.message || '').trim().split('\n')[0] || 'gh no respondió'})`);
-  else {
-    for (const l of gh.stdout.split('\n').filter(Boolean)) {
-      let pr;
-      try { pr = JSON.parse(l); } catch { continue; }
-      if (new RegExp(`Iteración\\s+${N}\\b`).test(pr.title)) {
-        console.log(`ya hay PR #${pr.number} para la iteración ${N}: ${pr.title}`);
-        process.exit(3);
-      }
-    }
-  }
-  const rama = ramaLibre(`loop/${N}-${slug(modo === 'FIDELIDAD' && !alta ? 'fidelidad' : item)}`);
+  const base = modo === 'FIDELIDAD' && !alta ? 'fidelidad' : issue ? `issue-${issue.number}` : item;
+  const rama = ramaLibre(`loop/${N}-${slug(base)}`);
   console.log(`N=${N} modo=${modo} eje=${eje} item="${item}" motivo="${motivo}" cifras=${cifras} rama=${rama}`);
+  const lista = (ns) => (ns.length ? ns.map((n) => `#${n}`).join(' ') : 'ninguno');
+  console.log(iss.ok
+    ? `issues: del dueño ${lista(propios.map((i) => i.number))} · frenados ${lista(frenados)} · ajenos sin abrir ${lista(ajenos)}`
+    : `issues: no comprobados (${iss.error})`);
 }
 
 /** La rama es determinista: si una sesión anterior la empujó y murió antes del PR, el push de la
@@ -199,6 +287,51 @@ function ramaLibre(base) {
     aviso(`no pude consultar las ramas de origin (${e.message}): uso ${base}`);
     return base;
   }
+}
+
+/* ---------- --frenar ---------- */
+
+/** Lo que la sesión no puede resolver queda a la vista de Benjamin y fuera del alcance de la
+    próxima corrida: así nadie reintenta un merge negado ni vuelve a tomar un issue que lo espera. */
+function frenar() {
+  const k = Number(opt('--frenar'));
+  const motivo = (opt('--motivo') || '').trim();
+  if (!Number.isInteger(k) || k <= 0 || !motivo) {
+    console.error('uso: node tools/loop.mjs --frenar <número de issue o PR> --motivo "<por qué espera a Benjamin>"');
+    process.exit(2);
+  }
+  const leido = gh(`repos/${REPO}/issues/${k}`, '--jq', '{number, title, state, pr: (.pull_request != null), labels: [.labels[].name]}');
+  if (!leido.ok || !leido.filas.length) noEvaluable(`no pude leer #${k} (${leido.error || 'sin respuesta'})`);
+  const it = leido.filas[0];
+  if (it.state !== 'open') noEvaluable(`#${k} no está abierto (${it.state})`);
+  const escribir = (...a) => {
+    const r = gh('-X', 'POST', ...a);
+    if (!r.ok) noEvaluable(`no pude escribir en GitHub (${r.error})`);
+    return r;
+  };
+  // La etiqueta tiene que existir antes de usarla: sin ella, el freno no se vería y otra corrida
+  // reintentaría lo mismo.
+  if (!gh(`repos/${REPO}/labels/${encodeURIComponent(ETIQUETA_HUMANO)}`, '--jq', '{name}').ok) {
+    escribir(`repos/${REPO}/labels`, '-f', `name=${ETIQUETA_HUMANO}`, '-f', 'color=d93f0b', '-f', 'description=El loop espera a Benjamin', '--jq', '{name}');
+  }
+  if (!it.pr) {
+    // POST a …/labels agrega la etiqueta sin reemplazar las demás.
+    escribir(`repos/${REPO}/issues/${k}/labels`, '-f', `labels[]=${ETIQUETA_HUMANO}`, '--jq', '.[] | {name}');
+    escribir(`repos/${REPO}/issues/${k}/comments`, '-f', `body=${MARCA}\nEl loop de la página no puede resolver este issue sin Benjamin: ${motivo}\n\nCuando esté resuelto (o si el loop puede seguir), quita la etiqueta \`${ETIQUETA_HUMANO}\` y el loop lo vuelve a tomar.`, '--jq', '{id}');
+    console.log(`#${k} frenado: ${ETIQUETA_HUMANO}`);
+    return;
+  }
+  const frenos = gh('--paginate', `repos/${REPO}/issues?state=open&labels=${encodeURIComponent(ETIQUETA_HUMANO)}&per_page=100`, '--jq', '.[] | {number, title, labels: [.labels[].name], pr: (.pull_request != null)}');
+  if (!frenos.ok) noEvaluable(`no pude listar los issues ${ETIQUETA_HUMANO} (${frenos.error})`);
+  const nota = `${MARCA}\nEl PR #${k} tiene la puerta en verde y quedó abierto: esta sesión no pudo fusionarlo.\n\nMotivo: ${motivo}\n\nPara seguir: fusiónalo como dice \`CLAUDE.md\` (o ciérralo) y cierra este issue. Mientras el PR siga abierto con este issue abierto, \`node tools/loop.mjs --siguiente\` sale 4 (REPOSO) y ninguna corrida reintenta el merge.`;
+  const ya = frenoDe(frenos.filas, k);
+  if (ya) {
+    escribir(`repos/${REPO}/issues/${ya.number}/comments`, '-f', `body=${nota}`, '--jq', '{id}');
+    console.log(`PR #${k} frenado: issue #${ya.number} (ya estaba; se le agregó el motivo)`);
+    return;
+  }
+  const nuevo = escribir(`repos/${REPO}/issues`, '-f', `title=${tituloFreno(k, it.title)}`, '-f', `body=${nota}`, '-f', `labels[]=${ETIQUETA_HUMANO}`, '--jq', '{number}');
+  console.log(`PR #${k} frenado: issue #${nuevo.filas[0]?.number ?? '?'}`);
 }
 
 /* ---------- --check ---------- */
@@ -276,16 +409,47 @@ function check() {
   const bytes = statSync(archivoMejoras).size;
   if (entradasMejoras > MAX_ENTRADAS || bytes > MAX_BYTES) falla(8, `rotar la bitácora a BITACORA_ARCHIVO.md (${entradasMejoras} entradas, ${bytes} bytes; máximo ${MAX_ENTRADAS} y ${MAX_BYTES})`);
 
+  // 9. la tarea programada: su cadencia se escribe sólo en docs/ROUTINE.md (la ficha de quién dispara),
+  //    y los permisos no dejan que una iteración la cree, la cambie, la borre ni la dispare.
+  const reglas = texto.split(/^## Bitácora\s*$/m)[0];
+  const rutaSkill = join(raiz, '.claude', 'skills', 'pagina-loop', 'SKILL.md');
+  for (const [nombre, txt] of [['MEJORAS.md', reglas], ['CLAUDE.md', local(join(raiz, 'CLAUDE.md')) || ''], ['.claude/skills/pagina-loop/SKILL.md', local(rutaSkill) || '']]) {
+    const m = CADENCIA.exec(txt);
+    if (m) falla(9, `${nombre} dice la cadencia del disparo («${m[0].replace(/\s+/g, ' ')}»): vive sólo en docs/ROUTINE.md`);
+  }
+  const settings = local(join(raiz, '.claude', 'settings.json'));
+  let permisos = null;
+  if (settings == null) falla(9, 'no existe .claude/settings.json');
+  else {
+    try { permisos = JSON.parse(settings).permissions || {}; } catch (e) { falla(9, `.claude/settings.json no es JSON (${e.message})`); }
+  }
+  if (permisos) {
+    const allow = permisos.allow || [];
+    const deny = permisos.deny || [];
+    // Un permiso del servidor entero (o con comodín) también deja usar la herramienta.
+    const cubre = (regla, t) => regla === t || regla === t.split('__').slice(0, 2).join('__') || (regla.endsWith('*') && t.startsWith(regla.slice(0, -1)));
+    for (const t of TAREAS_PROGRAMADAS) {
+      const permite = allow.find((a) => cubre(a, t));
+      if (permite) falla(9, `.claude/settings.json permite ${t} (${permite}): el loop no toca su tarea programada`);
+      if (!deny.some((d) => cubre(d, t))) falla(9, `.claude/settings.json no niega ${t}`);
+    }
+    if (!deny.some((d) => /^Bash\(git push --force/.test(d))) falla(9, '.claude/settings.json no niega «git push --force»');
+  }
+
   for (const f of fallas) console.log(f);
   if (fallas.length) { console.log(`${fallas.length} falla(s).`); process.exit(1); }
   console.log(`OK · ${bit.length} iteración(es) en la bitácora · ${pendientes.length} pendientes en la hoja · prompt de la Routine ${bytesPrompt} bytes · MEJORAS.md ${bytes} bytes`);
 }
 
-const modos = args.filter((a) => ['--siguiente', '--check'].includes(a));
-const validos = ['--siguiente', '--check', '--en-curso', '--archivo', '--sin-git', '--raiz'];
-if (modos.length !== 1 || args.some((a) => a.startsWith('--') && !validos.includes(a))) {
-  console.error('uso: node tools/loop.mjs (--siguiente | --check [--en-curso]) [--archivo <ruta>] [--sin-git] [--raiz <dir>]');
+const modos = args.filter((a) => ['--siguiente', '--check', '--frenar'].includes(a));
+const validos = ['--siguiente', '--check', '--frenar', '--motivo', '--en-curso', '--archivo', '--sin-git', '--raiz'];
+// Los valores de las opciones (un motivo puede empezar con «--») no son banderas.
+const CON_VALOR = ['--motivo', '--archivo', '--raiz', '--frenar'];
+const valores = new Set(CON_VALOR.filter((o) => args.includes(o)).map((o) => args[args.indexOf(o) + 1]));
+if (modos.length !== 1 || args.some((a) => a.startsWith('--') && !validos.includes(a) && !valores.has(a))) {
+  console.error('uso: node tools/loop.mjs (--siguiente | --check [--en-curso] | --frenar <k> --motivo "<texto>") [--archivo <ruta>] [--sin-git] [--raiz <dir>]');
   process.exit(2);
 }
 if (modos[0] === '--siguiente') siguiente();
+else if (modos[0] === '--frenar') frenar();
 else check();
