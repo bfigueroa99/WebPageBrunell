@@ -24,18 +24,18 @@ Pedido de Benjamin, 2026-10-12: **la página fiel al producto y con el mayor alc
 ## Cómo elige cada iteración
 
 1. **N** = (la mayor «Iteración k» de la Bitácora de este archivo y de `BITACORA_ARCHIVO.md`,
-   leídos de `origin/master`) + 1. Lo que no está fusionado no cuenta. Lo calcula
+   leídos de `origin/dev`) + 1. Lo que no está fusionado no cuenta. Lo calcula
    `node tools/loop.mjs --siguiente`, que también dice el modo, el ítem y la rama
    `loop/<N>-<slug>`.
 2. **Cifras primero.** Toda iteración que trabaja (no la de REPOSO) arranca, después de
    `--siguiente`, con `node tools/producto.mjs --medir`, y el
    `docs/producto.json` refrescado entra **siempre** en el PR de esa iteración, haya o no desvío:
-   es el «previo» de la próxima FIDELIDAD y la vigencia de 7 días mira el JSON de master. Si
+   es el «previo» de la próxima FIDELIDAD y la vigencia de 7 días mira el JSON de dev. Si
    `node tools/producto.mjs --check` da 1, `node tools/producto.mjs --aplicar` entra también, sea
    cual sea el modo: las cifras se corrigen por evento, no por turno.
 3. **Modo por `N mod 4`:**
    - **1 → FIDELIDAD.** Revisión narrativa contra el producto: diff del README y del ROADMAP de
-     Brunell_Node entre el `commit_dev` de `git show origin/master:docs/producto.json` y el nuevo
+     Brunell_Node entre el `commit_dev` de `git show origin/dev:docs/producto.json` y el nuevo
      (`git -C <producto> diff <previo>..origin/dev -- README.md docs/ROADMAP.md`, con la ruta de
      la línea `producto:` de `--medir`);
      revisar `#capacidades`, `#incidentes`, `.figures`, los ítems hechos y no hechos de `#roadmap`
@@ -152,7 +152,7 @@ Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquie
 - `runCounter` imprime los cerrados sin separador de miles (hoy «1630»; en inglés debería ser
   «1,630»). Lo arregla la rama loop5 (su iteración 5); si no entra, se hace aquí.
 - `loop --huerfanas` (ramas `loop/*` sin PR), `producto --diff` (diff del README del producto entre
-  el `commit_dev` de master y el nuevo) y `smoke --capturas` (3 PNG). Hasta que existan, la skill da
+  el `commit_dev` de dev y el nuevo) y `smoke --capturas` (3 PNG). Hasta que existan, la skill da
   los comandos a mano.
 - `tools/publicado.mjs` (commit_dev publicado contra master) cuando Pages esté activo.
 - Alcance parcial de las afirmaciones: fuera de `docs/afirmaciones.json` quedan `hero.lede`, los
@@ -175,14 +175,11 @@ Lo que necesita a un humano. El loop no lo hace: lo anota acá y en su informe.
   N. Al crearla, la Routine avisó que no guarda conectores MCP: la skill cae a `gh api`. Su
   prompt aún nombra `/home/user/Brunell_Node`: si la enciendes, la skill manda (el checkout es
   el que imprime `--medir`).
-- (2026-12-21) La rotación no toca `master` (regla 5 de su skill `turno`; `RELEASE` en
-  `turnos.py`), y acá `master` es la rama de integración: con la rotación, cada PR del loop queda
-  frenado (`--frenar`) hasta que lo fusiones. Decidir: (a) una `dev` de integración que tú
-  promueves a `master` (Pages sigue en `master`), o (b) una excepción para este repo en
-  turnos-loops. Cambiar de rama toca `tools/` y la skill: es un ítem para una iteración.
+- Promover `dev` a `master` cuando quieras publicar: el loop integra en `dev` (tu decisión del
+  2026-12-22) y `master` es la web publicada; nadie más la mueve.
 - (2026-12-21) Rama `claude/loop5-2026-12-11`, sin PR: iteraciones 2 a 5 hechas en una fusión
   simulada (prerender, fuentes propias, cabecera con foco, separador de miles) y reclamos atómicos
-  para varias iteraciones a la vez. Rescatarla (PR contra `master`) o descartarla; mientras no,
+  para varias iteraciones a la vez. Rescatarla (PR contra `dev`) o descartarla; mientras no,
   la iteración 2 vuelve a hacer el prerender desde cero.
 - «Automatically delete head branches» en el repo (`delete_branch_on_merge:false`).
 - «85 % del plan actual» (antes 87 %) es el % del backlog y baja mientras se siembran ítems (91 → 87 con 460

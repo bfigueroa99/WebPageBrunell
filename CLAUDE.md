@@ -18,7 +18,9 @@ desde `master` con GitHub Pages. Prosa, comentarios, commits y PR en español co
   imprime `node tools/producto.mjs --medir`) es sólo lectura: `git fetch`, `archive`, `log`,
   `tag`, `diff`, `ls-remote`. Nunca `checkout`, `merge`, `reset`, ni escribir archivos ahí: tiene
   sus propias Routines escribiendo en `dev`. Si la sesión no lo trae, `add_repo` de lectura.
-- **Git:** nunca push directo a `master`, nunca force-push, nunca `git push --delete`. Una rama
+- **Ramas:** `dev` es la de integración: de ahí sale y ahí entra cada iteración. `master` es la web
+  publicada y sólo recibe `dev` cuando Benjamin la promueve (su decisión del 2026-12-22).
+- **Git:** nunca push directo a `dev` ni a `master`, nunca force-push, nunca `git push --delete`. Una rama
   por iteración: `loop/<N>-<slug>`.
 - **Tareas programadas:** el loop nunca crea, cambia, enciende, borra ni dispara la suya (ni otra);
   la CALIDAD sólo la compara con `docs/ROUTINE.md`, que es la ficha de quién dispara, y anota la
@@ -28,18 +30,17 @@ desde `master` con GitHub Pages. Prosa, comentarios, commits y PR en español co
 
 ## Pull requests y merge
 
-El dueño del repositorio autorizó que Claude abra pull requests y los fusione por su cuenta, sin
-pedir permiso cada vez:
+El dueño del repositorio autorizó que Claude abra pull requests y los fusione en `dev` por su
+cuenta, sin pedir permiso cada vez. Pasar `dev` a `master` lo hace sólo él:
 
-- Al terminar un cambio verificado, abre el pull request contra `master` desde `loop/<N>-<slug>`,
+- Al terminar un cambio verificado, abre el pull request contra `dev` desde `loop/<N>-<slug>`,
   con título y descripción en español.
 - Fusiónalo con squash, con el título del PR seguido de `(#N)` como en el historial, en cuanto
   `tools/verificar.sh` esté en verde y el PR sin conflictos ni hilos de revisión pendientes. No
   hace falta esperar aprobación.
 - Si el usuario pidió revisar antes, o el cambio toca algo que él marcó como delicado, espera a
   que lo diga.
-- Si la sesión no puede fusionar (permiso, clasificador, o una regla de quien la lanzó: la rotación
-  de turnos-loops no toca `master`), el PR queda abierto con `node tools/loop.mjs --frenar <k>`, que
+- Si la sesión no puede fusionar (permiso, clasificador, o una regla de quien la lanzó), el PR queda abierto con `node tools/loop.mjs --frenar <k>`, que
   lo pasa a Benjamin en un issue `loop:necesita-humano`; nadie reintenta el merge.
 - Los permisos para hacerlo sin confirmaciones están en `.claude/settings.json`.
 

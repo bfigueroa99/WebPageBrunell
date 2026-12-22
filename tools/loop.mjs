@@ -3,7 +3,7 @@
    archivo, docs/ROUTINE.md y docs/producto.json no se degraden.
 
      node tools/loop.mjs --siguiente [--archivo <ruta>] [--sin-git] [--raiz <dir>]
-         Lee MEJORAS.md (y BITACORA_ARCHIVO.md si existe) de origin/master —sin remoto o con
+         Lee MEJORAS.md (y BITACORA_ARCHIVO.md si existe) de origin/dev —sin remoto o con
          --sin-git, el archivo local, con AVISO—, calcula N = última iteración + 1, pregunta a
          GitHub por los PR y los issues abiertos y elige el modo, el ítem y la rama: un pendiente
          **Alta**; si no, FIDELIDAD cuando N mod 4 = 1; si no, el issue abierto más viejo del dueño
@@ -53,7 +53,7 @@ const CADENCIA = new RegExp(String.raw`\b${DISPARO}[^.;|\n]{0,25}?${FRECUENCIA}|
 // Cinco campos; los dos últimos admiten nombres (MON-FRI). Se exige un «*» y un dígito.
 const CRON = /(?:^|[\s`(])(?:[\d*][\d*,/-]*\s+){3}[\d*A-Za-z][\w*,/-]*\s+[\d*A-Za-z][\w*,/-]*(?=[\s`).,]|$)/m;
 const TAREAS_PROGRAMADAS = [...['create_trigger', 'update_trigger', 'delete_trigger', 'fire_trigger', 'send_later'].map((t) => `mcp__claude-code-remote__${t}`), 'CronCreate'];
-// La rama de integración es también la del release: nadie empuja a master (sólo el merge del PR).
+// dev es la de integración y master la web publicada: nadie empuja a master (la promueve Benjamin).
 // Lo que el deny tiene que traer entero: sin force, sin borrar ramas, nada a master.
 const DENY_GIT = ['Bash(git push --force*)', 'Bash(git push -f *)', 'Bash(git push * --force*)', 'Bash(git push * -f *)', 'Bash(git push --delete *)', 'Bash(git push * --delete *)'];
 const DENY_MASTER = ['Bash(git push origin master*)', 'Bash(git push origin HEAD:master*)', 'Bash(git push * master)', 'Bash(git push * master *)', 'Bash(git push *:master*)', 'Bash(git push *:refs/heads/master*)', 'Bash(git push * refs/heads/master*)'];
@@ -71,9 +71,9 @@ const slug = (s) => sinAcentos(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').repl
 
 /* ---------- Lectura ---------- */
 
-/** Texto del archivo en origin/master; null si no está ahí. Lanza si no hay remoto. */
-function deMaster(rutaRel) {
-  const r = spawnSync('git', ['-C', raiz, 'show', `origin/master:${rutaRel}`], { encoding: 'utf8' });
+/** Texto del archivo en origin/dev; null si no está ahí. Lanza si no hay remoto. */
+function deDev(rutaRel) {
+  const r = spawnSync('git', ['-C', raiz, 'show', `origin/dev:${rutaRel}`], { encoding: 'utf8' });
   if (r.status === 0) return r.stdout;
   if (/exists on disk, but not in|does not exist in/.test(r.stderr)) return null;
   throw new Error(r.stderr.trim().split('\n')[0]);
@@ -129,7 +129,7 @@ function hoja(texto) {
 const vinetas = (texto) => texto.split('\n').filter((l) => /^- /.test(l)).map((l) => l.slice(2).trim());
 
 function leerTodo() {
-  let mejoras, archivo, origen = 'origin/master';
+  let mejoras, archivo, origen = 'origin/dev';
   if (sinGit) {
     mejoras = local(archivoMejoras);
     archivo = local(join(raiz, 'BITACORA_ARCHIVO.md'));
@@ -137,10 +137,10 @@ function leerTodo() {
     aviso(`sin git: leo ${archivoMejoras}`);
   } else {
     try {
-      mejoras = deMaster('MEJORAS.md');
-      archivo = deMaster('BITACORA_ARCHIVO.md');
+      mejoras = deDev('MEJORAS.md');
+      archivo = deDev('BITACORA_ARCHIVO.md');
       if (mejoras == null) {
-        aviso('MEJORAS.md todavía no está en origin/master: la bitácora fusionada está vacía, uso el archivo local para las reglas');
+        aviso('MEJORAS.md todavía no está en origin/dev: la bitácora fusionada está vacía, uso el archivo local para las reglas');
         mejoras = local(archivoMejoras);
         origen = `${archivoMejoras} (sin bitácora fusionada)`;
         if (mejoras != null) mejoras = { reglas: mejoras, bitacoraVacia: true };
@@ -415,7 +415,7 @@ function check() {
       if (num) falla(6, `el prompt de la Routine tiene un número de 3 o más cifras (${num[0]}): las cifras viven en el repo`);
       for (const m of prompt.matchAll(/`([^`\n]+)`/g)) {
         const ruta = m[1];
-        // Sólo lo que parece un archivo relativo del repo (`tools/x.mjs`, `CLAUDE.md`); `origin/master` o
+        // Sólo lo que parece un archivo relativo del repo (`tools/x.mjs`, `CLAUDE.md`); `origin/dev` o
         // una ruta absoluta no se chequean.
         if (!/^[\w.\-/]+$/.test(ruta) || ruta.startsWith('/') || !ruta.split('/').pop().includes('.')) continue;
         if (!existsSync(join(raiz, ruta))) falla(6, `el prompt de la Routine cita \`${ruta}\` y no existe en el repo`);
@@ -462,7 +462,7 @@ function check() {
     }
     // Exactos: «--force-with-lease*» no niega «--force».
     for (const d of DENY_GIT) if (!deny.includes(d)) falla(9, `.claude/settings.json no niega ${d}`);
-    for (const d of DENY_MASTER) if (!deny.includes(d)) falla(9, `.claude/settings.json no niega ${d}: master sólo recibe el merge del PR`);
+    for (const d of DENY_MASTER) if (!deny.includes(d)) falla(9, `.claude/settings.json no niega ${d}: master sólo recibe dev cuando Benjamin la promueve`);
   }
 
   for (const f of fallas) console.log(f);
