@@ -117,3 +117,32 @@ test('un JS con error de sintaxis falla antes de todo', async () => {
     assert.match(out, /FALLA assets\/js\/main\.js no pasa node --check/);
   });
 });
+
+test('JSON-LD: falta, no es JSON, sin @type o con precio', async () => {
+  await conCopia((dir) => {
+    const ruta = join(dir, 'index.html');
+    const original = readFileSync(ruta, 'utf8');
+    const bloque = /<script type="application\/ld\+json">[\s\S]*?<\/script>/;
+    assert.match(original, bloque);
+
+    writeFileSync(ruta, original.replace(bloque, ''));
+    let r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:1 sin <script type="application\/ld\+json">/m);
+
+    writeFileSync(ruta, original.replace(bloque, '<script type="application/ld+json">{"@context": "https://schema.org",}</script>'));
+    r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ JSON-LD que no es JSON/m);
+
+    writeFileSync(ruta, original.replace(bloque, '<script type="application/ld+json">{"@context": "https://schema.org", "name": "Brunell"}</script>'));
+    r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ JSON-LD sin "@type"/m);
+
+    writeFileSync(ruta, original.replace(bloque, '<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "offers": {"@type": "Offer", "price": "0"}}</script>'));
+    r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ JSON-LD con offers, price: el producto no publica precios ni reseñas/m);
+  });
+});

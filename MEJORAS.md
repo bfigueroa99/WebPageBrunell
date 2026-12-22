@@ -62,7 +62,7 @@ segunda columna a la primera.
 | Eje | Hoy | Siguiente |
 | --- | --- | --- |
 | Fidelidad | cifras de `#roadmap` desde el panel del producto (`tools/producto.mjs`); revisión narrativa cada cuatro iteraciones | afirmaciones con fuente (`docs/afirmaciones.json`); «Novedades» desde el ROADMAP del producto |
-| Descubribilidad | una sola página y `404.html` bilingüe; `og:title` y `og:description`; `twitter:card` sin imagen | prerender por idioma con canonical, hreflang, sitemap y robots; imagen Open Graph; JSON-LD |
+| Descubribilidad | una sola página y `404.html` bilingüe; `og:title` y `og:description`; JSON-LD `SoftwareApplication` y `meta robots`; `twitter:card` sin imagen | prerender por idioma con canonical, hreflang, sitemap y robots; imagen Open Graph |
 | Contenido | hero, manifiesto, cómo funciona, incidentes, dashboards, capacidades, privacidad, cifras, hoja de ruta y FAQ | capturas reales del producto; capacidades que la página calla; página «Empezar» |
 | Conversión | botón de demo por `mailto:` sin destinatario | «Última versión» con enlace a Releases y requisitos |
 | Accesibilidad | saltar al contenido, pestañas con flechas, `<details>` nativo, menos movimiento respetado | línea base medida (`smoke --medir`); hoja de estilos de impresión |
@@ -107,8 +107,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
    desaparece. Comprobar: `--afirmaciones` sale 1 al quitar una fila en una copia. Evidencia: fig2
    «7 tipos» y `share.text` sin fila hoy.
 8. ~~**`404.html`**~~ hecho en #12 · Descubribilidad.
-9. **JSON-LD `SoftwareApplication` + `meta robots`** · Descubribilidad. Comprobar:
-   `tools/check.mjs` valida el JSON. Evidencia: 0 datos estructurados.
+9. ~~**JSON-LD `SoftwareApplication` + `meta robots`**~~ hecho en #12 · Descubribilidad.
 10. **«Novedades»** · Contenido. Tres ítems en lenguaje simple desde «## Cerrado hace poco» de
     `docs/ROADMAP.md` del producto, redactados por FIDELIDAD. Comprobar: cada ítem cita su ID.
     Evidencia: sección existente en `origin/dev`.
@@ -293,3 +292,20 @@ miles (sus iteraciones 2 a 5, sin PR): esta corrida no los rehace y numera desde
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
 - PR: #12
 - **Siguiente:** iteración 7, meta description y JSON-LD (hoja de ruta, ítem 9).
+
+### 2026-12-22 · Iteración 7 · EXPANSION · Descubribilidad
+
+- **JSON-LD `SoftwareApplication` y `meta robots`** (hoja de ruta, ítem 9) en `index.html`:
+  nombre, categoría `SecurityApplication`, la descripción de la página, `inLanguage` es/en y ocho
+  `featureList`, una por fila de «## Qué hace» del README de Brunell_Node (detección en tiempo real
+  sobre RTSP, incidentes, zonas, multicámara y mapa de calor, reportes, roles, 100 % local,
+  bilingüe). Sin versión (cambia cada semana), sin sistema operativo (el README no lo dice) y sin
+  precio, ofertas ni reseñas.
+- **Guarda nueva en `tools/check.mjs`:** cada `application/ld+json` es JSON de schema.org con
+  `@type`, sin `offers`/`price`/`priceCurrency`/`aggregateRating`/`review` (la página no inventa
+  datos comerciales), e `index.html` tiene uno. Caso nuevo en `tools/check.test.mjs` (falta, no
+  es JSON, sin `@type`, con precio); falló antes de agregar el bloque.
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde (test 31/31).
+- PR: #12
+- **Siguiente:** iteración 8, «Última versión» y requisitos (hoja de ruta, ítem 5), si la fuente
+  alcanza; si no, capacidades que la página calla (ítem 6).

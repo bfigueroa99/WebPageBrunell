@@ -107,6 +107,25 @@ function revisarLocal(archivo, lineaN, valor, baseDir, donde) {
   if (!existsSync(destino)) falla(archivo, lineaN, `${donde}="${valor}" no existe`);
 }
 
+/** JSON-LD: JSON válido de schema.org con @type, y sin datos comerciales que el producto no
+    tiene publicados (precios, ofertas, notas, reseñas): la página no inventa. */
+const CLAVES_LD_PROHIBIDAS = ['offers', 'price', 'priceCurrency', 'aggregateRating', 'review'];
+const jsonLdPorArchivo = new Map();
+function revisarJsonLd(archivo, lineaN, texto) {
+  jsonLdPorArchivo.set(archivo, (jsonLdPorArchivo.get(archivo) || 0) + 1);
+  let datos;
+  try { datos = JSON.parse(texto); } catch (e) { return falla(archivo, lineaN, `JSON-LD que no es JSON (${e.message})`); }
+  if (!/^https?:\/\/schema\.org\/?$/.test(datos['@context'] || '')) falla(archivo, lineaN, 'JSON-LD sin "@context": "https://schema.org"');
+  if (!datos['@type']) falla(archivo, lineaN, 'JSON-LD sin "@type"');
+  const prohibidas = [];
+  const recorrer = (v) => {
+    if (Array.isArray(v)) return v.forEach(recorrer);
+    if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (CLAVES_LD_PROHIBIDAS.includes(k)) prohibidas.push(k); recorrer(x); }
+  };
+  recorrer(datos);
+  if (prohibidas.length) falla(archivo, lineaN, `JSON-LD con ${prohibidas.join(', ')}: el producto no publica precios ni reseñas`);
+}
+
 function revisarHtml(ruta) {
   const archivo = rel(ruta);
   const baseDir = dirname(ruta);
@@ -183,6 +202,7 @@ function revisarHtml(ruta) {
     if (nombre === 'script' || nombre === 'style') {
       // El contenido es opaco: se salta hasta su cierre.
       const fin = html.indexOf(`</${nombre}`, re.lastIndex);
+      if (nombre === 'script' && attrs.type === 'application/ld+json') revisarJsonLd(archivo, l, html.slice(re.lastIndex, fin < 0 ? undefined : fin));
       if (fin >= 0) re.lastIndex = fin;
       continue;
     }
@@ -193,6 +213,7 @@ function revisarHtml(ruta) {
 }
 
 for (const h of htmls) revisarHtml(h);
+if (htmls.some((h) => rel(h) === 'index.html') && !jsonLdPorArchivo.get('index.html')) falla('index.html', 1, 'sin <script type="application/ld+json"> (datos estructurados)');
 
 /* ---------- 3b. Hosts externos en el CSS ---------- */
 
