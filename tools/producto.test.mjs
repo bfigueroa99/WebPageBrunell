@@ -28,9 +28,11 @@ const PANEL = [
   'Ritmo: 12 iteraciones',
 ].join('\n');
 
-// Filas de «## Qué hace» que citan las afirmaciones de la página real (docs/afirmaciones.json).
+// Filas de «## Qué hace» que citan o callan a propósito las afirmaciones de la página real
+// (docs/afirmaciones.json).
 const FILAS = ['Detección en tiempo real', 'Incidentes de comportamiento', 'Alerta de detección', 'Zonas',
-  'Multi-cámara y mapa de calor', 'Reportes', 'Roles y permisos', '100% local / air-gapped', 'Bilingüe'];
+  'Multi-cámara y mapa de calor', 'Reportes', 'Roles y permisos', '100% local / air-gapped', 'Bilingüe',
+  'Conos, barreras y más (opcional)', 'PWA instalable', 'Modo demo'];
 const README = `# Brunell\n\n## Qué hace\n\n| | |\n|---|---|\n${FILAS.map((f) => `| **${f}** | … |`).join('\n')}\n\n## Inicio rápido\n\n| **No es fila** | … |\n`;
 
 const envGit = { ...process.env, GIT_AUTHOR_DATE: FECHA, GIT_COMMITTER_DATE: FECHA, GIT_AUTHOR_NAME: 'prueba', GIT_AUTHOR_EMAIL: 'prueba@localhost', GIT_COMMITTER_NAME: 'prueba', GIT_COMMITTER_EMAIL: 'prueba@localhost' };
@@ -221,13 +223,21 @@ test('--medir guarda las filas de «## Qué hace»; --check exige fuente para ca
     assert.match(r.out, /^✗ afirmación faq8\.a: la fila «Reportes» ya no está en «## Qué hace» del producto$/m);
     writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify(j));
 
+    // El producto suma una fila que la página calla sin decidirlo; una fila callada desaparece.
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, que_hace: [...FILAS.filter((f) => f !== 'Modo demo'), 'Lectura de patentes'] }));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ la fila «Lectura de patentes» del producto no la dice la página ni está en no_se_dice de docs\/afirmaciones\.json$/m);
+    assert.match(r.out, /^✗ no_se_dice «Modo demo» ya no es una fila de «## Qué hace»$/m);
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify(j));
+
     // Una afirmación nueva sin fuente, y una fuente de algo que la página ya no dice.
     const html = join(sitio, 'index.html');
     const original = readFileSync(html, 'utf8');
-    writeFileSync(html, original.replace('data-i18n="faq7.a"', 'data-i18n="faq9.a"'));
+    writeFileSync(html, original.replace('data-i18n="faq7.a"', 'data-i18n="faq99.a"'));
     r = correr(sitio, '--check');
     assert.equal(r.rc, 1);
-    assert.match(r.out, /^✗ afirmación faq9\.a \(index\.html:\d+\) sin fuente en docs\/afirmaciones\.json$/m);
+    assert.match(r.out, /^✗ afirmación faq99\.a \(index\.html:\d+\) sin fuente en docs\/afirmaciones\.json$/m);
     assert.match(r.out, /^✗ afirmación faq7\.a en docs\/afirmaciones\.json ya no está en la página$/m);
 
     // Un producto.json de antes, sin que_hace, obliga a medir.

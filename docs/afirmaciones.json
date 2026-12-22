@@ -15,11 +15,18 @@
     "faq1.a": { "fila": "100% local / air-gapped" },
     "faq2.a": { "fila": "Detección en tiempo real" },
     "faq3.a": { "fila": "100% local / air-gapped" },
+    "faq9.a": { "fila": "Zonas" },
+    "faq10.a": { "fila": "Alerta de detección" },
     "faq5.a": { "fila": "Roles y permisos" },
     "faq8.a": { "fila": "Reportes" },
     "faq7.a": { "fila": "Bilingüe" },
     "fig1": { "fila": "100% local / air-gapped" },
     "fig2": { "sin_fila": "«7 tipos de comportamiento» sin lista canónica (README: 4 + detección; TIPOS_EVENTO_VALIDOS: 18): ya anotado en Pendiente de Benjamin" },
     "fig3": { "fila": "Roles y permisos" }
+  },
+  "no_se_dice": {
+    "Conos, barreras y más (opcional)": "opcional, se enciende por configuración (DEFAULT_AI_MODEL=vocabulario_abierto); si se dice, lo decide Benjamin",
+    "PWA instalable": "el PR #3 quitó a propósito todas las menciones al celular",
+    "Modo demo": "el PR #3 lo quitó a propósito: «Brunell necesita cámaras para funcionar»"
   }
 }

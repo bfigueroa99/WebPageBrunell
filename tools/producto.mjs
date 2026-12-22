@@ -344,8 +344,8 @@ function evaluarAfirmaciones(j, html) {
   let fallas = 0;
   const mal = (m) => { fallas++; lineas.push(`✗ ${m}`); };
   if (!existsSync(RUTA_AFIRMACIONES)) { mal('falta docs/afirmaciones.json'); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
-  let a;
-  try { a = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8')).afirmaciones; } catch (e) { mal(`docs/afirmaciones.json ilegible: ${e.message}`); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
+  let a, noSeDice;
+  try { ({ afirmaciones: a, no_se_dice: noSeDice = {} } = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8'))); } catch (e) { mal(`docs/afirmaciones.json ilegible: ${e.message}`); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
   const filas = new Set(j.que_hace);
   const enPagina = clavesAfirmacion(html);
   let conFila = 0, sinFila = 0;
@@ -355,6 +355,14 @@ function evaluarAfirmaciones(j, html) {
     if (e.sin_fila) { sinFila++; lineas.push(`· ${clave} sin fila en «## Qué hace»: ${e.sin_fila}`); continue; }
     if (!filas.has(e.fila)) mal(`afirmación ${clave}: la fila «${e.fila}» ya no está en «## Qué hace» del producto`);
     else conFila++;
+  }
+  // Al revés: lo que el producto hace y la página calla tiene que ser una decisión anotada.
+  const citadas = new Set(Object.values(a).map((e) => e.fila).filter(Boolean));
+  for (const f of j.que_hace) if (!citadas.has(f) && !(f in noSeDice)) mal(`la fila «${f}» del producto no la dice la página ni está en no_se_dice de docs/afirmaciones.json`);
+  for (const f of Object.keys(noSeDice)) {
+    if (!filas.has(f)) mal(`no_se_dice «${f}» ya no es una fila de «## Qué hace»`);
+    else if (citadas.has(f)) mal(`no_se_dice «${f}», pero la página la cita`);
+    else lineas.push(`· «${f}» no se dice: ${noSeDice[f]}`);
   }
   return { lineas, fallas, conFila, sinFila };
 }

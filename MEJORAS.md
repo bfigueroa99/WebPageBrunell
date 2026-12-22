@@ -63,7 +63,7 @@ segunda columna a la primera.
 | --- | --- | --- |
 | Fidelidad | cifras de `#roadmap` desde el panel del producto (`tools/producto.mjs`); revisión narrativa cada cuatro iteraciones; cada afirmación de incidentes, capacidades, cifras y FAQ con su fila de «## Qué hace» (`docs/afirmaciones.json`, `producto --check`) | «Novedades» desde el ROADMAP del producto |
 | Descubribilidad | una sola página y `404.html` bilingüe; `og:title` y `og:description`; JSON-LD `SoftwareApplication` y `meta robots`; `twitter:card` sin imagen | prerender por idioma con canonical, hreflang, sitemap y robots; imagen Open Graph |
-| Contenido | hero, manifiesto, cómo funciona, incidentes, dashboards, capacidades, privacidad, cifras, hoja de ruta y FAQ | capturas reales del producto; capacidades que la página calla; página «Empezar» |
+| Contenido | hero, manifiesto, cómo funciona, incidentes, dashboards, capacidades, privacidad, cifras, hoja de ruta y FAQ (con zonas de conteo y alerta de detección); cada fila de «Qué hace» dicha o callada a propósito | capturas reales del producto; página «Empezar» |
 | Conversión | botón de demo por `mailto:` sin destinatario | «Última versión» con enlace a Releases y requisitos |
 | Accesibilidad | saltar al contenido, pestañas con flechas, `<details>` nativo, menos movimiento respetado | línea base medida (`smoke --medir`); hoja de estilos de impresión |
 | Rendimiento y privacidad | sin dependencias ni CDN; Google Fonts es el único host externo | fuentes autoalojadas; CSP cerrada |
@@ -99,10 +99,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
    GitHub Releases; Docker o nativo, GPU opcional, Jetson Orin NX. Comprobar: `producto --check`
    compara el tag. Evidencia: tags v2.4.0…v2.8.0; README «Inicio rápido»; hardware destino del plan
    (2026-10-05).
-6. **Capacidades que la página calla** · Contenido. Zonas de conteo y alerta de detección con
-   imagen, en `#capacidades` o en la FAQ (modo demo y PWA no: el PR #3 los quitó a propósito).
-   Comprobar: cada afirmación nueva en `docs/afirmaciones.json` con su fila; `producto --check`
-   falla sin ella. Evidencia: filas «Zonas» y «Alerta de detección» del README de `origin/dev`.
+6. ~~**Capacidades que la página calla**~~ hecho en #12 · Contenido.
 7. ~~**`docs/afirmaciones.json` + `producto.mjs --afirmaciones`**~~ hecho en #12 · Fidelidad.
 8. ~~**`404.html`**~~ hecho en #12 · Descubribilidad.
 9. ~~**JSON-LD `SoftwareApplication` + `meta robots`**~~ hecho en #12 · Descubribilidad.
@@ -157,6 +154,8 @@ Lo que necesita a un humano. El loop no lo hace: lo anota acá y en su informe.
   cierres más): ¿rotular «del backlog» o quitarlo?
 - Etapa «Estabilidad» (Fase 0 en 7/8, sólo queda `BUG-29-raíz`): ¿«Revisión automática de cada
   mejora antes de publicarla» se marca hecha ahora que la puerta es la suite local, o se reescribe?
+- Fila «Conos, barreras y más (opcional)» del README del producto (detección de vocabulario
+  abierto, opcional por configuración): la página la calla (`no_se_dice`). ¿Se dice?
 - Afirmaciones sin fila en «Qué hace» del README del producto (las lista `producto --check`
   con «sin fila»): fig2 «7 tipos», `share.text` «enlace que vence solo», `multi.text` (recorrido
   entre cámaras, `src/ai/cross_camera.py`) e `incidents.more` (aglomeración y cambio de dirección).
@@ -330,3 +329,23 @@ miles (sus iteraciones 2 a 5, sin PR): esta corrida no los rehace y numera desde
 - PR: #12
 - **Siguiente:** iteración 9, capacidades que la página calla (ítem 6): zonas de conteo y alerta
   de detección, con su fila en `docs/afirmaciones.json`.
+
+### 2026-12-22 · Iteración 9 · EXPANSION · Contenido
+
+- **Capacidades que la página calla** (hoja de ruta, ítem 6, sin modo demo ni PWA): dos preguntas
+  nuevas en la FAQ, en es y en en. «¿Puede contar cuánta gente entra o se queda en un lugar?» cita
+  la fila «Zonas» (zonas de conteo: ocupación, permanencia, entradas y salidas; zonas de detección
+  por tipo de objeto, dibujadas sobre la imagen). «¿Me avisa cada vez que detecta algo?» cita
+  «Alerta de detección» (encendida por defecto, incidente con imagen, se apaga por cámara o se
+  limita con una regla de horario y confianza mínima).
+- **Guarda al revés en `producto --check`:** cada fila de «## Qué hace» la dice la página o está en
+  `no_se_dice` de `docs/afirmaciones.json` con su motivo (hoy: Conos y barreras, PWA, modo demo);
+  una entrada de `no_se_dice` que ya no es fila, o que la página sí cita, también falla. Antes de
+  las preguntas fallaba con «la fila «Zonas» del producto no la dice la página». Así, cuando el
+  producto sume una fila, la próxima iteración lo ve.
+- **Prueba:** el caso de afirmaciones de `tools/producto.test.mjs` suma una fila nueva callada y
+  una de `no_se_dice` que desaparece.
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde; captura a 390 px en inglés con
+  las dos respuestas abiertas.
+- PR: #12
+- **Siguiente:** iteración 10, legibilidad del titular en el celular (issue #10, WEB-5).
