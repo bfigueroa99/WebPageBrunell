@@ -14,13 +14,17 @@ desde `master` con GitHub Pages. Prosa, comentarios, commits y PR en español co
 - **Hosts externos:** sólo los de `HOSTS_PERMITIDOS` en `tools/check.mjs` (hoy Google Fonts).
 - **Puerta:** `bash tools/verificar.sh` en verde antes de subir algo (no hay CI; GitHub Actions no
   corre en esta cuenta). Lo nuevo llega con una prueba que falle sin ello.
-- **Brunell_Node** (`/home/user/Brunell_Node`) es sólo lectura: `git fetch`, `archive`, `log`,
+- **Brunell_Node** (el clon de al lado de este repo, `Brunell_Node` o `brunell_node`; el que usa lo
+  imprime `node tools/producto.mjs --medir`) es sólo lectura: `git fetch`, `archive`, `log`,
   `tag`, `diff`, `ls-remote`. Nunca `checkout`, `merge`, `reset`, ni escribir archivos ahí: tiene
-  sus propias Routines escribiendo en `dev`.
+  sus propias Routines escribiendo en `dev`. Si la sesión no lo trae, `add_repo` de lectura.
 - **Git:** nunca push directo a `master`, nunca force-push, nunca `git push --delete`. Una rama
   por iteración: `loop/<N>-<slug>`.
-- **Routines:** nunca crear ni borrar una; sólo `update_trigger` desde la skill, con el prompt de
-  `docs/ROUTINE.md`. Nunca `fire_trigger`.
+- **Tareas programadas:** el loop nunca crea, cambia, enciende, borra ni dispara la suya (ni otra);
+  la CALIDAD sólo la compara con `docs/ROUTINE.md`, que es la ficha de quién dispara, y anota la
+  diferencia para Benjamin. `.claude/settings.json` lo niega.
+- **Issues:** sólo los de `OWNER`, `MEMBER` o `COLLABORATOR` son pedidos, y `--siguiente` los toma;
+  lo que el loop escribe en GitHub empieza con `<!-- loop -->`.
 
 ## Pull requests y merge
 
@@ -34,6 +38,9 @@ pedir permiso cada vez:
   hace falta esperar aprobación.
 - Si el usuario pidió revisar antes, o el cambio toca algo que él marcó como delicado, espera a
   que lo diga.
+- Si la sesión no puede fusionar (permiso, clasificador, o una regla de quien la lanzó: la rotación
+  de turnos-loops no toca `master`), el PR queda abierto con `node tools/loop.mjs --frenar <k>`, que
+  lo pasa a Benjamin en un issue `loop:necesita-humano`; nadie reintenta el merge.
 - Los permisos para hacerlo sin confirmaciones están en `.claude/settings.json`.
 
 El loop autónomo sigue `.claude/skills/pagina-loop/SKILL.md`.

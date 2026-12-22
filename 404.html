@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sGbajuYZnNptUbDk47P1GS9FuDr2+0sGe8FBa6j43lI=' 'sha256-JKcqCxvO9+yMS1fkOgHKqN0gRuY7h64nqGANS6sUkSE='; style-src-elem 'sha256-+S87TNvw1rmo/t2tP934C8rvimMiSFkygvP5ZoGAiGk='; style-src-attr 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>Página no encontrada · Brunell</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#161616">
+  <!-- GitHub Pages sirve este archivo en cualquier ruta que no existe, también en /a/b/c:
+       por eso no carga nada por ruta relativa (estilos e ícono van en línea). -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23596ecd'/%3E%3Ctext x='32' y='43' font-family='system-ui,sans-serif' font-size='32' font-weight='600' fill='%23fff' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #161616; --fg: #ffffff; --fg-2: rgba(255, 255, 255, 0.7); --fg-3: rgba(255, 255, 255, 0.5);
+      --line-2: rgba(255, 255, 255, 0.16); --signal-text: #a3b1ff; --brand-btn: #596ecd; --brand-2: #764ba2;
+      --font: "Inter Tight", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --pad: clamp(16px, 4vw, 56px);
+    }
+    * { box-sizing: border-box; margin: 0; }
+    html { color-scheme: dark; }
+    body { min-height: 100svh; display: flex; flex-direction: column; background: var(--bg); color: var(--fg); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--signal-text); outline-offset: 3px; border-radius: 6px; }
+    html[lang="en"] [lang="es"]:not(button), html[lang="es"] [lang="en"]:not(button) { display: none; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px var(--pad); }
+    .brand { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; font-size: 17px; }
+    .brand__mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--brand-btn), var(--brand-2)); font-size: 15px; }
+    .lang { display: inline-flex; padding: 3px; border: 1px solid var(--line-2); border-radius: 999px; }
+    .lang button { min-width: 44px; min-height: 36px; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: var(--fg-3); font: 500 12px var(--mono); letter-spacing: 0.08em; cursor: pointer; }
+    .lang button[aria-pressed="true"] { background: var(--brand-btn); color: var(--fg); }
+    main { flex: 1; display: grid; place-content: center; gap: 22px; padding: 48px var(--pad) 72px; max-width: 760px; margin: 0 auto; }
+    .eyebrow { font: 500 12px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--signal-text); }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.02; letter-spacing: -0.04em; font-weight: 500; text-wrap: balance; }
+    p { font-size: 18px; line-height: 1.55; color: var(--fg-2); max-width: 46ch; }
+    .btn { justify-self: start; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 24px; border-radius: 999px; background: linear-gradient(135deg, var(--brand-btn), var(--brand-2)); font-weight: 500; }
+  </style>
+  <script>
+    // Idioma como en index.html: ?lang=, si no bn-lang, si no el del navegador.
+    (function () {
+      var d = document.documentElement, l = null;
+      try { l = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+      if (l !== 'es' && l !== 'en') { try { l = localStorage.getItem('bn-lang'); } catch (e) {} }
+      if (l !== 'es' && l !== 'en') {
+        var n = (navigator.languages && navigator.languages[0]) || navigator.language || 'es';
+        l = /^es\b/i.test(n) ? 'es' : 'en';
+      }
+      d.lang = l;
+    })();
+  </script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./" data-inicio aria-label="Brunell – ir al inicio">
+      <span class="brand__mark" aria-hidden="true">B</span><span>Brunell</span>
+    </a>
+    <div class="lang" role="group" aria-label="Idioma · Language">
+      <button type="button" data-lang="es" lang="es" aria-label="ES – Español" aria-pressed="true">ES</button>
+      <button type="button" data-lang="en" lang="en" aria-label="EN – English" aria-pressed="false">EN</button>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <p class="eyebrow">404 · <span lang="es">Sin señal</span><span lang="en">No signal</span></p>
+    <h1><span lang="es">Esta página no existe.</span><span lang="en">This page doesn’t exist.</span></h1>
+    <p><span lang="es">Puede que el enlace esté mal escrito o que la página se haya movido. Lo demás sigue en su lugar.</span><span lang="en">The link may be mistyped or the page may have moved. Everything else is still where it was.</span></p>
+    <a class="btn" href="./" data-inicio><span lang="es">Volver al inicio</span><span lang="en">Back to the home page</span> <span aria-hidden="true">→</span></a>
+  </main>
+
+  <script>
+    (function () {
+      var d = document.documentElement;
+      // En github.io el sitio vive bajo /<repo>/; en cualquier otro host, en la raíz.
+      var base = /\.github\.io$/.test(location.hostname) ? '/' + location.pathname.split('/')[1] + '/' : '/';
+      var poner = function (l) {
+        d.lang = l;
+        document.title = l === 'en' ? 'Page not found · Brunell' : 'Página no encontrada · Brunell';
+        Array.prototype.forEach.call(document.querySelectorAll('.lang button'), function (b) {
+          b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === l));
+        });
+        var home = document.querySelector('.brand');
+        home.setAttribute('aria-label', l === 'en' ? 'Brunell – home page' : 'Brunell – ir al inicio');
+        Array.prototype.forEach.call(document.querySelectorAll('[data-inicio]'), function (a) {
+          a.setAttribute('href', base + '?lang=' + l);
+        });
+      };
+      Array.prototype.forEach.call(document.querySelectorAll('.lang button'), function (b) {
+        b.addEventListener('click', function () {
+          var l = b.getAttribute('data-lang');
+          try { localStorage.setItem('bn-lang', l); } catch (e) {}
+          poner(l);
+        });
+      });
+      poner(d.lang === 'en' ? 'en' : 'es');
+    })();
+  </script>
+</body>
+</html>

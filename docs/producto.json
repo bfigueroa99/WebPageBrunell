@@ -1,15 +1,30 @@
 {
-  "medido_en": "2026-10-12T18:25:35Z",
-  "commit_dev": "9d5b8986a63c",
-  "fecha_dev": "2026-10-12",
+  "medido_en": "2026-12-22T11:54:33Z",
+  "commit_dev": "8db3b5dd37b6",
+  "fecha_dev": "2026-12-22",
   "origen": "checkout",
-  "backlog": { "cerrados": 901, "total": 1032, "pct": 87, "abiertos": 131 },
+  "backlog": { "cerrados": 1630, "total": 1904, "pct": 85, "abiertos": 274 },
   "fases": {
-    "0": { "nombre": "Fundaciones", "hechos": 5, "total": 8, "pct": 62, "quedan": ["REACH-1-bloqueador", "REACH-1b", "BUG-29-raíz"] },
-    "1": { "nombre": "Escala", "hechos": 5, "total": 7, "pct": 71, "quedan": ["PERF-12", "PERF-13"] },
-    "2": { "nombre": "Plataforma", "hechos": 9, "total": 9, "pct": 100, "quedan": [] },
-    "3": { "nombre": "Distribución", "hechos": 3, "total": 5, "pct": 60, "quedan": ["REACH-2", "REACH-3"] }
+    "0": { "nombre": "Fundaciones", "hechos": 7, "total": 8, "pct": 87, "quedan": ["BUG-29-raíz"], "ids": ["LOOP-1", "REACH-1-bloqueador", "REACH-1b", "SEC-6", "BUG-1", "PERF-2", "BUG-29-raíz", "FEAT-20"] },
+    "1": { "nombre": "Escala", "hechos": 5, "total": 7, "pct": 71, "quedan": ["PERF-12", "PERF-13"], "ids": ["PERF-10", "PERF-11", "PERF-12", "PERF-13", "FEAT-15", "LOOP-2", "LOOP-3"] },
+    "2": { "nombre": "Plataforma", "hechos": 9, "total": 9, "pct": 100, "quedan": [], "ids": ["SEC-9", "FEAT-3-resto", "FEAT-12", "FEAT-13", "FEAT-14", "FEAT-18", "FEAT-23", "FEAT-17", "SEC-7"] },
+    "3": { "nombre": "Distribución", "hechos": 3, "total": 5, "pct": 60, "quedan": ["REACH-2", "REACH-3"], "ids": ["REACH-2", "REACH-3", "REACH-4", "FEAT-20c", "FEAT-19"] }
   },
-  "release": "v2.8.0",
-  "manual": { "rsum.3": "3× = meta M1 del plan (8→24 cámaras)", "--now": "58 % a mano", "li.done": "narrativa, la revisa FIDELIDAD" }
+  "release": "v2.15.0",
+  "que_hace": [
+    "Detección en tiempo real",
+    "Conos, barreras y más (opcional)",
+    "Incidentes de comportamiento",
+    "Alerta de detección",
+    "Zonas",
+    "Multi-cámara y mapa de calor",
+    "Reportes",
+    "Roles y permisos",
+    "100% local / air-gapped",
+    "PWA instalable",
+    "Bilingüe",
+    "Modo demo"
+  ],
+  "codigo": { "src/ai/calibracion_velocidad.py": true, "src/ai/cross_camera.py": true, "src/core/alert_rules.py": true, "src/core/onvif_discovery.py": true, "src/core/watchdog.py": true, "src/web/routes/clip_shares.py": true, "src/web/routes/reports.py": true, "static/js/modules/heatmap.js": true },
+  "manual": { "rsum.3": "3× = meta M1 del plan (8→24 cámaras)", "li.done": "narrativa; cada ítem cita su ID, fila, código o criterio en docs/afirmaciones.json (etapas)" }
 }

@@ -197,6 +197,18 @@
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
   $$('[data-reveal], .monitor, .timeline').forEach((el) => revealIO.observe(el));
 
+  /* ---------- Impresión: las preguntas salen abiertas ---------- */
+
+  let cerradasAlImprimir = [];
+  window.addEventListener('beforeprint', () => {
+    cerradasAlImprimir = $$('details:not([open])');
+    cerradasAlImprimir.forEach((d) => { d.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    cerradasAlImprimir.forEach((d) => { d.open = false; });
+    cerradasAlImprimir = [];
+  });
+
   /* ---------- Texto que se ilumina con el scroll ---------- */
 
   const scrub = $('[data-scrub]');

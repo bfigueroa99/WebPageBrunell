@@ -6,14 +6,16 @@
      node tools/check.mjs [--raiz <dir>]
 
    Salida: una línea `FALLA <archivo>:<línea> <motivo>` por caso, `AVISO …` por lo que no
-   falla (texto sin traducir) y, al final, un resumen. Códigos de salida: 0 ok · 1 hay
+   falla y, al final, un resumen. Un texto igual en español y en inglés es FALLA salvo que esté en
+   IGUALES_A_PROPOSITO con su motivo. Códigos de salida: 0 ok · 1 hay
    fallas · 2 no evaluable (i18n.js no evalúa).
 
    Por qué: applyLang cae al español en silencio si falta una clave, y nadie vigila anclas,
    ids ni hosts externos en una página que promete que nada sale a internet. */
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
@@ -22,6 +24,17 @@ const HOSTS_PERMITIDOS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const EXCLUIR_DIRS = new Set(['.git', 'tools', 'node_modules', 'docs']);
 const VACIOS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 const ETIQUETAS_CONTADAS = ['br', 'b', 'em', 'strong'];
+// Claves que se escriben igual en es y en a propósito, con el motivo. Cualquier otra clave con
+// el mismo texto en los dos idiomas es una traducción que falta (FALLA); una excepción que ya no
+// hace falta, también.
+const IGUALES_A_PROPOSITO = {
+  'nav.dashboards': 'préstamo: así se llaman los paneles en la app',
+  'nav.roadmap': 'préstamo de uso común en el menú',
+  'dash.tab1': 'nombre de la vista en la app',
+  'views.2': 'nombre de la vista en la app',
+  'rule.when': 'un horario: 22:00 – 06:00',
+  'diagram.monitor': 'la palabra es igual en los dos idiomas',
+};
 
 const args = process.argv.slice(2);
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 && args[i + 1] != null ? args[i + 1] : null; };
@@ -107,10 +120,122 @@ function revisarLocal(archivo, lineaN, valor, baseDir, donde) {
   if (!existsSync(destino)) falla(archivo, lineaN, `${donde}="${valor}" no existe`);
 }
 
+/** JSON-LD: JSON válido de schema.org con @type, y sin datos comerciales que el producto no
+    tiene publicados (precios, ofertas, notas, reseñas): la página no inventa. */
+const CLAVES_LD_PROHIBIDAS = ['offers', 'price', 'priceCurrency', 'aggregateRating', 'review'];
+const jsonLdPorArchivo = new Map();
+function revisarJsonLd(archivo, lineaN, texto) {
+  jsonLdPorArchivo.set(archivo, (jsonLdPorArchivo.get(archivo) || 0) + 1);
+  let datos;
+  try { datos = JSON.parse(texto); } catch (e) { return falla(archivo, lineaN, `JSON-LD que no es JSON (${e.message})`); }
+  if (!/^https?:\/\/schema\.org\/?$/.test(datos['@context'] || '')) falla(archivo, lineaN, 'JSON-LD sin "@context": "https://schema.org"');
+  if (!datos['@type']) falla(archivo, lineaN, 'JSON-LD sin "@type"');
+  const prohibidas = [];
+  const recorrer = (v) => {
+    if (Array.isArray(v)) return v.forEach(recorrer);
+    if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (CLAVES_LD_PROHIBIDAS.includes(k)) prohibidas.push(k); recorrer(x); }
+  };
+  recorrer(datos);
+  if (prohibidas.length) falla(archivo, lineaN, `JSON-LD con ${prohibidas.join(', ')}: el producto no publica precios ni reseñas`);
+}
+
+/* Open Graph: la tarjeta que muestran WhatsApp, Slack, LinkedIn o X al pegar el enlace. La imagen
+   la genera `node tools/og.mjs`; aquí se exige que las metas existan, que la imagen cuelgue de
+   og:url (los rastreadores no resuelven rutas relativas), que exista en el repo y que mida
+   1200×630 sin pasar de 300 KB. */
+const metasPorArchivo = new Map();   // archivo → Map(property|name → { content, linea })
+const OG_ANCHO = 1200, OG_ALTO = 630, OG_MAX_KB = 300;
+function medidasImagen(buf) {
+  if (buf.length > 24 && buf.readUInt32BE(0) === 0x89504e47) return { tipo: 'png', ancho: buf.readUInt32BE(16), alto: buf.readUInt32BE(20) };
+  if (buf.length > 4 && buf[0] === 0xff && buf[1] === 0xd8) {
+    for (let i = 2; i + 9 < buf.length;) {
+      if (buf[i] !== 0xff) { i++; continue; }
+      const marca = buf[i + 1];
+      if (marca >= 0xc0 && marca <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marca)) return { tipo: 'jpeg', alto: buf.readUInt16BE(i + 5), ancho: buf.readUInt16BE(i + 7) };
+      i += 2 + buf.readUInt16BE(i + 2);
+    }
+  }
+  return null;
+}
+function revisarOpenGraph(archivo) {
+  const metas = metasPorArchivo.get(archivo) || new Map();
+  const de = (k) => metas.get(k);
+  const exigidas = ['og:url', 'og:image', 'og:image:width', 'og:image:height', 'og:image:alt', 'twitter:image'];
+  const faltan = exigidas.filter((k) => !de(k)?.content);
+  if (faltan.length) return falla(archivo, 1, `Open Graph incompleto: falta ${faltan.join(', ')} (la imagen la genera node tools/og.mjs)`);
+  const url = de('og:url'), img = de('og:image');
+  if (!/^https:\/\/[^/]+\/(.*\/)?$/.test(url.content)) return falla(archivo, url.linea, `og:url="${url.content}" no es una URL https que termina en /`);
+  if (!img.content.startsWith(url.content)) return falla(archivo, img.linea, `og:image="${img.content}" no cuelga de og:url (${url.content}): los rastreadores no resuelven rutas relativas`);
+  if (de('twitter:image').content !== img.content) falla(archivo, de('twitter:image').linea, 'twitter:image distinta de og:image');
+  if (de('og:image:width').content !== String(OG_ANCHO) || de('og:image:height').content !== String(OG_ALTO)) falla(archivo, de('og:image:width').linea, `og:image:width/height deben ser ${OG_ANCHO}/${OG_ALTO}`);
+  const local = join(raiz, decodeURIComponent(img.content.slice(url.content.length).replace(/[?#].*$/, '')));
+  if (!existsSync(local)) return falla(archivo, img.linea, `og:image apunta a ${rel(local)}, que no existe (node tools/og.mjs)`);
+  const buf = readFileSync(local);
+  const med = medidasImagen(buf);
+  if (!med) return falla(archivo, img.linea, `${rel(local)} no es PNG ni JPEG`);
+  const ext = extname(local).toLowerCase();
+  if ((ext === '.png') !== (med.tipo === 'png') || (['.jpg', '.jpeg'].includes(ext)) !== (med.tipo === 'jpeg')) falla(archivo, img.linea, `${rel(local)} es ${med.tipo.toUpperCase()} con extensión ${ext}`);
+  if (med.ancho !== OG_ANCHO || med.alto !== OG_ALTO) falla(archivo, img.linea, `${rel(local)} mide ${med.ancho}×${med.alto}, no ${OG_ANCHO}×${OG_ALTO}`);
+  if (buf.length > OG_MAX_KB * 1024) falla(archivo, img.linea, `${rel(local)} pesa ${Math.round(buf.length / 1024)} KB (máximo ${OG_MAX_KB})`);
+}
+
+/* Política de contenido (CSP) por <meta http-equiv>: cada página la tiene antes de su primer
+   recurso; script-src sin 'unsafe-inline' ni 'unsafe-eval'; cada <script> y <style> en línea
+   figura por su hash sha256 (si cambia, la falla dice el hash nuevo); y los hosts que nombra son
+   sólo los de HOSTS_PERMITIDOS. */
+function revisarCsp(archivo, original) {
+  const sinComentarios = original.replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, ' '));
+  const metas = [...sinComentarios.matchAll(/<meta\b[^>]*http-equiv\s*=\s*["']?Content-Security-Policy["']?[^>]*>/gi)];
+  if (!metas.length) return falla(archivo, 1, 'sin <meta http-equiv="Content-Security-Policy">');
+  const meta = metas[0];
+  const l = sinComentarios.slice(0, meta.index).split('\n').length;
+  if (metas.length > 1) falla(archivo, l, `${metas.length} metas de CSP: el navegador aplica todas a la vez; dejar una`);
+  const primero = /<(script|style|link|img|iframe|object|embed)\b/i.exec(sinComentarios);
+  if (primero && primero.index < meta.index) falla(archivo, l, 'la CSP va después de un recurso (<script>, <style>, <link>, <img>…): no lo cubre');
+  // Manejadores en línea y javascript: — la CSP los bloquea (sin 'unsafe-inline') y la página se rompe en silencio.
+  for (const m of sinComentarios.matchAll(/<[a-z][\w-]*\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi)) {
+    for (const [k, v] of Object.entries(parsearAttrs(m[1]))) {
+      if (/^on[a-z]+$/i.test(k) || (['href', 'src', 'action', 'formaction'].includes(k) && /^\s*javascript:/i.test(v || ''))) {
+        falla(archivo, sinComentarios.slice(0, m.index).split('\n').length, `${/^on/i.test(k) ? `manejador en línea ${k}=` : `${k}="javascript:…"`}: la CSP lo bloquea; va en un .js`);
+      }
+    }
+  }
+  const contenido = parsearAttrs(meta[0].slice(5, -1)).content || '';
+  const dir = new Map(contenido.split(';').map((d) => d.trim().split(/\s+/)).filter((p) => p[0]).map(([k, ...v]) => [k.toLowerCase(), v]));
+  const de = (...ks) => { for (const k of ks) if (dir.has(k)) return dir.get(k); return null; };
+  const scriptSrc = de('script-src-elem', 'script-src', 'default-src') || [];
+  if (!de('script-src', 'default-src')) falla(archivo, l, 'CSP sin script-src ni default-src');
+  const directivasDeScript = [...dir.keys()].filter((k) => k.startsWith('script-src'));
+  if (!directivasDeScript.length) directivasDeScript.push('default-src');
+  for (const k of directivasDeScript) for (const malo of ["'unsafe-inline'", "'unsafe-eval'", "'unsafe-hashes'", 'data:', 'blob:']) {
+    if ((dir.get(k) || []).includes(malo)) falla(archivo, l, `CSP con ${malo} en ${k}`);
+  }
+  for (const [k, v] of dir) for (const f of v) {
+    if (['*', 'https:', 'http:'].includes(f) || f.startsWith('*.')) falla(archivo, l, `CSP con ${f} en ${k}: abre cualquier host`);
+    else if (['data:', 'blob:'].includes(f) && !['img-src', 'font-src', 'media-src'].includes(k) && !k.startsWith('script-src')) falla(archivo, l, `CSP con ${f} en ${k}`);
+  }
+  const styleSrc = de('style-src-elem', 'style-src', 'default-src') || [];
+  for (const m of sinComentarios.matchAll(/<(script|style)\b([^>]*)>/gi)) {
+    const attrs = parsearAttrs(m[2]);
+    if (attrs.src != null || attrs.type === 'application/ld+json') continue;
+    const ini = m.index + m[0].length;
+    const fin = original.toLowerCase().indexOf(`</${m[1].toLowerCase()}`, ini);
+    const hash = `'sha256-${createHash('sha256').update(original.slice(ini, fin)).digest('base64')}'`;
+    const lista = m[1].toLowerCase() === 'script' ? scriptSrc : styleSrc;
+    if (!lista.includes(hash)) falla(archivo, sinComentarios.slice(0, m.index).split('\n').length, `<${m[1]}> en línea sin su hash en la CSP (${m[1] === 'script' ? 'script-src' : 'style-src-elem'}): ${hash}`);
+  }
+  for (const [k, v] of dir) for (const fuente of v) {
+    if (fuente.startsWith("'") || /^[a-z]+:$/.test(fuente)) continue;
+    const host = hostDe(fuente.includes('://') ? fuente : `https://${fuente}`);
+    if (!HOSTS_PERMITIDOS.includes(host)) falla(archivo, l, `CSP ${k} nombra ${fuente}, que no está en HOSTS_PERMITIDOS`);
+  }
+}
+
 function revisarHtml(ruta) {
   const archivo = rel(ruta);
   const baseDir = dirname(ruta);
   const original = readFileSync(ruta, 'utf8');
+  revisarCsp(archivo, original);
   // Los comentarios se vacían conservando los saltos de línea, así las líneas siguen valiendo.
   const html = original.replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, ' '));
   const ids = new Map();
@@ -144,6 +269,12 @@ function revisarHtml(ruta) {
     }
     if (nombre === 'a' && attrs.href?.startsWith('#') && attrs.href !== '#') anclas.push({ id: attrs.href.slice(1), linea: l });
     if (nombre === 'img' && attrs.alt == null) falla(archivo, l, '<img> sin alt');
+    if (nombre === 'meta' && (attrs.property || attrs.name)) {
+      if (!metasPorArchivo.has(archivo)) metasPorArchivo.set(archivo, new Map());
+      const k = attrs.property || attrs.name;
+      if (metasPorArchivo.get(archivo).has(k)) falla(archivo, l, `<meta ${attrs.property ? 'property' : 'name'}="${k}"> repetida (ya está en la línea ${metasPorArchivo.get(archivo).get(k).linea})`);
+      else metasPorArchivo.get(archivo).set(k, { content: attrs.content ?? '', linea: l });
+    }
 
     if (attrs.src != null) {
       if (['script', 'img', 'iframe'].includes(nombre)) revisarHost(archivo, l, attrs.src, `<${nombre} src>`);
@@ -167,7 +298,8 @@ function revisarHtml(ruta) {
         const [a, k] = par.split(':').map((s) => s.trim());
         if (!a || !k) { falla(archivo, l, `data-i18n-attr mal formado: "${par.trim()}"`); continue; }
         claveAttr(k);
-        usadas.get(k).push({ archivo, linea: l, es: null });
+        // El texto español del atributo también se compara con el inglés (sin traducir = FALLA).
+        usadas.get(k).push({ archivo, linea: l, es: attrs[a] ?? null });
       }
     }
     if (attrs['data-i18n-subject'] != null) {
@@ -183,6 +315,7 @@ function revisarHtml(ruta) {
     if (nombre === 'script' || nombre === 'style') {
       // El contenido es opaco: se salta hasta su cierre.
       const fin = html.indexOf(`</${nombre}`, re.lastIndex);
+      if (nombre === 'script' && attrs.type === 'application/ld+json') revisarJsonLd(archivo, l, html.slice(re.lastIndex, fin < 0 ? undefined : fin));
       if (fin >= 0) re.lastIndex = fin;
       continue;
     }
@@ -193,6 +326,8 @@ function revisarHtml(ruta) {
 }
 
 for (const h of htmls) revisarHtml(h);
+if (htmls.some((h) => rel(h) === 'index.html') && !jsonLdPorArchivo.get('index.html')) falla('index.html', 1, 'sin <script type="application/ld+json"> (datos estructurados)');
+if (htmls.some((h) => rel(h) === 'index.html')) revisarOpenGraph('index.html');
 
 /* ---------- 3b. Hosts externos en el CSS ---------- */
 
@@ -223,7 +358,7 @@ for (const f of archivosJs) {
 
 const contar = (s, tag) => (s.match(new RegExp(`<${tag}\\b`, 'gi')) || []).length;
 const normalizar = (s) => s.replace(/\s+/g, ' ').trim();
-const sinTraducir = new Set();    // un AVISO por clave, aunque se use en varios lugares
+const sinTraducir = new Set();    // una vez por clave, aunque se use en varios lugares
 for (const [clave, usos] of usadas) {
   for (const u of usos) {
     if (!(clave in en)) { falla(u.archivo, u.linea, `clave ${clave} sin texto en en (assets/js/i18n.js)`); continue; }
@@ -236,9 +371,12 @@ for (const [clave, usos] of usadas) {
     }
     if (normalizar(u.es) === normalizar(valor) && !sinTraducir.has(clave)) {
       sinTraducir.add(clave);
-      avisos.push(`AVISO ${u.archivo}:${u.linea} clave ${clave} sin traducir: «${normalizar(valor)}»`);
+      if (!(clave in IGUALES_A_PROPOSITO)) falla(u.archivo, u.linea, `clave ${clave} sin traducir: «${normalizar(valor)}» (si es a propósito, va en IGUALES_A_PROPOSITO de tools/check.mjs con su motivo)`);
     }
   }
+}
+for (const clave of Object.keys(IGUALES_A_PROPOSITO)) {
+  if (!sinTraducir.has(clave)) falla('tools/check.mjs', readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').findIndex((x) => x.includes(`'${clave}':`)) + 1, `IGUALES_A_PROPOSITO tiene ${clave}, que ya no es igual en es y en (o no se usa): sacarla`);
 }
 let huerfanas = 0;
 for (const k of Object.keys(en)) {
