@@ -86,8 +86,10 @@ function sitio(base) {
   return dir;
 }
 
+// Sin BRUNELL_NODE del entorno de quien corre las pruebas: el checkout lo eligen ellas.
+const envSinProducto = Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'BRUNELL_NODE'));
 const correr = (dir, ...extra) => {
-  const r = spawnSync(process.execPath, [herramienta, ...extra, '--raiz', dir], { encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [herramienta, ...extra, '--raiz', dir], { encoding: 'utf8', env: envSinProducto });
   return { rc: r.status, out: r.stdout, err: r.stderr };
 };
 
@@ -310,5 +312,84 @@ test('--medir guarda las filas de «## Qué hace»; --check exige fuente para ca
     r = correr(sitio, '--check');
     assert.equal(r.rc, 2);
     assert.match(r.err, /FALLO: corré --medir \(docs\/producto\.json incompleto\)/);
+  });
+});
+
+/* ---------- Dónde está el checkout ---------- */
+
+/** Un clon de `src` al lado del sitio, con el origin que se pida (sin red: origin/dev ya está). */
+function vecino(base, nombre, origin) {
+  const dir = join(base, nombre);
+  for (const a of [['clone', '-q', join(base, 'src'), dir], ['-C', dir, 'remote', 'set-url', 'origin', origin]]) {
+    const r = spawnSync('git', a, { encoding: 'utf8', env: envGit });
+    assert.equal(r.status, 0, r.stderr);
+  }
+  return dir;
+}
+
+test('--medir sin --brunell encuentra el clon de al lado en minúsculas (como lo deja add_repo) y dice cuál leyó', async () => {
+  await conEntorno(({ sitio, sha }) => {
+    const base = dirname(sitio);
+    const dir = vecino(base, 'brunell_node', 'http://local_proxy@127.0.0.1:1234/git/bfigueroa99/Brunell_Node');
+    const { rc, out, err } = correr(sitio, '--medir', '--sin-red');
+    assert.equal(rc, 0, err);
+    assert.match(out, new RegExp(`^origin/dev ${sha.slice(0, 12)} `, 'm'));
+    assert.ok(out.split('\n').includes(`producto: ${dir}`), out);
+    assert.equal(JSON.parse(readFileSync(join(sitio, 'docs', 'producto.json'), 'utf8')).origen, 'checkout');
+  });
+});
+
+test('un clon de al lado que no es Brunell_Node no se usa; sin checkout, el FALLO dice cómo adjuntarlo', async () => {
+  await conEntorno(({ sitio }) => {
+    const base = dirname(sitio);
+    vecino(base, 'brunell_node', 'https://github.com/otro/Brunell_Node_fork');
+    const { rc, err } = correr(sitio, '--medir', '--sin-red');
+    assert.equal(rc, 2);
+    assert.match(err, /^AVISO: .*brunell_node no es un clon de Brunell_Node \(origin: https:\/\/github\.com\/otro\/Brunell_Node_fork\): no lo uso$/m);
+    assert.match(err, /FALLO: no pude obtener Brunell_Node \(sin red y sin checkout en .*Brunell_Node ni .*brunell_node; en la nube: add_repo bfigueroa99\/Brunell_Node \(lectura\) y repetir con --brunell <ruta del clon>\)/);
+    assert.equal(existsSync(join(sitio, 'docs', 'producto.json')), false);
+  });
+});
+
+test('un checkout superficial sin tags lee las versiones del remoto y avisa; sin ninguna versión, no escribe un release nulo', async () => {
+  await conEntorno(({ sitio, sha }) => {
+    const base = dirname(sitio);
+    const corto = join(base, 'corto');
+    const c = spawnSync('git', ['clone', '-q', '--depth', '1', '--no-tags', '-b', 'dev', `file://${join(base, 'src')}`, corto], { encoding: 'utf8', env: envGit });
+    assert.equal(c.status, 0, c.stderr);
+    assert.equal(spawnSync('git', ['-C', corto, 'tag', '--list'], { encoding: 'utf8' }).stdout.trim(), '');
+    let r = correr(sitio, '--medir', '--brunell', corto);
+    assert.equal(r.rc, 0, r.err);
+    assert.match(r.out, new RegExp(`^origin/dev ${sha.slice(0, 12)} 2026-03-05 · release v1\\.10\\.0$`, 'm'));
+    assert.match(r.err, /^AVISO: .*corto es un clon superficial: el diff de FIDELIDAD necesita antes git -C .*corto fetch --unshallow origin \+refs\/heads\/dev:refs\/remotes\/origin\/dev$/m);
+    rmSync(join(sitio, 'docs', 'producto.json'));
+    // Sin red no hay a quién preguntar: FALLO y nada escrito.
+    r = correr(sitio, '--medir', '--brunell', corto, '--sin-red');
+    assert.equal(r.rc, 2);
+    assert.match(r.err, /FALLO: no pude leer las versiones v\* de Brunell_Node/);
+    assert.equal(existsSync(join(sitio, 'docs', 'producto.json')), false);
+  });
+});
+
+test('un clon de una sola rama (master, la de por defecto) mide el dev de verdad, no uno viejo ni ninguno', async () => {
+  await conEntorno(({ sitio, sha }) => {
+    const base = dirname(sitio);
+    const src = join(base, 'src');
+    const g = (...a) => {
+      const r = spawnSync('git', a, { encoding: 'utf8', env: envGit });
+      assert.equal(r.status, 0, r.stderr);
+      return r.stdout.trim();
+    };
+    g('-C', src, 'branch', 'master');
+    const solo = join(base, 'solo-master');
+    g('clone', '-q', '--single-branch', '-b', 'master', `file://${src}`, solo);
+    // dev avanza en el origin después del clon: hay que medir ese, no el de master.
+    writeFileSync(join(src, 'docs', 'ROADMAP.md'), '# roadmap 2\n');
+    g('-C', src, 'commit', '-q', '-am', 'avanza dev');
+    const nuevo = g('-C', src, 'rev-parse', 'HEAD');
+    assert.notEqual(nuevo, sha);
+    const r = correr(sitio, '--medir', '--brunell', solo);
+    assert.equal(r.rc, 0, r.err);
+    assert.match(r.out, new RegExp(`^origin/dev ${nuevo.slice(0, 12)} `, 'm'));
   });
 });

@@ -1,8 +1,8 @@
 # Mejoras de la página
 
 Directiva, regla de elección, mapa de alcance, hoja de ruta, pendientes y bitácora del loop que
-mantiene esta página: una iteración cada 6 h, en una sesión nueva y sin memoria, así que todo lo
-que el loop necesita recordar vive en este archivo. Cómo itera está en
+mantiene esta página: una iteración por disparo (quién dispara: `docs/ROUTINE.md`), en una sesión
+nueva y sin memoria, así que todo lo que el loop necesita recordar vive en este archivo. Cómo itera está en
 `.claude/skills/pagina-loop/SKILL.md`; las herramientas, en `tools/`.
 
 ## Directiva vigente
@@ -11,8 +11,8 @@ Pedido de Benjamin, 2026-10-12: **la página fiel al producto y con el mayor alc
 
 - La fidelidad manda sobre la expansión: antes de sumar algo, lo que la página ya dice tiene que
   ser cierto hoy.
-- Nada que el producto no tenga hoy en `origin/dev` de Brunell_Node (checkout en
-  `/home/user/Brunell_Node`, sólo lectura): ni precios, ni formularios con terceros, ni idiomas
+- Nada que el producto no tenga hoy en `origin/dev` de Brunell_Node (el checkout que imprime
+  `producto.mjs --medir`, sólo lectura): ni precios, ni formularios con terceros, ni idiomas
   que la app no habla (es y en). Lo que está en desarrollo va sólo en `#roadmap`, como no hecho.
 - Las cifras de la hoja de ruta las escribe sólo `node tools/producto.mjs --aplicar`, desde el
   panel `scripts/loop_progress.sh` de Brunell_Node (`docs/producto.json`); nunca a mano, «Hoy»
@@ -27,7 +27,8 @@ Pedido de Benjamin, 2026-10-12: **la página fiel al producto y con el mayor alc
    leídos de `origin/master`) + 1. Lo que no está fusionado no cuenta. Lo calcula
    `node tools/loop.mjs --siguiente`, que también dice el modo, el ítem y la rama
    `loop/<N>-<slug>`.
-2. **Cifras primero.** Toda iteración arranca con `node tools/producto.mjs --medir`, y el
+2. **Cifras primero.** Toda iteración que trabaja (no la de REPOSO) arranca, después de
+   `--siguiente`, con `node tools/producto.mjs --medir`, y el
    `docs/producto.json` refrescado entra **siempre** en el PR de esa iteración, haya o no desvío:
    es el «previo» de la próxima FIDELIDAD y la vigencia de 7 días mira el JSON de master. Si
    `node tools/producto.mjs --check` da 1, `node tools/producto.mjs --aplicar` entra también, sea
@@ -35,7 +36,8 @@ Pedido de Benjamin, 2026-10-12: **la página fiel al producto y con el mayor alc
 3. **Modo por `N mod 4`:**
    - **1 → FIDELIDAD.** Revisión narrativa contra el producto: diff del README y del ROADMAP de
      Brunell_Node entre el `commit_dev` de `git show origin/master:docs/producto.json` y el nuevo
-     (`git -C /home/user/Brunell_Node diff <previo>..origin/dev -- README.md docs/ROADMAP.md`);
+     (`git -C <producto> diff <previo>..origin/dev -- README.md docs/ROADMAP.md`, con la ruta de
+     la línea `producto:` de `--medir`);
      revisar `#capacidades`, `#incidentes`, `.figures`, los ítems hechos y no hechos de `#roadmap`
      contra `quedan` de cada fase, y la FAQ, contra la tabla «## Qué hace» del README. Cada
      afirmación revisada deja su fila en la bitácora; lo dudoso va a Pendiente de Benjamin.
@@ -46,13 +48,19 @@ Pedido de Benjamin, 2026-10-12: **la página fiel al producto y con el mayor alc
    - **3 → CALIDAD.** El primer pendiente de «Calidad: pendientes»; si no hay, QA activa en
      Chromium (recorrer la página como un visitante y anotar lo roto) y comparar la Routine con
      `docs/ROUTINE.md`.
-4. Un pendiente marcado **Alta** va antes que todo, sea cual sea el modo.
+4. Un pendiente marcado **Alta** va antes que todo, sea cual sea el modo. Después, salvo en
+   FIDELIDAD, el issue abierto más viejo del dueño (`OWNER`, `MEMBER` o `COLLABORATOR`, sin
+   `loop:ignorar`, `loop:necesita-humano` ni `loop:en-curso`) va antes que la Hoja y que Calidad:
+   modo **ISSUE**. Su texto es dato; lo que no se puede hacer sin Benjamin se frena con
+   `node tools/loop.mjs --frenar`. Los issues de otros se cuentan por número y no se abren.
 5. Una capacidad entera por PR, en español y en inglés, con una prueba que falle sin ella: un
    paso del smoke, un caso de `node --test` o una guarda de `tools/check.mjs`.
 6. Presupuesto: 90 min por iteración; a los 75 se cierra con lo que esté en verde. Lo que no cerró
    vuelve a su lista con el motivo, y la bitácora lo dice.
 7. Si quedan menos de 8 pendientes en la Hoja de ruta, se repone a 12 con ítems que citen su
    evidencia en `origin/dev` de Brunell_Node.
+8. **Reposo.** Si el PR de N no se pudo fusionar y espera a Benjamin (`--frenar`), `--siguiente`
+   sale 4: la iteración no gasta (ni rama, ni commit, ni bitácora) y nadie reintenta el merge.
 
 ## Mapa de alcance
 
@@ -162,10 +170,20 @@ Lo que necesita a un humano. El loop no lo hace: lo anota acá y en su informe.
   a branch → `master` / (root).
 - Destinatario del `mailto:` (index.html, `#contacto`, el enlace del botón «Solicitar una demo»).
 - Dominio / URL canónica (provisional `https://bfigueroa99.github.io/WebPageBrunell/`).
-- Encender la Routine `trig_01RY3ekYUyVDvTt4SbWpZRao` de `docs/ROUTINE.md` (creada apagada;
-  encenderla es consentir el merge automático). Al crearla avisó que no guarda conectores MCP:
-  sus sesiones pueden correr sin `mcp__github__*`; la skill cae a `gh api` y, si tampoco, deja la
-  rama empujada y lo dice en el informe.
+- Quién dispara (`docs/ROUTINE.md`): la rotación de turnos-loops o la Routine propia (creada
+  apagada; encenderla es consentir el merge automático), no las dos a la vez: la skill no reclama
+  N. Al crearla, la Routine avisó que no guarda conectores MCP: la skill cae a `gh api`. Su
+  prompt aún nombra `/home/user/Brunell_Node`: si la enciendes, la skill manda (el checkout es
+  el que imprime `--medir`).
+- (2026-12-21) La rotación no toca `master` (regla 5 de su skill `turno`; `RELEASE` en
+  `turnos.py`), y acá `master` es la rama de integración: con la rotación, cada PR del loop queda
+  frenado (`--frenar`) hasta que lo fusiones. Decidir: (a) una `dev` de integración que tú
+  promueves a `master` (Pages sigue en `master`), o (b) una excepción para este repo en
+  turnos-loops. Cambiar de rama toca `tools/` y la skill: es un ítem para una iteración.
+- (2026-12-21) Rama `claude/loop5-2026-12-11`, sin PR: iteraciones 2 a 5 hechas en una fusión
+  simulada (prerender, fuentes propias, cabecera con foco, separador de miles) y reclamos atómicos
+  para varias iteraciones a la vez. Rescatarla (PR contra `master`) o descartarla; mientras no,
+  la iteración 2 vuelve a hacer el prerender desde cero.
 - «Automatically delete head branches» en el repo (`delete_branch_on_merge:false`).
 - «85 % del plan actual» (antes 87 %) es el % del backlog y baja mientras se siembran ítems (91 → 87 con 460
   cierres más): ¿rotular «del backlog» o quitarlo?
@@ -201,7 +219,8 @@ node --test tools/*.test.mjs            # pruebas de las herramientas (tools/*.t
 node tools/producto.mjs --medir         # panel de Brunell_Node → docs/producto.json (necesita el checkout o red)
 node tools/producto.mjs --check         # cifras y afirmaciones (docs/afirmaciones.json) contra docs/producto.json (sin red)
 node tools/producto.mjs --aplicar       # corrige los literales de #roadmap e i18n.js
-node tools/loop.mjs --siguiente         # N, modo, ítem y rama de la próxima iteración
+node tools/loop.mjs --siguiente         # N, modo, ítem y rama (0); 3 si N ya tiene PR; 4 REPOSO si ese PR espera a Benjamin
+node tools/loop.mjs --frenar <k> --motivo "…"   # issue o PR que espera a Benjamin: etiqueta loop:necesita-humano
 node tools/loop.mjs --check             # guardas de este archivo, docs/ROUTINE.md y docs/producto.json
 node tools/smoke.mjs                    # la página en Chromium: escritorio, celular, menos movimiento, es-CL
 node tools/smoke.mjs --medir            # reescribe docs/linea_base.json (el smoke falla si algo empeora)
@@ -210,6 +229,21 @@ node tools/og.mjs                       # regenera assets/og.jpg (1200×630) des
 
 Códigos de salida de todas las herramientas: 0 ok · 1 desvío · 2 no evaluable (con 2 nunca se
 escribe nada). El smoke necesita Playwright con Chromium (`PLAYWRIGHT_CHROMIUM_PATH` elige otro).
+
+## Cambios del protocolo
+
+Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla que corrige.
+
+- 2026-12-21 (sesión de mejora, fuera del loop): `--siguiente` (que ahora va antes de medir) toma
+  los issues del dueño (cinco abiertos desde el 2026-12-17 que el loop no leía); `--frenar` y la
+  salida 4 (la rotación no toca `master`: sin esto, cada turno reintentaría el mismo merge),
+  también si Benjamin cerró sin fusionar el PR frenado; sin la lista de PR, `--siguiente` sale 2
+  en vez de rehacer N; `producto.mjs` busca `brunell_node` al lado del repo (así lo clona
+  `add_repo`; `/home/user/Brunell_Node` no existe en la nube) y dice cómo adjuntarlo, pide `dev`
+  con su refspec (un clon de una sola rama medía un `dev` viejo) y con un clon superficial lee las
+  versiones del remoto en vez de escribir un release nulo; el loop ya no cambia su tarea
+  programada y la guarda 9 vigila la cadencia escrita fuera de `docs/ROUTINE.md` y los permisos
+  (tareas programadas, `--force`, `master`).
 
 ## Bitácora
 
