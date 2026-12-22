@@ -346,6 +346,7 @@ function evaluarAfirmaciones(j, html) {
   if (!existsSync(RUTA_AFIRMACIONES)) { mal('falta docs/afirmaciones.json'); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
   let a, noSeDice;
   try { ({ afirmaciones: a, no_se_dice: noSeDice = {} } = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8'))); } catch (e) { mal(`docs/afirmaciones.json ilegible: ${e.message}`); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
+  if (!a || typeof a !== 'object') { mal('docs/afirmaciones.json sin el objeto "afirmaciones"'); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
   const filas = new Set(j.que_hace);
   const enPagina = clavesAfirmacion(html);
   let conFila = 0, sinFila = 0;

@@ -134,6 +134,14 @@ Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquie
   el `commit_dev` de master y el nuevo) y `smoke --capturas` (3 PNG). Hasta que existan, la skill da
   los comandos a mano.
 - `tools/publicado.mjs` (commit_dev publicado contra master) cuando Pages esté activo.
+- `producto --check` comprueba que la fila citada exista, no el detalle de la frase: `track.text`
+  (velocidad), `faq2.a` (búsqueda automática de cámaras) y `faq8.a` (CSV) citan filas que no lo
+  dicen, aunque el código lo tiene. Alcance parcial: fuera quedan `hero.lede`, los `step*.text`,
+  privacidad, las `faq*.q` y el `featureList` del JSON-LD.
+- `404.html` sin JavaScript en una ruta de dos niveles vuelve a dar 404 (`./`); la rama github.io
+  del cálculo de la raíz no tiene prueba.
+- `fondoP95` mide con la escena congelada (menos movimiento); con animación puede ser peor.
+- Impresión: se pierden el relleno de las barras de etapa y «Hoy» de la línea de tiempo.
 - Rotar la bitácora a `BITACORA_ARCHIVO.md` cuando la guarda 8 de `tools/loop.mjs --check` avise.
 
 ## Pendiente de Benjamin
@@ -382,6 +390,15 @@ miles (sus iteraciones 2 a 5, sin PR): esta corrida no los rehace y numera desde
 - Revisado a ojo: hoja de contactos de las 11 hojas y la primera a 60 ppp.
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
 - PR: #12
+- **Revisión independiente** del diff de las diez (un subagente revisor, sin mis conclusiones):
+  0 bloquean, 2 importantes arreglados aquí. (1) La impresión dejaba plegadas las descripciones de
+  tres incidentes (`.itab__desc`): ahora se imprimen, y el paso de impresión del smoke exige
+  opacidad 1 y alto en cada texto de incidentes, capacidades y FAQ (sin el arreglo falla con
+  «tab2.desc, tab3.desc, tab4.desc»). (2) `rules.text` decía «Elige la zona…», pero las reglas de
+  alerta no filtran por zona (`src/core/alert_rules.py`: «Zona (`zone_id`) queda fuera de v1»):
+  ahora «Elige la cámara, el horario y el tipo de evento» (en: «camera»). Menores arreglados: el
+  smoke cuenta las hojas por `/Count`, la regla de impresión gana a la de la intro y un
+  `afirmaciones.json` sin el objeto falla con mensaje. Anotados en Calidad los demás.
 - **Siguiente:** fin de la corrida de diez. La próxima iteración del loop numera desde lo que se
   fusione en master; si Benjamin rescata `claude/loop5-2026-12-11`, su numeración choca con ésta
   (las dos usan 2 a 5) y una de las dos se renumera al fusionar.

@@ -208,7 +208,7 @@ window.BrunellI18n = {
     'track.text': 'It follows every person and vehicle in view and works out how long they stay and how fast they move.',
     'rules.kicker': 'Alert rules',
     'rules.title': 'You decide what alerts you.',
-    'rules.text': 'Pick the zone, the schedule and the type of event. Everything else stays quiet.',
+    'rules.text': 'Pick the camera, the schedule and the type of event. Everything else stays quiet.',
     'rule.who': 'Person',
     'rule.where': 'in Warehouse',
     'rule.when': '22:00 – 06:00',

@@ -413,7 +413,7 @@ console.log('Escritorio 1280×800, impresión');
     await page.waitForLoadState('load');
     // Sin hoja de impresión salían 18 hojas negras y 171 MB (la escena y el grano a página completa).
     const pdf = await page.pdf({ format: 'A4', printBackground: true });
-    const hojas = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+    const hojas = Math.max(0, ...[...pdf.toString('latin1').matchAll(/\/Type\s*\/Pages\b[^>]*?\/Count\s+(\d+)/g)].map((m) => Number(m[1])));
     if (hojas > 14) throw new Error(`${hojas} hojas`);
     if (pdf.length > 5e6) throw new Error(`${(pdf.length / 1e6).toFixed(1)} MB`);
   });
@@ -425,11 +425,17 @@ console.log('Escritorio 1280×800, impresión');
       visibles: ['.header', '.skip-link', 'canvas', '.hud'].filter((s) => Array.from(document.querySelectorAll(s)).some((e) => e.getClientRects().length)),
       cerradas: document.querySelectorAll('#preguntas details:not([open])').length,
       manifiesto: document.querySelector('.manifesto__text .sr-only')?.getBoundingClientRect().height || 0,
+      // Lo que dice el producto se imprime entero: ni transparente ni plegado.
+      ocultas: Array.from(document.querySelectorAll('#incidentes [data-i18n], #capacidades [data-i18n], #preguntas [data-i18n]'))
+        .filter((e) => !e.closest('[aria-hidden="true"], .dash, .card__visual, .incidents__screen'))
+        .filter((e) => getComputedStyle(e).display !== 'none' && (Number(getComputedStyle(e).opacity) < 1 || !e.getBoundingClientRect().height))
+        .map((e) => e.dataset.i18n),
     }));
     if (r.fondo !== 'rgb(255, 255, 255)') throw new Error(`fondo ${r.fondo}`);
     if (r.visibles.length) throw new Error(`se imprimen ${r.visibles.join(', ')}`);
     if (r.cerradas) throw new Error(`${r.cerradas} pregunta(s) cerradas`);
     if (r.manifiesto < 20) throw new Error('el manifiesto no se imprime');
+    if (r.ocultas.length) throw new Error(`no se imprimen: ${r.ocultas.join(', ')}`);
     const c = await contrasteMinimo(page, '#contenido :is(p, h1, h2, h3, li, summary)');
     if (c < 4.5) throw new Error(`contraste ${c.toFixed(2)}:1`);
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
