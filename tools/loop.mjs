@@ -76,7 +76,9 @@ function entradas(texto) {
   return out;
 }
 
-/** Ítems de la hoja de ruta: `N. **Título** · Eje. …` o `N. ~~**Título**~~ hecho en #k · Eje.` */
+/** Ítems de la hoja de ruta: `N. **Título** · Eje. …`, `N. ~~**Título**~~ hecho en #k · Eje.` o
+    `N. **Título** · Eje. En espera de Benjamin: <motivo>.` (no se elige ni cuenta como pendiente
+    hasta que él decida; el motivo va también a «Pendiente de Benjamin»). */
 function hoja(texto) {
   const items = [];
   for (const l of texto.split('\n')) {
@@ -85,7 +87,8 @@ function hoja(texto) {
     const resto = m[5];
     const hecho = /hecho en #(\d+)/.exec(resto);
     const eje = /·\s*([^.·]+?)\s*\./.exec(resto);
-    items.push({ n: +m[1], titulo: m[3].replace(/`/g, ''), tachado: !!(m[2] || m[4]), pr: hecho ? +hecho[1] : null, eje: eje ? eje[1].trim() : '' });
+    const espera = /En espera de Benjamin\b(:\s*\S)?/.exec(resto);
+    items.push({ n: +m[1], titulo: m[3].replace(/`/g, ''), tachado: !!(m[2] || m[4]), pr: hecho ? +hecho[1] : null, eje: eje ? eje[1].trim() : '', espera: espera ? (espera[1] ? 'con motivo' : 'sin motivo') : null });
   }
   return items;
 }
@@ -146,7 +149,7 @@ function siguiente() {
     if (pendientesCalidad.length) { item = pendientesCalidad[0]; motivo = `N mod 4 = 3; primer pendiente de Calidad`; }
     else { item = 'QA activa en Chromium y comparar la Routine con docs/ROUTINE.md'; motivo = 'N mod 4 = 3; sin pendientes de Calidad'; }
   } else {
-    const pendientes = hoja(secs.get('Hoja de ruta')).filter((i) => !i.tachado);
+    const pendientes = hoja(secs.get('Hoja de ruta')).filter((i) => !i.tachado && !i.espera);
     if (!pendientes.length) noEvaluable('la hoja de ruta no tiene pendientes: hay que reponerla');
     const expansionPrevia = bit.filter((e) => e.modo === 'EXPANSION').sort((a, b) => b.n - a.n)[0];
     let elegido = pendientes[0];
@@ -219,9 +222,10 @@ function check() {
 
   // 2 y 3. hoja de ruta
   const items = hoja(secs.get('Hoja de ruta') || '');
-  const pendientes = items.filter((i) => !i.tachado);
-  if (pendientes.length < MIN_PENDIENTES) falla(2, `la hoja de ruta tiene ${pendientes.length} pendientes (mínimo ${MIN_PENDIENTES}): reponer`);
+  const pendientes = items.filter((i) => !i.tachado && !i.espera);
+  if (pendientes.length < MIN_PENDIENTES) falla(2, `la hoja de ruta tiene ${pendientes.length} pendientes (mínimo ${MIN_PENDIENTES}; los «En espera de Benjamin» no cuentan): reponer`);
   for (const i of items) if (i.tachado && i.pr == null) falla(3, `ítem ${i.n} «${i.titulo}» tachado sin «hecho en #n»`);
+  for (const i of items) if (i.espera === 'sin motivo') falla(3, `ítem ${i.n} «${i.titulo}» en espera de Benjamin sin «: <motivo>»`);
 
   // 4 y 5. bitácora
   const bit = [...entradas(secs.get('Bitácora') || ''), ...entradas(archivoBit)];

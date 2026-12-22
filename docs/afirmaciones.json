@@ -21,7 +21,7 @@
     "faq8.a": { "fila": "Reportes" },
     "faq7.a": { "fila": "Bilingüe" },
     "fig1": { "fila": "100% local / air-gapped" },
-    "fig2": { "sin_fila": "«7 tipos de comportamiento» sin lista canónica (README: 4 + detección; TIPOS_EVENTO_VALIDOS: 18): ya anotado en Pendiente de Benjamin" },
+    "fig2": { "fila": "Reportes" },
     "fig3": { "fila": "Roles y permisos" }
   },
   "no_se_dice": {
