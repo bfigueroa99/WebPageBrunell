@@ -147,10 +147,10 @@ Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquie
   el `commit_dev` de master y el nuevo) y `smoke --capturas` (3 PNG). Hasta que existan, la skill da
   los comandos a mano.
 - `tools/publicado.mjs` (commit_dev publicado contra master) cuando Pages esté activo.
-- `producto --check` comprueba que la fila citada exista, no el detalle de la frase: `track.text`
-  (velocidad), `faq2.a` (búsqueda automática de cámaras) y `faq8.a` (CSV) citan filas que no lo
-  dicen, aunque el código lo tiene. Alcance parcial: fuera quedan `hero.lede`, los `step*.text`,
-  privacidad, las `faq*.q` y el `featureList` del JSON-LD.
+- Alcance parcial de las afirmaciones: fuera de `docs/afirmaciones.json` quedan `hero.lede`, los
+  `step*.text`, privacidad, las `faq*.q` y el `featureList` del JSON-LD. Y `codigo` prueba que el
+  archivo existe, no que diga lo que la frase afirma: una cifra («5 tipos») necesita una fila que
+  la dé.
 - `fondoP95` mide con la escena congelada (menos movimiento); con animación puede ser peor.
 - Impresión: se pierden el relleno de las barras de etapa y «Hoy» de la línea de tiempo.
 
@@ -472,3 +472,31 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - PR: #12
 - **Siguiente:** iteración 21, FIDELIDAD: diff del producto y revisión de las afirmaciones; si
   el producto no cambió, la próxima mejora de más valor con evidencia.
+
+### 2026-12-22 · Iteración 21 · FIDELIDAD · Fidelidad
+
+- **Diff del producto:** `--medir` otra vez: origin/dev sigue en 8db3b5dd37b6 (0 commits desde la
+  iteración 12). Cifras, etapas y filas al día.
+- **Revisión frase por frase** de las 22 afirmaciones contra el texto de su fila y, donde la fila
+  no alcanza, contra el código de origin/dev (la lección de fig2). Se sostienen: «24 horas, 7 o 30
+  días» (`static/js/modules/heatmap.js`); «qué tan rápido se mueve»
+  (`src/ai/calibracion_velocidad.py`); «puede encontrarlas automáticamente»
+  (`src/core/onvif_discovery.py`, `FEAT-14`); «cada día, semana o mes … PDF o CSV»
+  (`src/web/routes/reports.py`: `daily`, `weekly`, `monthly` y `FORMATOS_DE_REPORTE` json, csv,
+  pdf); cámara, horario y tipo de evento (`src/core/alert_rules.py`); el recorrido entre cámaras
+  (`src/ai/cross_camera.py`); el enlace de clip que vence (`src/web/routes/clip_shares.py`);
+  aglomeración y cambio de dirección (`src/ai/processor.py`); «administrador, operador y usuario de
+  solo lectura» (fila: «Admin / operador / visor»). Ninguna cambia.
+- **`codigo` en `docs/afirmaciones.json`** (pendiente de Calidad «comprueba la fila, no el
+  detalle»): ocho afirmaciones citan la ruta de origin/dev que respalda lo que su fila no dice.
+  `--medir` anota en `docs/producto.json` si cada ruta existe (por el árbol de git, así sirve
+  también en el clon disperso) y `--check` falla si una desaparece o no se midió. Si el producto
+  mueve o borra el módulo, la próxima corrida lo ve.
+- **Prueba:** el producto de mentira de `tools/producto.test.mjs` crea las rutas citadas; casos
+  nuevos para una ruta que desaparece y una sin medir. Sin el cambio en `producto.mjs` falla.
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde (test 36/36).
+- PR: #12
+- **Siguiente:** fin de la segunda vuelta (iteraciones 12 a 21). La próxima del loop numera desde
+  lo que se fusione en master. En la hoja quedan, con evidencia: LCP de ~4 s (23), controles de
+  44 px en el celular (25), pausar la cinta y las escenas (21), sin JavaScript (18), teclado
+  (19), la 404 en rutas profundas (22) y la CSP sin estilos en línea (24).

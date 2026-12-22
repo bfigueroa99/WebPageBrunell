@@ -36,6 +36,9 @@ const FILAS = ['Detección en tiempo real', 'Incidentes de comportamiento', 'Ale
   'Conos, barreras y más (opcional)', 'PWA instalable', 'Modo demo'];
 const README = `# Brunell\n\n## Qué hace\n\n| | |\n|---|---|\n${FILAS.map((f) => `| **${f}** | … |`).join('\n')}\n\n## Inicio rápido\n\n| **No es fila** | … |\n`;
 
+const CITADAS = [...new Set(Object.values(JSON.parse(readFileSync(join(raiz, 'docs', 'afirmaciones.json'), 'utf8')).afirmaciones)
+  .flatMap((e) => [].concat(e.codigo || [])))];
+
 const envGit = { ...process.env, GIT_AUTHOR_DATE: FECHA, GIT_COMMITTER_DATE: FECHA, GIT_AUTHOR_NAME: 'prueba', GIT_AUTHOR_EMAIL: 'prueba@localhost', GIT_COMMITTER_NAME: 'prueba', GIT_COMMITTER_EMAIL: 'prueba@localhost' };
 
 /** Repo `src` con rama dev, cinco archivos del panel y tags, más un clon `checkout` con origin/dev. */
@@ -47,6 +50,8 @@ function productoFalso(base) {
   writeFileSync(join(src, 'docs', 'PRODUCT_LOOP.md'), '# loop\n');
   writeFileSync(join(src, 'docs', 'PRODUCT_LOOP_ARCHIVE.md'), '# archivo\n');
   writeFileSync(join(src, 'docs', 'ROADMAP.md'), '# roadmap\n');
+  // Las rutas que citan las afirmaciones reales («codigo»), para que existan en origin/dev.
+  for (const r of CITADAS) { mkdirSync(join(src, dirname(r)), { recursive: true }); writeFileSync(join(src, r), '# código\n'); }
   writeFileSync(join(src, 'scripts', 'loop_progress.sh'), `#!/usr/bin/env bash\n[ "$1" = --check ] || exit 1\ncat <<'EOF'\n${PANEL}\nEOF\n`, { mode: 0o755 });
   const g = (...a) => {
     const r = spawnSync('git', ['-C', src, ...a], { encoding: 'utf8', env: envGit });
@@ -262,6 +267,19 @@ test('--medir guarda las filas de «## Qué hace»; --check exige fuente para ca
     assert.equal(r.rc, 1);
     assert.match(r.out, /^✗ etapas: stage3\.i1 la página lo marca sin hacer y docs\/afirmaciones\.json hecho/m);
     writeFileSync(html, original);
+
+    // Una ruta citada que desaparece del producto, o que no se midió.
+    assert.ok(Object.values(j.codigo).every(Boolean), JSON.stringify(j.codigo));
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, codigo: { ...j.codigo, 'src/core/onvif_discovery.py': false } }));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ afirmación faq2\.a cita src\/core\/onvif_discovery\.py, que ya no está en origin\/dev [0-9a-f]{12}$/m);
+    const { 'src/web/routes/reports.py': _r, ...sinReportes } = j.codigo;
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, codigo: sinReportes }));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ afirmación faq8\.a cita src\/web\/routes\/reports\.py, sin medir: corré --medir$/m);
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify(j));
 
     // Un producto.json de antes, sin que_hace, obliga a medir.
     const { que_hace: _, ...viejo } = j;

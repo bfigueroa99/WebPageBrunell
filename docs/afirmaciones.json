@@ -1,5 +1,5 @@
 {
-  "fuente": "Tabla «## Qué hace» del README.md de Brunell_Node en origin/dev; `node tools/producto.mjs --medir` guarda sus filas en docs/producto.json (que_hace) y `--check` falla si una afirmación de la página no está aquí o si su fila desaparece. «sin_fila» es una afirmación cierta en el código pero sin fila en el README: va a Pendiente de Benjamin.",
+  "fuente": "Tabla «## Qué hace» del README.md de Brunell_Node en origin/dev; `node tools/producto.mjs --medir` guarda sus filas en docs/producto.json (que_hace) y `--check` falla si una afirmación de la página no está aquí o si su fila desaparece. «sin_fila» es una afirmación cierta en el código pero sin fila en el README: va a Pendiente de Benjamin. «codigo» es la ruta de origin/dev que respalda el detalle de la frase que la fila no dice (velocidad, búsqueda de cámaras, CSV, horarios…): --medir anota si existe y --check falla si desaparece.",
   "afirmaciones": {
     "tab1.desc": {
       "fila": "Incidentes de comportamiento"
@@ -14,31 +14,38 @@
       "fila": "Incidentes de comportamiento"
     },
     "incidents.more": {
-      "sin_fila": "aglomeración y cambio de dirección existen como eventos (src/core/database.py: crowd, direction_change), sin fila propia"
+      "sin_fila": "aglomeración y cambio de dirección existen como eventos (src/core/database.py: crowd, direction_change), sin fila propia",
+      "codigo": "src/ai/processor.py"
     },
     "heat.text": {
-      "fila": "Multi-cámara y mapa de calor"
+      "fila": "Multi-cámara y mapa de calor",
+      "codigo": "static/js/modules/heatmap.js"
     },
     "multi.text": {
-      "sin_fila": "el recorrido de una persona entre cámaras está en src/ai/cross_camera.py (CrossCameraTracker); la fila «Multi-cámara y mapa de calor» sólo dice vista consolidada"
+      "sin_fila": "el recorrido de una persona entre cámaras está en src/ai/cross_camera.py (CrossCameraTracker); la fila «Multi-cámara y mapa de calor» sólo dice vista consolidada",
+      "codigo": "src/ai/cross_camera.py"
     },
     "track.text": {
-      "fila": "Detección en tiempo real"
+      "fila": "Detección en tiempo real",
+      "codigo": "src/ai/calibracion_velocidad.py"
     },
     "rules.text": {
-      "fila": "Alerta de detección"
+      "fila": "Alerta de detección",
+      "codigo": "src/core/alert_rules.py"
     },
     "roles.text": {
       "fila": "Roles y permisos"
     },
     "share.text": {
-      "sin_fila": "enlace de clip que vence solo y se puede anular: ya anotado en Pendiente de Benjamin"
+      "sin_fila": "enlace de clip que vence solo y se puede anular: ya anotado en Pendiente de Benjamin",
+      "codigo": "src/web/routes/clip_shares.py"
     },
     "faq1.a": {
       "fila": "100% local / air-gapped"
     },
     "faq2.a": {
-      "fila": "Detección en tiempo real"
+      "fila": "Detección en tiempo real",
+      "codigo": "src/core/onvif_discovery.py"
     },
     "faq3.a": {
       "fila": "100% local / air-gapped"
@@ -53,7 +60,8 @@
       "fila": "Roles y permisos"
     },
     "faq8.a": {
-      "fila": "Reportes"
+      "fila": "Reportes",
+      "codigo": "src/web/routes/reports.py"
     },
     "faq7.a": {
       "fila": "Bilingüe"

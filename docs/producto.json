@@ -1,5 +1,5 @@
 {
-  "medido_en": "2026-12-22T11:04:15Z",
+  "medido_en": "2026-12-22T11:48:39Z",
   "commit_dev": "8db3b5dd37b6",
   "fecha_dev": "2026-12-22",
   "origen": "checkout",
@@ -25,5 +25,6 @@
     "Bilingüe",
     "Modo demo"
   ],
+  "codigo": { "src/ai/calibracion_velocidad.py": true, "src/ai/cross_camera.py": true, "src/ai/processor.py": true, "src/core/alert_rules.py": true, "src/core/onvif_discovery.py": true, "src/web/routes/clip_shares.py": true, "src/web/routes/reports.py": true, "static/js/modules/heatmap.js": true },
   "manual": { "rsum.3": "3× = meta M1 del plan (8→24 cámaras)", "--now": "58 % a mano", "li.done": "narrativa, la revisa FIDELIDAD" }
 }

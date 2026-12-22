@@ -136,10 +136,25 @@ function formatearJson(j) {
     '  "que_hace": [',
     ...j.que_hace.map((f, i, arr) => `    ${JSON.stringify(f)}${i < arr.length - 1 ? ',' : ''}`),
     '  ],',
+    `  "codigo": ${compacto(j.codigo || {})},`,
     `  "manual": ${compacto(j.manual)}`,
     '}',
     '',
   ].join('\n');
+}
+
+/** Rutas del producto que citan las afirmaciones (`codigo` en docs/afirmaciones.json). */
+function rutasCitadas() {
+  let a = {};
+  try { a = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8')).afirmaciones || {}; } catch { return []; }
+  return [...new Set(Object.values(a).flatMap((e) => [].concat(e.codigo || [])))].sort();
+}
+/** Si cada ruta citada existe en origin/dev (por el árbol: sirve también en el clon disperso). */
+function codigoCitado(dir) {
+  return Object.fromEntries(rutasCitadas().map((r) => {
+    const t = git(dir, 'ls-tree', '--name-only', 'origin/dev', '--', r);
+    return [r, t.status === 0 && t.stdout.trim() === r];
+  }));
 }
 
 /** Títulos en negrita de la tabla bajo «## Qué hace» del README: `| **Zonas** | … |` → «Zonas». */
@@ -193,6 +208,7 @@ function medir() {
       fases: Object.fromEntries(FASES_ESPERADAS.map((k) => [k, panel.fases[k]])),
       release: ultimaVersion(tags.map((s) => s.trim())),
       que_hace: queHace,
+      codigo: codigoCitado(dir),
       manual: MANUAL,
     };
     mkdirSync(dirname(RUTA_JSON), { recursive: true });
@@ -370,6 +386,10 @@ function evaluarAfirmaciones(j, html) {
   for (const clave of enPagina) if (!(clave in a)) mal(`afirmación ${clave} (index.html:${linea(html, html.indexOf(`data-i18n="${clave}"`))}) sin fuente en docs/afirmaciones.json`);
   for (const [clave, e] of Object.entries(a)) {
     if (!enPagina.has(clave)) { mal(`afirmación ${clave} en docs/afirmaciones.json ya no está en la página`); continue; }
+    for (const r of [].concat(e.codigo || [])) {
+      if (!j.codigo || !(r in j.codigo)) mal(`afirmación ${clave} cita ${r}, sin medir: corré --medir`);
+      else if (!j.codigo[r]) mal(`afirmación ${clave} cita ${r}, que ya no está en origin/dev ${j.commit_dev}`);
+    }
     if (e.sin_fila) { sinFila++; lineas.push(`· ${clave} sin fila en «## Qué hace»: ${e.sin_fila}`); continue; }
     if (!filas.has(e.fila)) mal(`afirmación ${clave}: la fila «${e.fila}» ya no está en «## Qué hace» del producto`);
     else conFila++;
