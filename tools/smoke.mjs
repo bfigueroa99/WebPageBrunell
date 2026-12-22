@@ -183,6 +183,28 @@ const objetivosChicos = (page) => page.evaluate(() => Array.from(document.queryS
   .map((el) => ({ el, r: el.getBoundingClientRect() }))
   .filter(({ r }) => r.width > 0 && r.height > 0 && (r.width < 24 || r.height < 24))
   .map(({ el, r }) => `«${el.textContent.replace(/\s+/g, ' ').trim().slice(0, 24)}» ${Math.round(r.width)}×${Math.round(r.height)}`));
+/** Luminancia del fondo real detrás de `sel` (escena + sombra): oculta el texto, fotografía su
+    caja y devuelve el percentil 95 de la luminancia relativa de los píxeles. */
+async function fondoP95(page, sel) {
+  const caja = await page.locator(sel).boundingBox();
+  const estilo = await page.addStyleTag({ content: `${sel} { visibility: hidden !important; }` });
+  const png = await page.screenshot({ clip: caja });
+  await estilo.evaluate((el) => el.remove());
+  return page.evaluate(async (b64) => {
+    const im = new Image();
+    im.src = `data:image/png;base64,${b64}`;
+    await im.decode();
+    const c = Object.assign(document.createElement('canvas'), { width: im.width, height: im.height });
+    const ctx = c.getContext('2d');
+    ctx.drawImage(im, 0, 0);
+    const d = ctx.getImageData(0, 0, c.width, c.height).data;
+    const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    const L = [];
+    for (let i = 0; i < d.length; i += 4) L.push(0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]));
+    L.sort((a, b) => a - b);
+    return L[Math.floor(0.95 * (L.length - 1))];
+  }, png.toString('base64'));
+}
 const centrar = (page, sel) => page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), sel);
 
 const escritorio = { viewport: { width: 1280, height: 800 } };
@@ -326,6 +348,15 @@ console.log('Celular 390×844, ?lang=es, menos movimiento');
   await step(page, 'celular es (menos movimiento): ningún control mide menos de 24 px', async () => {
     const chicos = await objetivosChicos(page);
     if (chicos.length) throw new Error(chicos.join(' · '));
+  });
+  await step(page, 'celular es (menos movimiento): el titular se lee sobre la escena', async () => {
+    // Issue #10, WEB-5. El acento es texto grande con degradado: su tono más oscuro (#a888c8,
+    // luminancia 0,30) tiene que quedar sobre 3:1 contra el 95 % más oscuro del fondo real.
+    const L = await fondoP95(page, '.hero__title');
+    const acento = (0.30 + 0.05) / (L + 0.05);
+    if (acento < 3) throw new Error(`acento ${acento.toFixed(2)}:1 sobre el fondo (luminancia p95 ${L.toFixed(3)})`);
+    const cortada = await page.evaluate(() => { const e = document.querySelector('.hud__row--top > span'); return e.scrollWidth > e.clientWidth; });
+    if (cortada) throw new Error('la etiqueta de la cámara se corta');
   });
   await step(page, 'celular es (menos movimiento): sin desborde', async () => {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

@@ -1202,7 +1202,15 @@ main, .footer { transition: opacity 0.2s ease; }
   .card { min-height: 0; }
   .card > .mini-bars { height: 72px; }
   .hud { font-size: 10px; }
-  .hud__row--top > span:first-child { max-width: 62%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* La etiqueta de la cámara parte en dos líneas en vez de cortarse (issue #10, WEB-5). */
+  .hud__row--top > span:first-child { max-width: 62%; line-height: 1.5; }
+  /* El titular cae sobre las figuras de la escena: más sombra detrás, para que el acento quede
+     sobre 3:1 contra el fondo real (lo mide el smoke). */
+  .hero__shade {
+    background:
+      linear-gradient(0deg, var(--bg) 0%, rgba(22, 22, 22, 0.9) 45%, rgba(22, 22, 22, 0.78) 72%, rgba(22, 22, 22, 0.35) 100%),
+      linear-gradient(180deg, rgba(22, 22, 22, 0.7) 0%, rgba(22, 22, 22, 0) 25%);
+  }
   .hero__ctas .btn { flex: 1 1 auto; justify-content: center; }
   .figure__label { font-size: 14px; }
   .faq__answer p { padding-right: 0; }

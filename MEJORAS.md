@@ -349,3 +349,19 @@ miles (sus iteraciones 2 a 5, sin PR): esta corrida no los rehace y numera desde
   las dos respuestas abiertas.
 - PR: #12
 - **Siguiente:** iteración 10, legibilidad del titular en el celular (issue #10, WEB-5).
+
+### 2026-12-22 · Iteración 10 · CALIDAD · Accesibilidad
+
+- **Issue #10, casilla WEB-5:** en el celular el titular caía sobre las figuras de la escena. Medido
+  con el fondo real (texto oculto, captura de su caja, percentil 95 de la luminancia): el acento
+  «Ahora lo entienden.» quedaba en 2,85:1, bajo el 3:1 de texto grande. Bajo 600 px la sombra del
+  hero se oscurece en el tercio del titular (0,9 → 0,78 → 0,35 hacia arriba): ahora 5,0:1, y el
+  blanco 14,6:1. La etiqueta «REC · CAM 01 · ACCESO PRINCIPAL» parte en dos líneas en vez de
+  cortarse con «…». Escritorio sin cambios.
+- **Prueba:** paso del smoke «el titular se lee sobre la escena» con `fondoP95()` (celular, menos
+  movimiento): acento ≥ 3:1 contra el fondo y la etiqueta sin cortar. Sin el cambio falla con
+  «acento 2.85:1».
+- Medido también con movimiento (cinco muestras a 0,7 s): 5,0 a 5,2:1. Captura a 390 px.
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: #12
+- **Siguiente:** iteración 11, hoja de estilos de impresión (hoja de ruta, ítem 12).
