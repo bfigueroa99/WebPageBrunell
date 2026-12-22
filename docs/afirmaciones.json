@@ -1,0 +1,153 @@
+{
+  "fuente": "Tabla «## Qué hace» del README.md de Brunell_Node en origin/dev; `node tools/producto.mjs --medir` guarda sus filas en docs/producto.json (que_hace) y `--check` falla si una afirmación de la página no está aquí o si su fila desaparece. «sin_fila» es una afirmación cierta en el código pero sin fila en el README: va a Pendiente de Benjamin. «codigo» es la ruta de origin/dev que respalda el detalle de la frase que la fila no dice (velocidad, búsqueda de cámaras, CSV, horarios…): --medir anota si existe y --check falla si desaparece.",
+  "afirmaciones": {
+    "tab1.desc": {
+      "fila": "Incidentes de comportamiento"
+    },
+    "tab2.desc": {
+      "fila": "Incidentes de comportamiento"
+    },
+    "tab3.desc": {
+      "fila": "Incidentes de comportamiento"
+    },
+    "tab4.desc": {
+      "fila": "Incidentes de comportamiento"
+    },
+    "heat.text": {
+      "fila": "Multi-cámara y mapa de calor",
+      "codigo": "static/js/modules/heatmap.js"
+    },
+    "multi.text": {
+      "sin_fila": "el recorrido de una persona entre cámaras está en src/ai/cross_camera.py (CrossCameraTracker); la fila «Multi-cámara y mapa de calor» sólo dice vista consolidada",
+      "codigo": "src/ai/cross_camera.py"
+    },
+    "track.text": {
+      "fila": "Detección en tiempo real",
+      "codigo": "src/ai/calibracion_velocidad.py"
+    },
+    "rules.text": {
+      "fila": "Alerta de detección",
+      "codigo": "src/core/alert_rules.py"
+    },
+    "roles.text": {
+      "fila": "Roles y permisos"
+    },
+    "share.text": {
+      "sin_fila": "enlace de clip que vence solo y se puede anular: ya anotado en Pendiente de Benjamin",
+      "codigo": "src/web/routes/clip_shares.py"
+    },
+    "faq1.a": {
+      "fila": "100% local / air-gapped"
+    },
+    "faq2.a": {
+      "fila": "Detección en tiempo real",
+      "codigo": "src/core/onvif_discovery.py"
+    },
+    "faq3.a": {
+      "fila": "100% local / air-gapped"
+    },
+    "faq9.a": {
+      "fila": "Zonas"
+    },
+    "faq10.a": {
+      "fila": "Alerta de detección"
+    },
+    "faq5.a": {
+      "fila": "Roles y permisos"
+    },
+    "faq8.a": {
+      "fila": "Reportes",
+      "codigo": "src/web/routes/reports.py"
+    },
+    "faq7.a": {
+      "fila": "Bilingüe"
+    },
+    "fig1": {
+      "fila": "100% local / air-gapped"
+    },
+    "fig2": {
+      "fila": "Bilingüe"
+    },
+    "fig3": {
+      "fila": "Roles y permisos"
+    }
+  },
+  "no_se_dice": {
+    "Conos, barreras y más (opcional)": "opcional, se enciende por configuración (DEFAULT_AI_MODEL=vocabulario_abierto); si se dice, lo decide Benjamin",
+    "PWA instalable": "el PR #3 quitó a propósito todas las menciones al celular",
+    "Modo demo": "el PR #3 lo quitó a propósito: «Brunell necesita cámaras para funcionar»"
+  },
+  "etapas_fuente": "Ítems de las etapas de #roadmap contra las fases del plan (§8 de docs/PLAN_CRECIMIENTO.md de Brunell_Node; --medir guarda los IDs de cada fase desde scripts/loop_progress.sh). «id»: un ID de esa fase; hecho si ya no está en «quedan», sin hacer si sigue. «fila»/«codigo»: un hecho fuera de los IDs del plan, respaldado por una fila de «Qué hace» o un archivo de origin/dev. «criterio»: un sin hacer que es un criterio de salida de la fase y no un ID; vale mientras la fase no esté completa.",
+  "etapas": {
+    "stage1.i1": {
+      "fase": "2",
+      "id": "FEAT-3-resto",
+      "hecho": true
+    },
+    "stage1.i2": {
+      "fase": "2",
+      "fila": "Reportes",
+      "hecho": true
+    },
+    "stage1.i3": {
+      "fase": "2",
+      "id": "FEAT-14",
+      "hecho": true
+    },
+    "stage1.i4": {
+      "fase": "2",
+      "id": "FEAT-18",
+      "hecho": true
+    },
+    "stage1.i5": {
+      "fase": "2",
+      "id": "FEAT-13",
+      "hecho": true
+    },
+    "stage2.i1": {
+      "fase": "0",
+      "id": "backlog",
+      "hecho": true
+    },
+    "stage2.i2": {
+      "fase": "0",
+      "codigo": "src/core/watchdog.py",
+      "hecho": true
+    },
+    "stage2.i3": {
+      "fase": "0",
+      "id": "REACH-1-bloqueador",
+      "hecho": true
+    },
+    "stage2.i4": {
+      "fase": "0",
+      "criterio": "salida de la Fase 0 en §8 del plan: soak de 24 h sin watchdog",
+      "hecho": false
+    },
+    "stage3.i1": {
+      "fase": "1",
+      "id": "PERF-10",
+      "hecho": true
+    },
+    "stage3.i2": {
+      "fase": "1",
+      "id": "PERF-13",
+      "hecho": false
+    },
+    "stage3.i3": {
+      "fase": "1",
+      "id": "PERF-12",
+      "hecho": false
+    },
+    "stage4.i1": {
+      "fase": "3",
+      "id": "REACH-3",
+      "hecho": false
+    },
+    "stage4.i3": {
+      "fase": "3",
+      "id": "REACH-2",
+      "hecho": false
+    }
+  }
+}

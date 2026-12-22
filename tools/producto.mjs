@@ -6,7 +6,9 @@
          corre su panel `scripts/loop_progress.sh --check` sobre una copia exportada
          con `git archive` y escribe docs/producto.json. Nunca escribe en el checkout.
      node tools/producto.mjs --check        (por defecto; sin red)
-         Compara docs/producto.json con los literales de index.html y assets/js/i18n.js.
+         Compara docs/producto.json con los literales de index.html y assets/js/i18n.js,
+         y cada afirmación de docs/afirmaciones.json con las filas de «## Qué hace» del README
+         del producto (que --medir guarda en `que_hace`).
      node tools/producto.mjs --aplicar
          Reescribe sólo esos literales y vuelve a comprobar. Idempotente.
      node tools/producto.mjs --json
@@ -29,6 +31,7 @@ const raiz = resolve(opt('--raiz') || join(dirname(fileURLToPath(import.meta.url
 const RUTA_JSON = join(raiz, 'docs', 'producto.json');
 const RUTA_HTML = join(raiz, 'index.html');
 const RUTA_I18N = join(raiz, 'assets', 'js', 'i18n.js');
+const RUTA_AFIRMACIONES = join(raiz, 'docs', 'afirmaciones.json');
 
 const REPO_PRODUCTO = 'https://github.com/bfigueroa99/Brunell_Node';
 const CHECKOUT_PRODUCTO = '/home/user/Brunell_Node';
@@ -40,7 +43,7 @@ const MESES = {
   es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
   en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
 };
-const MANUAL = { 'rsum.3': '3× = meta M1 del plan (8→24 cámaras)', '--now': '58 % a mano', 'li.done': 'narrativa, la revisa FIDELIDAD' };
+const MANUAL = { 'rsum.3': '3× = meta M1 del plan (8→24 cámaras)', 'li.done': 'narrativa; cada ítem cita su ID, fila, código o criterio en docs/afirmaciones.json (etapas)' };
 
 const fallo = (msg) => { console.error(`FALLO: ${msg}`); process.exit(2); };
 const aviso = (msg) => console.error(`AVISO: ${msg}`);
@@ -130,10 +133,37 @@ function formatearJson(j) {
     ...Object.entries(j.fases).map(([k, f], i, arr) => `    ${JSON.stringify(k)}: ${compacto(f)}${i < arr.length - 1 ? ',' : ''}`),
     '  },',
     `  "release": ${JSON.stringify(j.release)},`,
+    '  "que_hace": [',
+    ...j.que_hace.map((f, i, arr) => `    ${JSON.stringify(f)}${i < arr.length - 1 ? ',' : ''}`),
+    '  ],',
+    `  "codigo": ${compacto(j.codigo || {})},`,
     `  "manual": ${compacto(j.manual)}`,
     '}',
     '',
   ].join('\n');
+}
+
+/** Rutas del producto que citan las afirmaciones (`codigo` en docs/afirmaciones.json). */
+function rutasCitadas() {
+  let a = {};
+  try { a = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8')).afirmaciones || {}; } catch { return []; }
+  let et = {};
+  try { et = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8')).etapas || {}; } catch { /* sin etapas */ }
+  return [...new Set([...Object.values(a), ...Object.values(et)].flatMap((e) => [].concat(e.codigo || [])))].sort();
+}
+/** Si cada ruta citada existe en origin/dev (por el árbol: sirve también en el clon disperso). */
+function codigoCitado(dir) {
+  return Object.fromEntries(rutasCitadas().map((r) => {
+    const t = git(dir, 'ls-tree', '--name-only', 'origin/dev', '--', r);
+    return [r, t.status === 0 && t.stdout.trim() === r];
+  }));
+}
+
+/** Títulos en negrita de la tabla bajo «## Qué hace» del README: `| **Zonas** | … |` → «Zonas». */
+function filasQueHace(readme) {
+  const sec = /^## Qué hace\s*$([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(readme);
+  if (!sec) return [];
+  return [...sec[1].matchAll(/^\|\s*\*\*(.+?)\*\*\s*\|/gm)].map((m) => m[1].trim());
 }
 
 function medir() {
@@ -157,6 +187,14 @@ function medir() {
     const faltan = FASES_ESPERADAS.filter((k) => !panel.fases[k]);
     if (faltan.length) fallo(`no pude leer el panel (falta la Fase ${faltan.join(', la Fase ')})`);
 
+    // Los IDs de cada fase, de las líneas `progreso_fase "k Nombre" ID…` del panel.
+    const script = readFileSync(join(exp, 'scripts', 'loop_progress.sh'), 'utf8');
+    for (const m of script.matchAll(/^progreso_fase "(\d+) [^"]*"((?: [^\s]+)+)\s*$/gm)) {
+      if (panel.fases[m[1]]) panel.fases[m[1]].ids = m[2].trim().split(/\s+/);
+    }
+    const queHace = filasQueHace(readFileSync(join(exp, 'README.md'), 'utf8'));
+    if (!queHace.length) fallo('no pude leer «## Qué hace» del README del producto (ninguna fila «| **Título** | … |»)');
+
     const log = git(dir, 'log', '-1', '--format=%H%n%cI', 'origin/dev');
     if (log.status !== 0) fallo(`no pude leer origin/dev (${log.stderr.trim()})`);
     const [sha, fecha] = log.stdout.trim().split('\n');
@@ -176,6 +214,8 @@ function medir() {
       backlog: panel.backlog,
       fases: Object.fromEntries(FASES_ESPERADAS.map((k) => [k, panel.fases[k]])),
       release: ultimaVersion(tags.map((s) => s.trim())),
+      que_hace: queHace,
+      codigo: codigoCitado(dir),
       manual: MANUAL,
     };
     mkdirSync(dirname(RUTA_JSON), { recursive: true });
@@ -195,7 +235,7 @@ function leerJson() {
   try { j = JSON.parse(readFileSync(RUTA_JSON, 'utf8')); } catch (e) { fallo(`corré --medir (docs/producto.json ilegible: ${e.message})`); }
   const edad = (Date.now() - Date.parse(j.medido_en)) / 86400000;
   if (!(edad <= DIAS_VIGENCIA)) fallo(`corré --medir (docs/producto.json medido hace ${Number.isFinite(edad) ? Math.floor(edad) : '?'} días)`);
-  if (!j.backlog || !j.fases || FASES_ESPERADAS.some((k) => !j.fases[k])) fallo('corré --medir (docs/producto.json incompleto)');
+  if (!j.backlog || !j.fases || FASES_ESPERADAS.some((k) => !j.fases[k]) || !Array.isArray(j.que_hace)) fallo('corré --medir (docs/producto.json incompleto)');
   return j;
 }
 
@@ -281,6 +321,23 @@ function evaluar(j, html, i18n, aplicar) {
     }
   }
 
+  // «Hoy» en el riel de la línea de tiempo (--now): las etapas se reparten el riel por partes
+  // iguales en el orden del HTML; «Hoy» cae en la primera que no está completa, en la proporción
+  // de sus objetivos hechos (100 % si todas lo están).
+  {
+    const m = /<div class="timeline" style="--now: (\d+)%">/.exec(html);
+    const orden = [...html.matchAll(/<article\b[^>]*\bclass="stage\b[^"]*"[^>]*\bdata-fase="(\d+)"/g)].map((x) => x[1]);
+    const sinFase = orden.filter((k) => !j.fases[k]);
+    if (!m) mal('hoy: no hay <div class="timeline" style="--now: N%"> en index.html');
+    else if (!orden.length) mal('hoy: no hay <article class="stage" data-fase> en index.html');
+    else if (sinFase.length) mal(`hoy: data-fase=${sinFase.join(', ')} sin fase en docs/producto.json (el riel se reparte entre las ${orden.length} etapas)`);
+    else {
+      const i = orden.findIndex((k) => j.fases[k].hechos < j.fases[k].total);
+      const esperado = i < 0 ? 100 : Math.round((100 * (i + j.fases[orden[i]].hechos / j.fases[orden[i]].total)) / orden.length);
+      literal('hoy --now', m[1], String(esperado), cita('index.html', html, m.index), () => { html = html.replace(m[0], `<div class="timeline" style="--now: ${esperado}%">`); });
+    }
+  }
+
   // Eyebrow de la hoja de ruta: mes y año de origin/dev.
   {
     const [anio, mes] = j.fecha_dev.split('-');
@@ -302,13 +359,122 @@ function leerSitio() {
   return { html: readFileSync(RUTA_HTML, 'utf8'), i18n: readFileSync(RUTA_I18N, 'utf8') };
 }
 
+/* ---------- Afirmaciones con fuente ---------- */
+
+// Dónde viven las afirmaciones sobre lo que el producto hace, y qué claves cuentan como tales.
+const SECCIONES_AFIRMACIONES = ['incidentes', 'capacidades', 'preguntas'];
+const CLAVE_AFIRMACION = /(\.desc|\.text|\.a|\.more)$|^fig\d+$/;
+
+/** Claves data-i18n de afirmaciones: las de esas secciones y las de las cifras (.figures). */
+function clavesAfirmacion(html) {
+  const trozos = SECCIONES_AFIRMACIONES.map((id) => {
+    const i = html.indexOf(`id="${id}"`);
+    return i < 0 ? '' : html.slice(i, html.indexOf('</section>', i));
+  });
+  const f = html.indexOf('class="figures');
+  if (f >= 0) trozos.push(html.slice(f, html.indexOf('</section>', f)));
+  const claves = new Set();
+  for (const t of trozos) for (const m of t.matchAll(/data-i18n="([^"]+)"/g)) if (CLAVE_AFIRMACION.test(m[1])) claves.add(m[1]);
+  return claves;
+}
+
+/** Cada afirmación cita una fila de «## Qué hace» o dice por qué no la tiene. */
+function evaluarAfirmaciones(j, html) {
+  const lineas = [];
+  let fallas = 0;
+  const mal = (m) => { fallas++; lineas.push(`✗ ${m}`); };
+  if (!existsSync(RUTA_AFIRMACIONES)) { mal('falta docs/afirmaciones.json'); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
+  let a, noSeDice;
+  try { ({ afirmaciones: a, no_se_dice: noSeDice = {} } = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8'))); } catch (e) { mal(`docs/afirmaciones.json ilegible: ${e.message}`); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
+  if (!a || typeof a !== 'object') { mal('docs/afirmaciones.json sin el objeto "afirmaciones"'); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
+  const filas = new Set(j.que_hace);
+  const enPagina = clavesAfirmacion(html);
+  let conFila = 0, sinFila = 0;
+  for (const clave of enPagina) if (!(clave in a)) mal(`afirmación ${clave} (index.html:${linea(html, html.indexOf(`data-i18n="${clave}"`))}) sin fuente en docs/afirmaciones.json`);
+  for (const [clave, e] of Object.entries(a)) {
+    if (!enPagina.has(clave)) { mal(`afirmación ${clave} en docs/afirmaciones.json ya no está en la página`); continue; }
+    for (const r of [].concat(e.codigo || [])) {
+      if (!j.codigo || !(r in j.codigo)) mal(`afirmación ${clave} cita ${r}, sin medir: corré --medir`);
+      else if (!j.codigo[r]) mal(`afirmación ${clave} cita ${r}, que ya no está en origin/dev ${j.commit_dev}`);
+    }
+    if (e.sin_fila) { sinFila++; lineas.push(`· ${clave} sin fila en «## Qué hace»: ${e.sin_fila}`); continue; }
+    if (!filas.has(e.fila)) mal(`afirmación ${clave}: la fila «${e.fila}» ya no está en «## Qué hace» del producto`);
+    else conFila++;
+  }
+  // Al revés: lo que el producto hace y la página calla tiene que ser una decisión anotada.
+  const citadas = new Set(Object.values(a).map((e) => e.fila).filter(Boolean));
+  for (const f of j.que_hace) if (!citadas.has(f) && !(f in noSeDice)) mal(`la fila «${f}» del producto no la dice la página ni está en no_se_dice de docs/afirmaciones.json`);
+  for (const f of Object.keys(noSeDice)) {
+    if (!filas.has(f)) mal(`no_se_dice «${f}» ya no es una fila de «## Qué hace»`);
+    else if (citadas.has(f)) mal(`no_se_dice «${f}», pero la página la cita`);
+    else lineas.push(`· «${f}» no se dice: ${noSeDice[f]}`);
+  }
+  return { lineas, fallas, conFila, sinFila };
+}
+
+/** Ítems de las etapas de #roadmap: cada `stageN.iM` dice en `etapas` de docs/afirmaciones.json su
+    fase y el ID del plan que lo respalda. Uno sin hacer tiene que estar en `quedan` de su fase;
+    uno hecho, no. Así, cuando un ID cierra o se reabre, --check lo ve. `backlog` = la cifra de
+    cerrados, que escribe --aplicar. */
+function evaluarEtapas(j, html) {
+  const lineas = [];
+  let fallas = 0, n = 0;
+  const mal = (m) => { fallas++; lineas.push(`✗ ${m}`); };
+  let etapas;
+  try { ({ etapas } = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8'))); } catch { return { lineas, fallas, n }; }
+  if (!etapas || typeof etapas !== 'object') { mal('docs/afirmaciones.json sin el objeto "etapas" (ítems de #roadmap)'); return { lineas, fallas, n }; }
+  const enPagina = new Map();
+  for (const art of html.matchAll(/<article\b[^>]*\bdata-fase="(\d+)"[^>]*>([\s\S]*?)<\/article>/g)) {
+    for (const li of art[2].matchAll(/<li\b([^>]*)\bdata-i18n="(stage\d+\.i\d+)"/g)) {
+      enPagina.set(li[2], { fase: art[1], hecho: /\bclass="[^"]*\bdone\b/.test(li[1]), idx: html.indexOf(`data-i18n="${li[2]}"`) });
+    }
+  }
+  for (const [clave, p] of enPagina) if (!(clave in etapas)) mal(`ítem ${clave} de #roadmap (index.html:${linea(html, p.idx)}) sin ID en "etapas" de docs/afirmaciones.json`);
+  for (const [clave, e] of Object.entries(etapas)) {
+    const p = enPagina.get(clave);
+    if (!p) { mal(`etapas: ${clave} ya no está en #roadmap`); continue; }
+    const donde = `index.html:${linea(html, p.idx)}`;
+    const f = j.fases[e.fase];
+    if (String(e.fase) !== p.fase) { mal(`etapas: ${clave} dice Fase ${e.fase}, pero está en la etapa data-fase=${p.fase} (${donde})`); continue; }
+    if (!f) { mal(`etapas: ${clave}: Fase ${e.fase} no está en docs/producto.json`); continue; }
+    if (e.hecho !== p.hecho) { mal(`etapas: ${clave} la página lo marca ${p.hecho ? 'hecho' : 'sin hacer'} y docs/afirmaciones.json ${e.hecho ? 'hecho' : 'sin hacer'} (${donde})`); continue; }
+    if (e.id === 'backlog') { if (!e.hecho) mal(`etapas: ${clave} (backlog) tiene que ir hecho`); else n++; continue; }
+    if (e.criterio) {
+      if (e.hecho) mal(`etapas: ${clave}: un «criterio» es para un ítem sin hacer`);
+      else if (!f.quedan.length) mal(`etapas: ${clave} sin hacer por el criterio «${e.criterio}», pero la Fase ${e.fase} está completa: decidir si se cumplió (${donde})`);
+      else n++;
+      continue;
+    }
+    if (e.fila || e.codigo) {
+      if (!e.hecho) mal(`etapas: ${clave}: «fila»/«codigo» respaldan un ítem hecho; uno sin hacer cita su ID de «quedan»`);
+      else if (e.fila && !j.que_hace.includes(e.fila)) mal(`etapas: ${clave}: la fila «${e.fila}» ya no está en «## Qué hace»`);
+      else if (e.codigo && !(j.codigo || {})[e.codigo]) mal(`etapas: ${clave} cita ${e.codigo}, ${j.codigo && e.codigo in j.codigo ? 'que ya no está en origin/dev' : 'sin medir: corré --medir'}`);
+      else n++;
+      continue;
+    }
+    if (!Array.isArray(f.ids)) { mal(`etapas: ${clave}: docs/producto.json no tiene los IDs de la Fase ${e.fase}: corré --medir`); continue; }
+    if (!f.ids.includes(e.id)) { mal(`etapas: ${clave} cita ${e.id}, que no es un ID de la Fase ${e.fase} (${f.ids.join(', ')})`); continue; }
+    const abierto = f.quedan.includes(e.id);
+    if (e.hecho && abierto) mal(`etapas: ${clave} marcado hecho, pero ${e.id} sigue en «quedan» de la Fase ${e.fase} (${donde})`);
+    else if (!e.hecho && !abierto) mal(`etapas: ${clave} sin hacer, pero ${e.id} ya no está en «quedan» de la Fase ${e.fase}: marcarlo hecho o cambiar el ítem (${donde})`);
+    else n++;
+  }
+  return { lineas, fallas, n };
+}
+
 function check() {
   const j = leerJson();
   const { html, i18n } = leerSitio();
   const r = evaluar(j, html, i18n, false);
   for (const l of r.lineas) console.log(l);
   console.log(`cifras: origin/dev ${j.commit_dev} (${j.fecha_dev}) · ${r.fallas ? `${r.fallas} desvío(s)` : 'la página coincide con el panel'}`);
-  process.exit(r.fallas ? 1 : 0);
+  const af = evaluarAfirmaciones(j, html);
+  for (const l of af.lineas) console.log(l);
+  console.log(`afirmaciones: ${af.conFila} con fila, ${af.sinFila} sin fila (Pendiente de Benjamin)${af.fallas ? ` · ${af.fallas} desvío(s)` : ''}`);
+  const et = evaluarEtapas(j, html);
+  for (const l of et.lineas) console.log(l);
+  console.log(`etapas: ${et.n} ítems de #roadmap con su ID del plan${et.fallas ? ` · ${et.fallas} desvío(s)` : ''}`);
+  process.exit(r.fallas || af.fallas || et.fallas ? 1 : 0);
 }
 
 function aplicar() {

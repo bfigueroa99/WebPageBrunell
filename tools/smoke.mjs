@@ -3,7 +3,14 @@
    lo que un visitante toca (intro, pestañas, preguntas, cambio de idioma, contadores, menú
    del celular), en escritorio y en celular, con y sin «reducir movimiento».
 
-     node tools/smoke.mjs [--raiz <dir>]
+     node tools/smoke.mjs [--raiz <dir>] [--medir [--forzar]]
+
+   Línea base: el último escenario mide la página en el celular (bytes y peticiones propias,
+   controles bajo 44 px, textos bajo contraste, imágenes sin alt, CLS) y la compara con
+   docs/linea_base.json: falla si algo empeora (los bytes, si crecen más de 10 %) y avisa si
+   mejoró. `--medir` reescribe el archivo con lo medido, pero se niega si algo quedó peor que la
+   base (bytes incluidos) salvo con `--forzar`, que se justifica en la bitácora: así la base sólo
+   se afloja a propósito.
 
    Falla (salida 1) ante una excepción o un error de consola, una petición a cualquier host
    que no sea el propio (las fuentes de Google se sirven vacías), un paso que no llega a su
@@ -13,7 +20,7 @@
    Chromium: PLAYWRIGHT_CHROMIUM_PATH, si no el conocido de /opt/pw-browsers, si no el de
    Playwright (`npm i -g playwright && npx playwright install chromium`). */
 import http from 'node:http';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -49,7 +56,10 @@ function serve() {
       const body = await readFile(file);
       res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' }).end(body);
     } catch {
-      res.writeHead(404).end();
+      // Como GitHub Pages: una ruta que no existe recibe 404.html, si lo hay.
+      const pagina404 = await readFile(join(raiz, '404.html')).catch(() => null);
+      if (pagina404) res.writeHead(404, { 'content-type': MIME['.html'] }).end(pagina404);
+      else res.writeHead(404).end();
     }
   });
   return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok(server)));
@@ -144,6 +154,173 @@ const desborde = (page) => page.evaluate(() => document.documentElement.scrollWi
 const contadoresListos = (page, sel = '[data-count]') => page.waitForFunction(
   (s) => Array.from(document.querySelectorAll(s)).every((el) => el.textContent === el.dataset.count + (el.dataset.suffix || '')),
   sel, { timeout: 5000 });
+/** Contraste WCAG más bajo entre los elementos de `sel` (o `null` si no hay): mezcla el color del
+    texto con el primer fondo opaco hacia arriba, o con el de body. */
+const contrasteMinimo = (page, sel) => page.evaluate((s) => {
+  const rgba = (c) => { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m[3] ?? 1 }; };
+  const lum = ({ r, g, b }) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
+    .reduce((acc, v, i) => acc + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const fondo = (el) => {
+    for (let e = el; e; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor); if (c.a === 1) return c; }
+    return rgba(getComputedStyle(document.body).backgroundColor);
+  };
+  const ratios = Array.from(document.querySelectorAll(s)).map((el) => {
+    const f = rgba(getComputedStyle(el).color), b = fondo(el.parentElement);
+    const mezcla = { r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a) };
+    const [l1, l2] = [lum(mezcla), lum(b)].sort((x, y) => y - x);
+    return (l1 + 0.05) / (l2 + 0.05);
+  });
+  return ratios.length ? Math.min(...ratios) : null;
+}, sel);
+/** Textos visibles de `#contenido` bajo el contraste de WCAG 1.4.3 (4,5:1; 3:1 si es grande: ≥ 24 px,
+    o ≥ 18,66 px en negrita). Cuenta la opacidad de los ancestros y compone las capas de fondo hacia
+    arriba hasta una opaca: un degradé aporta cada uno de sus colores y se mide el peor caso. Salta
+    lo que está en aria-hidden, el texto pintado con degradé (`background-clip: text`) y lo que
+    tiene una imagen detrás (escenas): eso lo miden `fondoP95` y el paso del titular. */
+const textosBajoContraste = (page) => page.evaluate(() => {
+  const rgba = (c) => { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m[3] ?? 1 }; };
+  const lum = ({ r, g, b }) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
+    .reduce((acc, v, i) => acc + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const sobre = (f, b) => ({ r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a), a: 1 });
+  /** Colores posibles detrás de `el` (o null si hay una imagen): capas hasta la primera opaca. */
+  const fondos = (el) => {
+    const capas = [];
+    let base = null;
+    for (let e = el; e && !base; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      const color = rgba(e === document.documentElement ? 'rgb(0,0,0)' : s.backgroundColor);
+      if (s.backgroundImage.includes('url(')) return null;
+      if (s.backgroundImage !== 'none' && !(e === el && /text/.test(s.backgroundClip + s.webkitBackgroundClip))) {
+        const stops = (s.backgroundImage.match(/rgba?\([^)]*\)/g) || []).map(rgba);
+        if (stops.length) capas.push(stops);
+      }
+      if (color.a === 1) base = color;
+      else if (color.a > 0) capas.push([color]);
+      if (e === document.body && !base) base = color.a === 1 ? color : rgba('rgb(0,0,0)');
+    }
+    let cands = [base];
+    for (const capa of capas.reverse()) {
+      const sig = new Map();
+      for (const c of cands) for (const st of capa) { const x = sobre(st, c); sig.set(`${Math.round(x.r)},${Math.round(x.g)},${Math.round(x.b)}`, x); }
+      cands = [...sig.values()].slice(0, 64);
+    }
+    return cands;
+  };
+  const malos = [];
+  const vistos = new Set();
+  const w = document.createTreeWalker(document.querySelector('#contenido'), NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) {
+    const el = w.currentNode.parentElement;
+    if (!w.currentNode.textContent.trim() || vistos.has(el)) continue;
+    vistos.add(el);
+    const s = getComputedStyle(el);
+    if (el.closest('[aria-hidden="true"]') || s.visibility === 'hidden' || !el.getClientRects().length) continue;
+    if (/text/.test(s.backgroundClip + s.webkitBackgroundClip)) continue;
+    let op = 1;
+    for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity;
+    if (op < 0.05) continue;
+    const bgs = fondos(el);
+    if (!bgs) continue;
+    const f = rgba(s.color);
+    const r = Math.min(...bgs.map((bg) => {
+      const [l1, l2] = [lum(sobre({ ...f, a: f.a * op }, bg)), lum(bg)].sort((x, y) => y - x);
+      return (l1 + 0.05) / (l2 + 0.05);
+    }));
+    const px = parseFloat(s.fontSize);
+    const minimo = px >= 24 || (px >= 18.66 && +s.fontWeight >= 700) ? 3 : 4.5;
+    if (r < minimo) malos.push(`«${w.currentNode.textContent.trim().slice(0, 30)}» ${r.toFixed(2)}:1 a ${px} px (mín. ${minimo})`);
+  }
+  return malos;
+});
+/** Textos cortados: un elemento con texto propio que no cabe y se recorta, en su propia caja
+    (overflow hidden/clip o «…») o en la de un ancestro con overflow hidden/clip que lo deja
+    asomar sólo en parte. No cuenta lo plegado a propósito (alto o ancho 0, como las pestañas de
+    incidentes cerradas), `.sr-only` ni lo que está en aria-hidden (la cinta que se desplaza). */
+const textosCortados = (page) => page.evaluate(() => Array.from(document.querySelectorAll('#contenido *, .header *, .footer *')).flatMap((el) => {
+  if (!Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim())) return [];
+  if (el.closest('[aria-hidden="true"], .sr-only') || !el.getClientRects().length || !el.clientHeight || !el.clientWidth) return [];
+  const s = getComputedStyle(el);
+  if (s.visibility === 'hidden') return [];
+  const recorta = (o) => o === 'hidden' || o === 'clip';
+  const texto = `«${el.textContent.trim().slice(0, 28)}»`;
+  const x = el.scrollWidth > el.clientWidth + 1 && (recorta(s.overflowX) || s.textOverflow === 'ellipsis');
+  const y = el.scrollHeight > el.clientHeight + 1 && recorta(s.overflowY);
+  if (x || y) return [`${texto} ${el.scrollWidth}×${el.scrollHeight} en ${el.clientWidth}×${el.clientHeight}`];
+  const r = el.getBoundingClientRect();
+  for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+    const sa = getComputedStyle(a);
+    if (!recorta(sa.overflowX) && !recorta(sa.overflowY)) continue;
+    const c = a.getBoundingClientRect();
+    if (!c.width || !c.height) return [];
+    const fueraX = recorta(sa.overflowX) && (r.left < c.left - 1 || r.right > c.right + 1);
+    const fueraY = recorta(sa.overflowY) && (r.top < c.top - 1 || r.bottom > c.bottom + 1);
+    if (fueraX || fueraY) return [`${texto} queda fuera de .${String(a.className).split(' ')[0]} (${Math.round(r.width)}×${Math.round(r.height)} en ${Math.round(c.width)}×${Math.round(c.height)})`];
+  }
+  return [];
+}));
+/** Baja la página de a una pantalla para que se revele todo lo que tiene data-reveal y vuelve a
+    la posición de antes (la cabecera se oculta al bajar y los pasos siguientes la usan). */
+async function recorrer(page) {
+  const antes = await page.evaluate(async () => {
+    const y0 = scrollY;
+    const cuadro = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+    for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.8) { window.scrollTo({ top: y, behavior: 'instant' }); await cuadro(); }
+    return y0;
+  });
+  await page.waitForTimeout(1200);
+  return async () => { await page.evaluate((v) => window.scrollTo({ top: v, behavior: 'instant' }), antes); await page.waitForTimeout(600); };
+}
+/** Controles con aria-label cuyo nombre no empieza por su texto visible (WCAG 2.5.3, issue #8):
+    quien navega por voz dice lo que ve. El texto visible ignora lo que tiene aria-hidden. */
+const nombresQueNoCalzan = (page) => page.evaluate(() => {
+  const norma = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  return Array.from(document.querySelectorAll('a[aria-label], button[aria-label], summary[aria-label], [role="tab"][aria-label], [role="button"][aria-label]')).filter((el) => el.getClientRects().length).flatMap((el) => {
+    const copia = el.cloneNode(true);
+    copia.querySelectorAll('[aria-hidden="true"], .sr-only').forEach((n) => n.remove());
+    const visible = norma(copia.textContent);
+    const nombre = norma(el.getAttribute('aria-label'));
+    return visible && nombre !== visible && !nombre.startsWith(`${visible} `)
+      ? [`«${el.getAttribute('aria-label')}» no empieza por «${copia.textContent.replace(/\s+/g, ' ').trim()}»`] : [];
+  });
+});
+/** Controles visibles de menos de 24 px de alto o de ancho (WCAG 2.5.8, issue #10). */
+const objetivosChicos = (page) => page.evaluate(() => Array.from(document.querySelectorAll('a, button, summary, [role="tab"]'))
+  .map((el) => ({ el, r: el.getBoundingClientRect() }))
+  .filter(({ r }) => r.width > 0 && r.height > 0 && (r.width < 24 || r.height < 24))
+  .map(({ el, r }) => `«${el.textContent.replace(/\s+/g, ' ').trim().slice(0, 24)}» ${Math.round(r.width)}×${Math.round(r.height)}`));
+/** Agrega CSS a la página como hoja construible (CSSOM): la CSP de la página bloquea un <style>
+    inyectado, no esto. Devuelve una función que la quita. */
+async function ponerEstilo(page, css) {
+  await page.evaluate((c) => {
+    const hoja = new CSSStyleSheet();
+    hoja.replaceSync(c);
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, hoja];
+    (window.__hojasSmoke ||= []).push(hoja);
+  }, css);
+  return () => page.evaluate(() => { const h = window.__hojasSmoke.pop(); document.adoptedStyleSheets = document.adoptedStyleSheets.filter((x) => x !== h); });
+}
+/** Luminancia del fondo real detrás de `sel` (escena + sombra): oculta el texto, fotografía su
+    caja y devuelve el percentil 95 de la luminancia relativa de los píxeles. */
+async function fondoP95(page, sel) {
+  const caja = await page.locator(sel).boundingBox();
+  const quitar = await ponerEstilo(page, `${sel} { visibility: hidden !important; }`);
+  const png = await page.screenshot({ clip: caja });
+  await quitar();
+  return page.evaluate(async (b64) => {
+    const im = new Image();
+    im.src = `data:image/png;base64,${b64}`;
+    await im.decode();
+    const c = Object.assign(document.createElement('canvas'), { width: im.width, height: im.height });
+    const ctx = c.getContext('2d');
+    ctx.drawImage(im, 0, 0);
+    const d = ctx.getImageData(0, 0, c.width, c.height).data;
+    const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    const L = [];
+    for (let i = 0; i < d.length; i += 4) L.push(0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]));
+    L.sort((a, b) => a - b);
+    return L[Math.floor(0.95 * (L.length - 1))];
+  }, png.toString('base64'));
+}
 const centrar = (page, sel) => page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), sel);
 
 const escritorio = { viewport: { width: 1280, height: 800 } };
@@ -157,10 +334,37 @@ console.log('Escritorio 1280×800, ?lang=es');
     await page.waitForLoadState('load');
   });
   await step(page, 'escritorio es: la intro termina y se retira', () => esperaIntro(page));
+  await step(page, 'escritorio es: el manifiesto se lee sin iluminar (≥ 4,5:1)', async () => {
+    const r = await contrasteMinimo(page, '.manifesto__text .w:not(.is-lit)');
+    if (r === null) throw new Error('no hay palabras apagadas en .manifesto__text');
+    if (r < 4.5) throw new Error(`contraste ${r.toFixed(2)}:1`);
+  });
+  await step(page, 'escritorio es: el nombre accesible empieza por el texto visible', async () => {
+    const malos = await nombresQueNoCalzan(page);
+    if (malos.length) throw new Error(malos.join(' · '));
+  });
+  await step(page, 'escritorio es: ningún control mide menos de 24 px', async () => {
+    const chicos = await objetivosChicos(page);
+    if (chicos.length) throw new Error(chicos.join(' · '));
+  });
   await step(page, 'escritorio es: título e idioma', async () => {
     const title = await page.title();
     if (!title.includes('Cámaras')) throw new Error(`el título es «${title}»`);
     if (await page.locator('.lang [data-lang="es"][aria-pressed="true"]').count() !== 1) throw new Error('ES no está marcado como idioma activo');
+  });
+  await step(page, 'escritorio es: la CSP bloquea un script en línea inyectado', async () => {
+    const antes = page.errors.length;
+    const r = await page.evaluate(() => new Promise((ok) => {
+      let violacion = null;
+      document.addEventListener('securitypolicyviolation', (e) => { violacion = e.effectiveDirective; }, { once: true });
+      const s = document.createElement('script');
+      s.textContent = 'window.__inyectado = true';
+      document.head.append(s);
+      setTimeout(() => ok({ corrio: window.__inyectado === true, violacion }), 200);
+    }));
+    page.errors.splice(antes);   // el aviso de consola de la violación es el esperado
+    if (r.corrio) throw new Error('el script inyectado corrió: la página no tiene una CSP que lo impida');
+    if (!/^script-src/.test(r.violacion || '')) throw new Error(`no hubo violación de script-src (${r.violacion})`);
   });
   await step(page, 'escritorio es: toda ancla interna tiene destino', async () => {
     const rotas = await page.evaluate(() => Array.from(document.querySelectorAll('a[href^="#"]'))
@@ -204,6 +408,12 @@ console.log('Escritorio 1280×800, ?lang=es');
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForFunction(() => !document.querySelector('.header').classList.contains('is-hidden'), null, { timeout: 5000 });
   });
+  await step(page, 'escritorio es: todo el texto se lee (≥ 4,5:1, el grande ≥ 3:1)', async () => {
+    const volver = await recorrer(page);
+    const malos = await textosBajoContraste(page);
+    await volver();
+    if (malos.length) throw new Error(malos.join(' · '));
+  });
   await step(page, 'escritorio es: cambio a inglés', async () => {
     await page.locator('.lang [data-lang="en"]').click();
     await page.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 5000 });
@@ -218,6 +428,10 @@ console.log('Escritorio 1280×800, ?lang=es');
     if (!r.url.includes('lang=en')) throw new Error(`la URL no lleva lang=en: ${r.url}`);
     if (r.guardado !== 'en') throw new Error(`localStorage bn-lang = ${r.guardado}`);
     if (!r.href.includes('I%E2%80%99d%20like')) throw new Error(`el asunto del correo no se tradujo: ${r.href}`);
+  });
+  await step(page, 'escritorio en: el nombre accesible empieza por el texto visible', async () => {
+    const malos = await nombresQueNoCalzan(page);
+    if (malos.length) throw new Error(malos.join(' · '));
   });
   await step(page, 'escritorio es: los contadores llegan a su valor', async () => {
     await centrar(page, '.figures');
@@ -249,6 +463,12 @@ console.log('Celular 390×844, ?lang=en');
     const d = await desborde(page);
     if (d > 0) throw new Error(`desborda ${d} px`);
   });
+  await step(page, 'celular en: todo el texto se lee (≥ 4,5:1, el grande ≥ 3:1)', async () => {
+    const volver = await recorrer(page);
+    const malos = await textosBajoContraste(page);
+    await volver();
+    if (malos.length) throw new Error(malos.join(' · '));
+  });
   await page.context().close();
 }
 
@@ -267,10 +487,124 @@ console.log('Celular 390×844, ?lang=es, menos movimiento');
     if (!r.done) throw new Error('html no tiene intro-done al cargar');
     if (r.pendientes.length) throw new Error(`contadores sin su valor final: ${r.pendientes.join(', ')}`);
   });
+  await step(page, 'celular es (menos movimiento): ningún control mide menos de 24 px', async () => {
+    const chicos = await objetivosChicos(page);
+    if (chicos.length) throw new Error(chicos.join(' · '));
+  });
+  await step(page, 'celular es (menos movimiento): el titular se lee sobre la escena', async () => {
+    // Issue #10, WEB-5. El acento es texto grande con degradado: su tono más oscuro (#a888c8,
+    // luminancia 0,30) tiene que quedar sobre 3:1 contra el 95 % más oscuro del fondo real.
+    const L = await fondoP95(page, '.hero__title');
+    const acento = (0.30 + 0.05) / (L + 0.05);
+    if (acento < 3) throw new Error(`acento ${acento.toFixed(2)}:1 sobre el fondo (luminancia p95 ${L.toFixed(3)})`);
+    const cortada = await page.evaluate(() => { const e = document.querySelector('.hud__row--top > span'); return e.scrollWidth > e.clientWidth; });
+    if (cortada) throw new Error('la etiqueta de la cámara se corta');
+  });
   await step(page, 'celular es (menos movimiento): sin desborde', async () => {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const d = await desborde(page);
     if (d > 0) throw new Error(`desborda ${d} px`);
+  });
+  await page.context().close();
+}
+
+console.log('Celular 320×640, ?lang=es, reflujo y texto espaciado (WCAG 1.4.10 y 1.4.12)');
+{
+  const page = await abrir({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  await step(page, '320 px: carga y no desborda', async () => {
+    await page.goto(`${base}/?lang=es`);
+    await page.waitForLoadState('load');
+    await recorrer(page);
+    const d = await desborde(page);
+    if (d > 0) throw new Error(`desborda ${d} px`);
+  });
+  await step(page, '320 px: con el texto espaciado nada se corta ni desborda', async () => {
+    // Los valores de WCAG 1.4.12: interlineado 1,5; párrafos 2 em; letras 0,12 em; palabras 0,16 em.
+    await ponerEstilo(page, '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }');
+    await recorrer(page);
+    const d = await desborde(page);
+    const cortados = await textosCortados(page);
+    if (d > 0) cortados.unshift(`la página desborda ${d} px`);
+    if (cortados.length) throw new Error(cortados.join(' · '));
+  });
+  await page.context().close();
+}
+
+console.log('Celular 390×844, una ruta que no existe');
+{
+  const page = await abrir({ ...celular, locale: 'es-CL' });
+  await step(page, '404: la ruta /no/existe/ muestra la página propia', async () => {
+    const antes = page.errors.length;
+    const r = await page.goto(`${base}/no/existe/`);
+    if (r.status() !== 404) throw new Error(`estado ${r.status()}`);
+    // Chromium anota en consola el 404 del propio documento: ése es el esperado, no otro.
+    const del404 = page.errors.slice(antes).filter((e) => /status of 404/.test(e));
+    if (del404.length === 1) page.errors.splice(page.errors.indexOf(del404[0]), 1);
+    const title = await page.title();
+    if (!title.includes('no encontrada')) throw new Error(`el título es «${title}»`);
+    const href = await page.locator('main [data-inicio]').getAttribute('href');
+    if (href !== '/?lang=es') throw new Error(`«Volver al inicio» apunta a ${href}`);
+  });
+  await step(page, '404: cambia a inglés y el inicio lo recuerda', async () => {
+    await page.locator('.lang [data-lang="en"]').click();
+    const r = await page.evaluate(() => ({
+      title: document.title,
+      h1: document.querySelector('h1').innerText.trim(),
+      href: document.querySelector('main [data-inicio]').getAttribute('href'),
+      guardado: (() => { try { return localStorage.getItem('bn-lang'); } catch { return null; } })(),
+    }));
+    if (r.title !== 'Page not found · Brunell') throw new Error(`el título es «${r.title}»`);
+    if (r.h1 !== 'This page doesn’t exist.') throw new Error(`el h1 visible es «${r.h1}»`);
+    if (r.href !== '/?lang=en') throw new Error(`«Back» apunta a ${r.href}`);
+    if (r.guardado !== 'en') throw new Error(`localStorage bn-lang = ${r.guardado}`);
+  });
+  await step(page, '404: sin desborde, controles de ≥ 24 px y nombres que calzan', async () => {
+    const d = await desborde(page);
+    if (d > 0) throw new Error(`desborda ${d} px`);
+    const chicos = await objetivosChicos(page);
+    if (chicos.length) throw new Error(chicos.join(' · '));
+    const malos = await nombresQueNoCalzan(page);
+    if (malos.length) throw new Error(malos.join(' · '));
+  });
+  await page.context().close();
+}
+
+console.log('Escritorio 1280×800, impresión');
+{
+  const page = await abrir({ ...escritorio, reducedMotion: 'reduce' });
+  await step(page, 'impresión: PDF A4 de pocas hojas y liviano', async () => {
+    await page.goto(`${base}/?lang=es`);
+    await page.waitForLoadState('load');
+    // Sin hoja de impresión salían 18 hojas negras y 171 MB (la escena y el grano a página completa).
+    const pdf = await page.pdf({ format: 'A4', printBackground: true });
+    const hojas = Math.max(0, ...[...pdf.toString('latin1').matchAll(/\/Type\s*\/Pages\b[^>]*?\/Count\s+(\d+)/g)].map((m) => Number(m[1])));
+    if (hojas > 14) throw new Error(`${hojas} hojas`);
+    if (pdf.length > 5e6) throw new Error(`${(pdf.length / 1e6).toFixed(1)} MB`);
+  });
+  await step(page, 'impresión: papel blanco, tinta legible, sin cabecera ni escenas, preguntas abiertas', async () => {
+    await page.emulateMedia({ media: 'print' });
+    await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+    const r = await page.evaluate(() => ({
+      fondo: getComputedStyle(document.body).backgroundColor,
+      visibles: ['.header', '.skip-link', 'canvas', '.hud'].filter((s) => Array.from(document.querySelectorAll(s)).some((e) => e.getClientRects().length)),
+      cerradas: document.querySelectorAll('#preguntas details:not([open])').length,
+      manifiesto: document.querySelector('.manifesto__text .sr-only')?.getBoundingClientRect().height || 0,
+      // Lo que dice el producto se imprime entero: ni transparente ni plegado.
+      ocultas: Array.from(document.querySelectorAll('#incidentes [data-i18n], #capacidades [data-i18n], #preguntas [data-i18n]'))
+        .filter((e) => !e.closest('[aria-hidden="true"], .dash, .card__visual, .incidents__screen'))
+        .filter((e) => getComputedStyle(e).display !== 'none' && (Number(getComputedStyle(e).opacity) < 1 || !e.getBoundingClientRect().height))
+        .map((e) => e.dataset.i18n),
+    }));
+    if (r.fondo !== 'rgb(255, 255, 255)') throw new Error(`fondo ${r.fondo}`);
+    if (r.visibles.length) throw new Error(`se imprimen ${r.visibles.join(', ')}`);
+    if (r.cerradas) throw new Error(`${r.cerradas} pregunta(s) cerradas`);
+    if (r.manifiesto < 20) throw new Error('el manifiesto no se imprime');
+    if (r.ocultas.length) throw new Error(`no se imprimen: ${r.ocultas.join(', ')}`);
+    const c = await contrasteMinimo(page, '#contenido :is(p, h1, h2, h3, li, summary)');
+    if (c < 4.5) throw new Error(`contraste ${c.toFixed(2)}:1`);
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await page.emulateMedia({ media: 'screen' });
+    if (await page.locator('#preguntas details[open]').count()) throw new Error('después de imprimir las preguntas siguen abiertas');
   });
   await page.context().close();
 }
@@ -283,6 +617,60 @@ console.log('Escritorio sin ?lang, locale es-CL');
     await page.waitForLoadState('load');
     const lang = await page.evaluate(() => document.documentElement.lang);
     if (lang !== 'es') throw new Error(`html[lang] = ${lang}`);
+  });
+  await page.context().close();
+}
+
+console.log('Línea base: celular 390×844, ?lang=es, menos movimiento');
+{
+  const RUTA_BASE = join(raiz, 'docs', 'linea_base.json');
+  const page = await abrir({ ...celular, reducedMotion: 'reduce' });
+  const cuerpos = new Map();   // url → promesa del tamaño (una vez por recurso)
+  page.on('response', (r) => {
+    if (new URL(r.url()).hostname !== '127.0.0.1' || cuerpos.has(r.url())) return;
+    cuerpos.set(r.url(), r.body().then((b) => b.length, () => 0));
+  });
+  await page.addInitScript(() => {
+    window.__cls = 0;
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true });
+  });
+  await step(page, 'línea base: medir y comparar con docs/linea_base.json', async () => {
+    await page.goto(`${base}/?lang=es`);
+    await page.waitForLoadState('load');
+    await page.waitForTimeout(1500);
+    const cls = await page.evaluate(() => window.__cls);
+    const volver = await recorrer(page);
+    const tamanos = await Promise.all(cuerpos.values());
+    const medido = {
+      bytes: tamanos.reduce((a, b) => a + b, 0),
+      peticiones: tamanos.length,
+      controles_bajo_44px: (await page.evaluate(() => Array.from(document.querySelectorAll('a, button, summary, [role="tab"]'))
+        .map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0 && (r.width < 44 || r.height < 44)).length)),
+      textos_bajo_contraste: (await textosBajoContraste(page)).length,
+      imagenes_sin_alt: await page.evaluate(() => document.querySelectorAll('img:not([alt])').length),
+      cls: Math.round(cls * 1000) / 1000,
+    };
+    await volver();
+    const previa = existsSync(RUTA_BASE) ? JSON.parse(readFileSync(RUTA_BASE, 'utf8')) : null;
+    if (args.includes('--medir')) {
+      const peores = previa ? Object.entries(medido).filter(([k, v]) => typeof previa[k] === 'number' && v > previa[k]).map(([k, v]) => `${k} ${previa[k]} → ${v}`) : [];
+      if (peores.length && !args.includes('--forzar')) throw new Error(`no reescribo docs/linea_base.json: empeora ${peores.join(', ')} (con --forzar, y el motivo en la bitácora)`);
+      writeFileSync(RUTA_BASE, JSON.stringify({ medido_en: new Date().toISOString().slice(0, 10), escenario: 'celular 390×844, es, menos movimiento', ...medido }, null, 2) + '\n');
+      console.log(`    escrito docs/linea_base.json: ${JSON.stringify(medido)}`);
+      return;
+    }
+    if (!previa) throw new Error('falta docs/linea_base.json: node tools/smoke.mjs --medir');
+    const b = previa;
+    const tolerancia = { bytes: (v) => v * 1.1, cls: (v) => v + 0.02 };
+    const peor = [], mejor = [];
+    for (const [k, v] of Object.entries(medido)) {
+      if (typeof b[k] !== 'number') { peor.push(`${k} sin valor en la línea base`); continue; }
+      const tope = tolerancia[k] ? tolerancia[k](b[k]) : b[k];
+      if (v > tope) peor.push(`${k} ${v} (base ${b[k]}${tolerancia[k] ? `, tope ${Math.round(tope * 1000) / 1000}` : ''})`);
+      else if (v < b[k]) mejor.push(`${k} ${b[k]} → ${v}`);
+    }
+    if (mejor.length) console.log(`    AVISO mejoró (${mejor.join(', ')}): fijarlo con node tools/smoke.mjs --medir`);
+    if (peor.length) throw new Error(`empeoró: ${peor.join(' · ')}`);
   });
   await page.context().close();
 }

@@ -17,12 +17,14 @@ const MODO = { 1: 'FIDELIDAD', 2: 'EXPANSIÓN', 3: 'CALIDAD', 0: 'EXPANSIÓN' };
 const envGit = { ...process.env, GIT_AUTHOR_NAME: 'prueba', GIT_AUTHOR_EMAIL: 'prueba@localhost', GIT_COMMITTER_NAME: 'prueba', GIT_COMMITTER_EMAIL: 'prueba@localhost' };
 
 /** Hoja de ruta de `n` ítems alternando ejes; `hechos` = números ya tachados; `titulos` manda sobre «Ítem k». */
-function hojaDe(n, { hechos = [], ejes = ['Descubribilidad', 'Contenido', 'Conversión'], sinPr = [], titulos = [] } = {}) {
+function hojaDe(n, { hechos = [], ejes = ['Descubribilidad', 'Contenido', 'Conversión'], sinPr = [], titulos = [], espera = [], esperaSinMotivo = [] } = {}) {
   return Array.from({ length: n }, (_, i) => {
     const k = i + 1;
     const eje = ejes[i % ejes.length];
     const titulo = titulos[i] || `Ítem ${k}`;
     if (hechos.includes(k)) return `${k}. ~~**${titulo}**~~${sinPr.includes(k) ? '' : ` hecho en #${k}`} · ${eje}.`;
+    if (espera.includes(k)) return `${k}. **${titulo}** · ${eje}. En espera de Benjamin: sale del repo privado.`;
+    if (esperaSinMotivo.includes(k)) return `${k}. **${titulo}** · ${eje}. En espera de Benjamin.`;
     return `${k}. **${titulo}** · ${eje}. Primera entrega. Comprobar: algo. Evidencia: algo.`;
   }).join('\n');
 }
@@ -127,8 +129,29 @@ test('guarda 2: menos de 8 pendientes en la hoja', async () => {
   await conRaiz(({ correr }) => {
     const r = correr('--check');
     assert.equal(r.rc, 1);
-    assert.match(r.out, /FALLA guarda 2: la hoja de ruta tiene 5 pendientes \(mínimo 8\)/);
+    assert.match(r.out, /FALLA guarda 2: la hoja de ruta tiene 5 pendientes \(mínimo 8/);
   }, { contenido: mejoras({ hoja: hojaDe(5) }) });
+  // Los «En espera de Benjamin» no cuentan: 10 ítems con 3 en espera son 7 pendientes.
+  await conRaiz(({ correr }) => {
+    const r = correr('--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /FALLA guarda 2: la hoja de ruta tiene 7 pendientes \(mínimo 8; los «En espera de Benjamin» no cuentan\)/);
+  }, { contenido: mejoras({ hoja: hojaDe(10, { espera: [1, 2, 3] }) }) });
+});
+
+test('«En espera de Benjamin»: --siguiente lo salta y --check exige el motivo', async () => {
+  // N=2, EXPANSIÓN: los ítems 1 y 2 esperan a Benjamin, toma el 3.
+  await conRaiz(({ correr }) => {
+    const r = correr('--siguiente');
+    assert.equal(r.rc, 0, r.err);
+    assert.match(r.out, /^N=2 modo=EXPANSION eje=Conversión item="Ítem 3" /m);
+    assert.equal(correr('--check').rc, 0);
+  }, { contenido: mejoras({ hoja: hojaDe(12, { espera: [1, 2] }) }) });
+  await conRaiz(({ correr }) => {
+    const r = correr('--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /FALLA guarda 3: ítem 4 «Ítem 4» en espera de Benjamin sin «: <motivo>»/);
+  }, { contenido: mejoras({ hoja: hojaDe(12, { esperaSinMotivo: [4] }) }) });
 });
 
 test('guarda 3: ítem tachado sin «hecho en #n»', async () => {

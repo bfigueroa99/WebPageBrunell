@@ -3,13 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Política de contenido: sólo lo propio, Google Fonts y el script de idioma de abajo (por su
+       hash). tools/check.mjs recalcula los hashes y falla si el script cambia sin actualizarlos. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ySvRSwRF1WUM7FR8crw/GM1+o6ozUXnfflhqOWDhTSM='; style-src-elem 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Brunell — Cámaras que entienden lo que ven</title>
   <meta name="description" content="Brunell convierte las cámaras que ya tienes en un sistema que detecta, entiende y te avisa cuando algo importa. Todo ocurre en tu propio lugar, sin enviar imágenes a la nube.">
   <meta name="theme-color" content="#161616">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Brunell — Cámaras que entienden lo que ven">
   <meta property="og:description" content="Vigilancia con inteligencia artificial que detecta, entiende y avisa. Sin nube, en tu propio lugar.">
+  <!-- URL provisional hasta que Benjamin elija el dominio (MEJORAS.md, Pendiente de Benjamin). La
+       imagen la genera `node tools/og.mjs`; tools/check.mjs exige que cuelgue de og:url y mida 1200×630. -->
+  <meta property="og:url" content="https://bfigueroa99.github.io/WebPageBrunell/">
+  <meta property="og:site_name" content="Brunell">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:image" content="https://bfigueroa99.github.io/WebPageBrunell/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Brunell: «Tus cámaras ya lo ven todo. Ahora lo entienden.» sobre una escena nocturna con personas y un vehículo detectados.">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://bfigueroa99.github.io/WebPageBrunell/assets/og.jpg">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <!-- Datos estructurados: sólo lo que dice «## Qué hace» del README de Brunell_Node. Sin precio,
+       ofertas ni reseñas (tools/check.mjs lo vigila); sin versión, que cambia cada semana. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Brunell",
+    "applicationCategory": "SecurityApplication",
+    "description": "Brunell convierte las cámaras que ya tienes en un sistema que detecta, entiende y te avisa cuando algo importa. Todo ocurre en tu propio lugar, sin enviar imágenes a la nube.",
+    "inLanguage": ["es", "en"],
+    "featureList": [
+      "Detección en tiempo real sobre cámaras IP (RTSP)",
+      "Incidentes de comportamiento: merodeo, movimiento súbito, posible caída y altercado",
+      "Zonas de detección y de conteo",
+      "Vista multicámara y mapa de calor",
+      "Reportes a demanda, programados o por correo",
+      "Roles de administrador, operador y visor",
+      "Procesamiento local: nada sale a internet por defecto",
+      "Interfaz en español y en inglés"
+    ]
+  }
+  </script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -58,8 +94,8 @@
   <div class="cursor" aria-hidden="true"></div>
 
   <header class="header">
-    <a class="brand" href="#inicio" aria-label="Brunell, ir al inicio" data-i18n-attr="aria-label:brand.aria">
-      <span class="brand__mark">B</span>
+    <a class="brand" href="#inicio" aria-label="Brunell – ir al inicio" data-i18n-attr="aria-label:brand.aria">
+      <span class="brand__mark" aria-hidden="true">B</span>
       <span class="brand__name">Brunell</span>
     </a>
     <nav class="nav" id="nav" aria-label="Principal" data-i18n-attr="aria-label:nav.aria">
@@ -70,8 +106,8 @@
       <a href="#preguntas" data-i18n="nav.faq">Preguntas</a>
     </nav>
     <div class="lang" role="group" aria-label="Idioma" data-i18n-attr="aria-label:lang.aria">
-      <button type="button" data-lang="es" lang="es" aria-label="Español" aria-pressed="true">ES</button>
-      <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+      <button type="button" data-lang="es" lang="es" aria-label="ES – Español" aria-pressed="true">ES</button>
+      <button type="button" data-lang="en" lang="en" aria-label="EN – English" aria-pressed="false">EN</button>
     </div>
     <a class="btn btn--small btn--primary header__cta" href="#contacto" data-i18n="cta.header">Solicitar demo</a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">
@@ -118,7 +154,7 @@
         </div>
       </div>
 
-      <a class="scroll-cue" href="#manifiesto" aria-label="Seguir bajando" data-i18n-attr="aria-label:scroll.aria">
+      <a class="scroll-cue" href="#manifiesto">
         <span data-i18n="scroll.label">Desliza</span><i></i>
       </a>
     </section>
@@ -246,7 +282,6 @@
             <span class="itab__bar"><i></i></span>
           </button>
         </div>
-        <p class="incidents__more" data-i18n="incidents.more">Además reconoce aglomeraciones, movimientos rápidos y cambios bruscos de dirección.</p>
         </div>
 
         <div class="incidents__screen" id="incident-screen" role="tabpanel" aria-label="Simulación del incidente seleccionado" data-i18n-attr="aria-label:screen.aria">
@@ -464,7 +499,7 @@
           <div class="card__body">
             <p class="card__kicker" data-i18n="rules.kicker">Reglas de alerta</p>
             <h3 data-i18n="rules.title">Tú decides qué te avisa.</h3>
-            <p data-i18n="rules.text">Elige la zona, el horario y el tipo de evento. Lo demás no te interrumpe.</p>
+            <p data-i18n="rules.text">Elige la cámara, el horario y el tipo de evento. Lo demás no te interrumpe.</p>
           </div>
         </article>
 
@@ -551,28 +586,28 @@
     <!-- ============ CIFRAS ============ -->
     <section class="figures" aria-label="Brunell en cifras" data-i18n-attr="aria-label:figures.aria">
       <div class="figure" data-reveal><span class="figure__num" data-count="100" data-suffix="%">100%</span><span class="figure__label" data-i18n="fig1">del análisis ocurre en tu propio equipo</span></div>
-      <div class="figure" data-reveal style="--d:.08s"><span class="figure__num" data-count="7">7</span><span class="figure__label" data-i18n="fig2">tipos de comportamiento que reconoce</span></div>
+      <div class="figure" data-reveal style="--d:.08s"><span class="figure__num" data-count="2">2</span><span class="figure__label" data-i18n="fig2">idiomas en la app, se cambia sin recargar</span></div>
       <div class="figure" data-reveal style="--d:.16s"><span class="figure__num" data-count="3">3</span><span class="figure__label" data-i18n="fig3">niveles de acceso para tu equipo</span></div>
     </section>
 
     <!-- ============ ROADMAP ============ -->
-    <!-- Cifras: las escribe node tools/producto.mjs --aplicar desde scripts/loop_progress.sh de Brunell_Node (docs/producto.json). A mano quedan sólo 3× (meta M1 del plan: 8→24 cámaras) y --now. -->
+    <!-- Cifras: las escribe node tools/producto.mjs --aplicar desde scripts/loop_progress.sh de Brunell_Node (docs/producto.json). También --now («Hoy»: la primera etapa sin completar, en la proporción de sus objetivos). A mano queda sólo 3× (meta M1 del plan: 8→24 cámaras). -->
     <section class="roadmap" id="roadmap" aria-labelledby="roadmap-title">
       <header class="section-head section-head--split">
         <div>
-          <p class="eyebrow" data-reveal data-i18n="roadmap.eyebrow">Hoja de ruta · octubre 2026</p>
+          <p class="eyebrow" data-reveal data-i18n="roadmap.eyebrow">Hoja de ruta · diciembre 2026</p>
           <h2 id="roadmap-title" class="section-title" data-reveal data-i18n="roadmap.title">Lo que ya logramos.<br>Lo que viene.</h2>
         </div>
         <p class="section-lede" data-reveal data-i18n="roadmap.lede">Brunell avanza por etapas: primero una plataforma completa, ahora estabilidad y escala, y después llegar a más lugares con la misma facilidad.</p>
       </header>
 
       <div class="roadmap__summary">
-        <div class="rsum" data-reveal><span class="rsum__num" data-count="87" data-suffix="%" data-cifra="backlog.pct">87%</span><span data-i18n="rsum.1">del plan actual ya está completado</span></div>
-        <div class="rsum" data-reveal style="--d:.08s"><span class="rsum__num" data-count="901" data-cifra="backlog.cerrados">901</span><span data-i18n="rsum.2">mejoras y correcciones entregadas</span></div>
+        <div class="rsum" data-reveal><span class="rsum__num" data-count="85" data-suffix="%" data-cifra="backlog.pct">85%</span><span data-i18n="rsum.1">del plan actual ya está completado</span></div>
+        <div class="rsum" data-reveal style="--d:.08s"><span class="rsum__num" data-count="1630" data-cifra="backlog.cerrados">1630</span><span data-i18n="rsum.2">mejoras y correcciones entregadas</span></div>
         <div class="rsum" data-reveal style="--d:.16s"><span class="rsum__num" data-count="3" data-suffix="×">3×</span><span data-i18n="rsum.3">más cámaras por equipo: la meta de la etapa en curso</span></div>
       </div>
 
-      <div class="timeline" style="--now: 58%">
+      <div class="timeline" style="--now: 47%">
         <div class="timeline__rail" aria-hidden="true"><span></span><em class="timeline__now" data-i18n="roadmap.now">Hoy</em></div>
 
         <article class="stage stage--done" data-fase="2" data-reveal>
@@ -593,11 +628,11 @@
           <span class="stage__dot" aria-hidden="true"></span>
           <span class="stage__status" data-i18n="stage.now">En curso</span>
           <h3 data-i18n="stage2.title">Estabilidad</h3>
-          <div class="stage__progress"><i style="--p: 62%"></i><small data-i18n="stage2.progress">5 de 8 objetivos</small></div>
+          <div class="stage__progress"><i style="--p: 87%"></i><small data-i18n="stage2.progress">7 de 8 objetivos</small></div>
           <ul>
-            <li class="done" data-i18n="stage2.i1" data-cifra="backlog.cerrados" data-cifra-formato="mas-de">Más de 900 mejoras y correcciones ya entregadas</li>
+            <li class="done" data-i18n="stage2.i1" data-cifra="backlog.cerrados" data-cifra-formato="mas-de">Más de 1620 mejoras y correcciones ya entregadas</li>
             <li class="done" data-i18n="stage2.i2">Recuperación automática si algo se detiene</li>
-            <li data-i18n="stage2.i3">Revisión automática de cada mejora antes de publicarla</li>
+            <li class="done" data-i18n="stage2.i3">Revisión automática de cada mejora antes de publicarla</li>
             <li data-i18n="stage2.i4">Prueba de funcionamiento continuo de 24 horas</li>
           </ul>
         </article>
@@ -620,8 +655,7 @@
           <h3 data-i18n="stage4.title">Llegar a más lugares</h3>
           <div class="stage__progress"><i style="--p: 60%"></i><small data-i18n="stage4.progress">3 de 5 objetivos</small></div>
           <ul>
-            <li class="done" data-i18n="stage4.i1">Instalación en un solo paso</li>
-            <li class="done" data-i18n="stage4.i2">Modo de demostración y guía en inglés</li>
+            <li data-i18n="stage4.i1">Instalación en un solo paso, con guía en inglés</li>
             <li data-i18n="stage4.i3">Versiones oficiales publicadas, listas para descargar</li>
           </ul>
         </article>
@@ -658,6 +692,14 @@
         <details data-reveal>
           <summary data-i18n="faq3.q">¿Dónde quedan guardadas las imágenes?</summary>
           <div class="faq__answer"><p data-i18n="faq3.a">En tu propio equipo. Las imágenes no se suben a la nube ni pasan por servidores de terceros.</p></div>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="faq9.q">¿Puede contar cuánta gente entra o se queda en un lugar?</summary>
+          <div class="faq__answer"><p data-i18n="faq9.a">Sí. Dibujas zonas sobre la imagen de cada cámara: las de conteo miden ocupación, permanencia y entradas y salidas, y las de detección se fijan solo en el tipo de objeto que elijas.</p></div>
+        </details>
+        <details data-reveal>
+          <summary data-i18n="faq10.q">¿Me avisa cada vez que detecta algo?</summary>
+          <div class="faq__answer"><p data-i18n="faq10.a">De entrada, sí: cada persona u objeto nuevo que una cámara detecta queda como incidente con su imagen y aparece en tus avisos. Si es demasiado, lo apagas por cámara o lo limitas con una regla de horario y certeza mínima.</p></div>
         </details>
         <details data-reveal>
           <summary data-i18n="faq5.q">¿Quién puede ver las cámaras?</summary>

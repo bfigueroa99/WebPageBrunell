@@ -19,14 +19,33 @@ const PANEL = [
   '',
   'Avance por fase:',
   'Fase 0 Fundaciones: 6/8 ítems (75%) · 1 histórico(s)',
-  '   quedan: A-1, B-2',
-  'Fase 1 Escala: 7/7 ítems (100%)',
+  '   quedan: BUG-29-raíz, A-1',
+  'Fase 1 Escala: 5/7 ítems (71%)',
+  '   quedan: PERF-12, PERF-13',
   'Fase 2 Plataforma: 9/9 ítems (100%)',
   'Fase 3 Distribución: 2/5 ítems (40%)',
-  '   quedan: C-3',
+  '   quedan: REACH-2, REACH-3, C-3',
   '',
   'Ritmo: 12 iteraciones',
 ].join('\n');
+
+// Filas de «## Qué hace» que citan o callan a propósito las afirmaciones de la página real
+// (docs/afirmaciones.json).
+const FILAS = ['Detección en tiempo real', 'Incidentes de comportamiento', 'Alerta de detección', 'Zonas',
+  'Multi-cámara y mapa de calor', 'Reportes', 'Roles y permisos', '100% local / air-gapped', 'Bilingüe',
+  'Conos, barreras y más (opcional)', 'PWA instalable', 'Modo demo'];
+const README = `# Brunell\n\n## Qué hace\n\n| | |\n|---|---|\n${FILAS.map((f) => `| **${f}** | … |`).join('\n')}\n\n## Inicio rápido\n\n| **No es fila** | … |\n`;
+
+// Los IDs de cada fase, como las líneas `progreso_fase` del panel real (--medir los guarda).
+const IDS_FASES = [
+  'progreso_fase "0 Fundaciones" LOOP-1 REACH-1-bloqueador REACH-1b SEC-6 BUG-1 PERF-2 BUG-29-raíz A-1',
+  'progreso_fase "1 Escala" PERF-10 PERF-11 PERF-12 PERF-13 FEAT-15 LOOP-2 LOOP-3',
+  'progreso_fase "2 Plataforma" SEC-9 FEAT-3-resto FEAT-12 FEAT-13 FEAT-14 FEAT-18 FEAT-23 FEAT-17 SEC-7',
+  'progreso_fase "3 Distribución" REACH-2 REACH-3 REACH-4 FEAT-20c C-3',
+].join('\n');
+const AFIRMACIONES = JSON.parse(readFileSync(join(raiz, 'docs', 'afirmaciones.json'), 'utf8'));
+const CITADAS = [...new Set([...Object.values(AFIRMACIONES.afirmaciones), ...Object.values(AFIRMACIONES.etapas)]
+  .flatMap((e) => [].concat(e.codigo || [])))];
 
 const envGit = { ...process.env, GIT_AUTHOR_DATE: FECHA, GIT_COMMITTER_DATE: FECHA, GIT_AUTHOR_NAME: 'prueba', GIT_AUTHOR_EMAIL: 'prueba@localhost', GIT_COMMITTER_NAME: 'prueba', GIT_COMMITTER_EMAIL: 'prueba@localhost' };
 
@@ -35,11 +54,13 @@ function productoFalso(base) {
   const src = join(base, 'src');
   mkdirSync(join(src, 'docs'), { recursive: true });
   mkdirSync(join(src, 'scripts'));
-  writeFileSync(join(src, 'README.md'), '# Brunell\n\n## Qué hace\n');
+  writeFileSync(join(src, 'README.md'), README);
   writeFileSync(join(src, 'docs', 'PRODUCT_LOOP.md'), '# loop\n');
   writeFileSync(join(src, 'docs', 'PRODUCT_LOOP_ARCHIVE.md'), '# archivo\n');
   writeFileSync(join(src, 'docs', 'ROADMAP.md'), '# roadmap\n');
-  writeFileSync(join(src, 'scripts', 'loop_progress.sh'), `#!/usr/bin/env bash\n[ "$1" = --check ] || exit 1\ncat <<'EOF'\n${PANEL}\nEOF\n`, { mode: 0o755 });
+  // Las rutas que citan las afirmaciones reales («codigo»), para que existan en origin/dev.
+  for (const r of CITADAS) { mkdirSync(join(src, dirname(r)), { recursive: true }); writeFileSync(join(src, r), '# código\n'); }
+  writeFileSync(join(src, 'scripts', 'loop_progress.sh'), `#!/usr/bin/env bash\n[ "$1" = --check ] || exit 1\ncat <<'EOF'\n${PANEL}\nEOF\nexit 0\n${IDS_FASES}\n`, { mode: 0o755 });
   const g = (...a) => {
     const r = spawnSync('git', ['-C', src, ...a], { encoding: 'utf8', env: envGit });
     assert.equal(r.status, 0, r.stderr);
@@ -57,11 +78,11 @@ function productoFalso(base) {
   return { checkout, sha };
 }
 
-/** Copia del sitio real (index.html + assets) para que --aplicar escriba ahí. */
+/** Copia del sitio real (index.html, assets y docs/afirmaciones.json) para que --aplicar escriba ahí. */
 function sitio(base) {
   const dir = join(base, 'sitio');
   mkdirSync(dir);
-  for (const f of ['index.html', 'assets']) cpSync(join(raiz, f), join(dir, f), { recursive: true });
+  for (const f of ['index.html', 'assets', 'docs/afirmaciones.json']) cpSync(join(raiz, f), join(dir, f), { recursive: true });
   return dir;
 }
 
@@ -89,9 +110,11 @@ test('--medir lee el panel, origin/dev y el tag más alto, y escribe docs/produc
     assert.match(out, new RegExp(`^origin/dev ${sha.slice(0, 12)} 2026-03-05 · release v1\\.10\\.0$`, 'm'));
     const j = JSON.parse(readFileSync(join(sitio, 'docs', 'producto.json'), 'utf8'));
     assert.deepEqual(j.backlog, { cerrados: 1234, total: 1500, pct: 82, abiertos: 266 });
-    assert.deepEqual(j.fases['0'], { nombre: 'Fundaciones', hechos: 6, total: 8, pct: 75, quedan: ['A-1', 'B-2'] });
-    assert.deepEqual(j.fases['1'].quedan, []);
-    assert.deepEqual(j.fases['3'].quedan, ['C-3']);
+    assert.deepEqual(j.fases['0'], { nombre: 'Fundaciones', hechos: 6, total: 8, pct: 75, quedan: ['BUG-29-raíz', 'A-1'],
+      ids: ['LOOP-1', 'REACH-1-bloqueador', 'REACH-1b', 'SEC-6', 'BUG-1', 'PERF-2', 'BUG-29-raíz', 'A-1'] });
+    assert.deepEqual(j.fases['1'].quedan, ['PERF-12', 'PERF-13']);
+    assert.deepEqual(j.fases['2'].quedan, []);
+    assert.deepEqual(j.fases['3'].quedan, ['REACH-2', 'REACH-3', 'C-3']);
     assert.equal(j.release, 'v1.10.0');
     assert.equal(j.commit_dev, sha.slice(0, 12));
     assert.equal(j.fecha_dev, '2026-03-05');
@@ -136,11 +159,13 @@ test('--check ve los desvíos, --aplicar los corrige, y repetirlo no cambia nada
     assert.equal(r.rc, 1);
     assert.match(r.out, /✗ backlog\.pct data-count: la página dice \d+ \(index\.html:\d+\), medido 82/);
     assert.match(r.out, /✗ backlog\.cerrados texto: la página dice \d+ \(index\.html:\d+\), medido 1234/);
-    assert.match(r.out, /✗ etapa data-fase=0 es: la página dice 5 de 8 objetivos \(index\.html:\d+\), medido 6 de 8 objetivos/);
-    assert.match(r.out, /✗ etapa data-fase=0 en: la página dice 5 of 8 goals \(assets\/js\/i18n\.js:\d+\), medido 6 of 8 goals/);
+    assert.match(r.out, /✗ etapa data-fase=0 es: la página dice \d+ de 8 objetivos \(index\.html:\d+\), medido 6 de 8 objetivos/);
+    assert.match(r.out, /✗ etapa data-fase=0 en: la página dice \d+ of 8 goals \(assets\/js\/i18n\.js:\d+\), medido 6 of 8 goals/);
     assert.match(r.out, /✗ mas-de es: la página dice \d+ \(index\.html:\d+\), medido 1230/);
     assert.match(r.out, /✗ roadmap\.eyebrow es: la página dice Hoja de ruta · \w+ \d{4} \(index\.html:\d+\), medido Hoja de ruta · marzo 2026/);
     assert.match(r.out, /✓ etapa data-fase=2 ← Fase 2 Plataforma: 9 de 9/);
+    // «Hoy»: la Fase 2 (completa) va primero en el riel; la Fase 0, segunda, en 6 de 8 → (1 + 0,75) / 4.
+    assert.match(r.out, /✗ hoy --now: la página dice \d+ \(index\.html:\d+\), medido 44/);
 
     r = correr(sitio, '--aplicar');
     assert.equal(r.rc, 0, r.out);
@@ -156,10 +181,10 @@ test('--check ve los desvíos, --aplicar los corrige, y repetirlo no cambia nada
     assert.match(i18n, /'stage2\.progress': '6 of 8 goals'/);
     assert.match(html, /<i style="--p: 40%"><\/i><small data-i18n="stage4\.progress">2 de 5 objetivos</);
     assert.match(html, /data-i18n="roadmap\.eyebrow">Hoja de ruta · marzo 2026</);
+    assert.match(html, /<div class="timeline" style="--now: 44%">/);
     assert.match(i18n, /'roadmap\.eyebrow': 'Roadmap · March 2026'/);
     // Lo manual no se toca.
     assert.match(html, /data-count="3" data-suffix="×">3×</);
-    assert.match(html, /style="--now: 58%"/);
     assert.match(html, /<article class="stage stage--now" data-fase="0"/);
     assert.match(html, /<li class="done" data-i18n="stage2\.i1"/);
 
@@ -196,5 +221,94 @@ test('un JSON de 8 días obliga a medir de nuevo (salida 2)', async () => {
     rmSync(ruta);
     assert.equal(correr(sitio, '--check').rc, 2);
     assert.equal(correr(sitio, '--aplicar').rc, 2);
+  });
+});
+
+test('--medir guarda las filas de «## Qué hace»; --check exige fuente para cada afirmación', async () => {
+  await conEntorno(({ sitio, checkout }) => {
+    assert.equal(correr(sitio, '--medir', '--brunell', checkout, '--sin-red').rc, 0);
+    const j = JSON.parse(readFileSync(join(sitio, 'docs', 'producto.json'), 'utf8'));
+    assert.deepEqual(j.que_hace, FILAS);
+    assert.equal(correr(sitio, '--aplicar').rc, 0);
+    let r = correr(sitio, '--check');
+    assert.equal(r.rc, 0, r.out);
+    assert.match(r.out, /^afirmaciones: \d+ con fila, \d+ sin fila \(Pendiente de Benjamin\)$/m);
+
+    // La fila desaparece del README del producto.
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, que_hace: FILAS.filter((f) => f !== 'Reportes') }));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ afirmación faq8\.a: la fila «Reportes» ya no está en «## Qué hace» del producto$/m);
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify(j));
+
+    // El producto suma una fila que la página calla sin decidirlo; una fila callada desaparece.
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, que_hace: [...FILAS.filter((f) => f !== 'Modo demo'), 'Lectura de patentes'] }));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ la fila «Lectura de patentes» del producto no la dice la página ni está en no_se_dice de docs\/afirmaciones\.json$/m);
+    assert.match(r.out, /^✗ no_se_dice «Modo demo» ya no es una fila de «## Qué hace»$/m);
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify(j));
+
+    // Una afirmación nueva sin fuente, y una fuente de algo que la página ya no dice.
+    const html = join(sitio, 'index.html');
+    const original = readFileSync(html, 'utf8');
+    writeFileSync(html, original.replace('data-i18n="faq7.a"', 'data-i18n="faq99.a"'));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ afirmación faq99\.a \(index\.html:\d+\) sin fuente en docs\/afirmaciones\.json$/m);
+    assert.match(r.out, /^✗ afirmación faq7\.a en docs\/afirmaciones\.json ya no está en la página$/m);
+
+    writeFileSync(html, original);
+    // Ítems de las etapas: un ID que cierra, uno que se reabre y un ítem sin ID.
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, fases: { ...j.fases,
+      0: { ...j.fases[0], quedan: ['A-1', 'REACH-1-bloqueador'] }, 1: { ...j.fases[1], quedan: ['PERF-12'] } } }));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ etapas: stage2\.i3 marcado hecho, pero REACH-1-bloqueador sigue en «quedan» de la Fase 0 \(index\.html:\d+\)$/m);
+    assert.match(r.out, /^✗ etapas: stage3\.i2 sin hacer, pero PERF-13 ya no está en «quedan» de la Fase 1: marcarlo hecho o cambiar el ítem/m);
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify(j));
+    // Un ID que no es de la fase; un criterio con la fase completa.
+    const af = join(sitio, 'docs', 'afirmaciones.json');
+    const afOriginal = readFileSync(af, 'utf8');
+    const afj = JSON.parse(afOriginal);
+    writeFileSync(af, JSON.stringify({ ...afj, etapas: { ...afj.etapas, 'stage1.i1': { fase: '2', id: 'XYZ-1', hecho: true } } }));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ etapas: stage1\.i1 cita XYZ-1, que no es un ID de la Fase 2/m);
+    writeFileSync(af, afOriginal);
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, fases: { ...j.fases, 0: { ...j.fases[0], quedan: [] } } }));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ etapas: stage2\.i4 sin hacer por el criterio «[^»]+», pero la Fase 0 está completa: decidir si se cumplió/m);
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify(j));
+    writeFileSync(html, original.replace('<li data-i18n="stage4.i3">', '<li data-i18n="stage4.i3">x</li><li data-i18n="stage4.i9">'));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ ítem stage4\.i9 de #roadmap \(index\.html:\d+\) sin ID en "etapas" de docs\/afirmaciones\.json$/m);
+    writeFileSync(html, original.replace('<li class="done" data-i18n="stage3.i1">', '<li data-i18n="stage3.i1">'));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ etapas: stage3\.i1 la página lo marca sin hacer y docs\/afirmaciones\.json hecho/m);
+    writeFileSync(html, original);
+
+    // Una ruta citada que desaparece del producto, o que no se midió.
+    assert.ok(Object.values(j.codigo).every(Boolean), JSON.stringify(j.codigo));
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, codigo: { ...j.codigo, 'src/core/onvif_discovery.py': false } }));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ afirmación faq2\.a cita src\/core\/onvif_discovery\.py, que ya no está en origin\/dev [0-9a-f]{12}$/m);
+    const { 'src/web/routes/reports.py': _r, ...sinReportes } = j.codigo;
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, codigo: sinReportes }));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ afirmación faq8\.a cita src\/web\/routes\/reports\.py, sin medir: corré --medir$/m);
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify(j));
+
+    // Un producto.json de antes, sin que_hace, obliga a medir.
+    const { que_hace: _, ...viejo } = j;
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify(viejo));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 2);
+    assert.match(r.err, /FALLO: corré --medir \(docs\/producto\.json incompleto\)/);
   });
 });
