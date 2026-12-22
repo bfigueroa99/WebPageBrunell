@@ -146,3 +146,34 @@ test('JSON-LD: falta, no es JSON, sin @type o con precio', async () => {
     assert.match(r.out, /^FALLA index\.html:\d+ JSON-LD con offers, price: el producto no publica precios ni reseñas/m);
   });
 });
+
+test('Open Graph: falta la imagen, ruta relativa, otra medida o un archivo que no está', async () => {
+  await conCopia((dir) => {
+    const ruta = join(dir, 'index.html');
+    const original = readFileSync(ruta, 'utf8');
+    const url = 'https://bfigueroa99.github.io/WebPageBrunell/assets/og.jpg';
+    assert.ok(original.includes(`<meta name="twitter:image" content="${url}">`));
+
+    writeFileSync(ruta, original.replace(`<meta name="twitter:image" content="${url}">`, ''));
+    let r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:1 Open Graph incompleto: falta twitter:image/m);
+
+    writeFileSync(ruta, original.replaceAll(url, 'assets/og.jpg'));
+    r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ og:image="assets\/og\.jpg" no cuelga de og:url/m);
+
+    writeFileSync(ruta, original);
+    // Un PNG de 1×1 en lugar de la imagen de 1200×630.
+    writeFileSync(join(dir, 'assets', 'og.jpg'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64'));
+    r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ assets\/og\.jpg mide 1×1, no 1200×630/m);
+
+    rmSync(join(dir, 'assets', 'og.jpg'));
+    r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ og:image apunta a assets\/og\.jpg, que no existe/m);
+  });
+});

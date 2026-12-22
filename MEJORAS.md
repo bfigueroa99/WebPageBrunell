@@ -62,7 +62,7 @@ segunda columna a la primera.
 | Eje | Hoy | Siguiente |
 | --- | --- | --- |
 | Fidelidad | cifras de `#roadmap` desde el panel del producto (`tools/producto.mjs`); revisión narrativa cada cuatro iteraciones; cada afirmación de incidentes, capacidades, cifras y FAQ con su fila de «## Qué hace» (`docs/afirmaciones.json`, `producto --check`) | «Novedades» desde el ROADMAP del producto |
-| Descubribilidad | una sola página y `404.html` bilingüe; `og:title` y `og:description`; JSON-LD `SoftwareApplication` y `meta robots`; `twitter:card` sin imagen | prerender por idioma con canonical, hreflang, sitemap y robots; imagen Open Graph |
+| Descubribilidad | una sola página y `404.html` bilingüe; `og:title` y `og:description`; JSON-LD `SoftwareApplication` y `meta robots`; tarjeta Open Graph con imagen de 1200×630 (`tools/og.mjs`) y `og:url` provisional | prerender por idioma con canonical, hreflang, sitemap y robots |
 | Contenido | hero, manifiesto, cómo funciona, incidentes, dashboards, capacidades, privacidad, cifras, hoja de ruta y FAQ (con zonas de conteo y alerta de detección); cada fila de «Qué hace» dicha o callada a propósito | capturas reales del producto; página «Empezar» |
 | Conversión | botón de demo por `mailto:` sin destinatario | «Última versión» con enlace a Releases y requisitos |
 | Accesibilidad | saltar al contenido, pestañas con flechas, `<details>` nativo, menos movimiento respetado; contraste del manifiesto y del titular en el celular, nombres accesibles y objetivos ≥ 24 px medidos por el smoke; hoja de impresión | línea base medida (`smoke --medir`) |
@@ -87,9 +87,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
    `preconnect`; `HOSTS_PERMITIDOS = []`. Comprobar: smoke y check con `hosts externos: 0`.
    Evidencia: Google Fonts es hoy el único host externo de una página que vende «nada sale a
    internet».
-3. **Imagen Open Graph** · Descubribilidad. `og:image` y `twitter:image` de 1200×630 generada por
-   el smoke desde el hero (`--og assets/og.png`). Comprobar: el PNG existe y `tools/check.mjs`
-   exige la meta. Evidencia: `twitter:card summary_large_image` sin imagen.
+3. ~~**Imagen Open Graph**~~ hecho en #12 · Descubribilidad.
 4. **Sección «Así se ve»** · Contenido. Capturas reales
    `docs/images/readme/{dashboard,cameras,incidents,reports}.png` de Brunell_Node copiadas por
    `producto.mjs --imagenes` (sha en `producto.json`), alt bilingüe. Comprobar: `tools/check.mjs`
@@ -182,6 +180,7 @@ node tools/producto.mjs --aplicar       # corrige los literales de #roadmap e i1
 node tools/loop.mjs --siguiente         # N, modo, ítem y rama de la próxima iteración
 node tools/loop.mjs --check             # guardas de este archivo, docs/ROUTINE.md y docs/producto.json
 node tools/smoke.mjs                    # la página en Chromium: escritorio, celular, menos movimiento, es-CL
+node tools/og.mjs                       # regenera assets/og.jpg (1200×630) desde el hero; fuera de la puerta
 ```
 
 Códigos de salida de todas las herramientas: 0 ok · 1 desvío · 2 no evaluable (con 2 nunca se
@@ -402,3 +401,31 @@ miles (sus iteraciones 2 a 5, sin PR): esta corrida no los rehace y numera desde
 - **Siguiente:** fin de la corrida de diez. La próxima iteración del loop numera desde lo que se
   fusione en master; si Benjamin rescata `claude/loop5-2026-12-11`, su numeración choca con ésta
   (las dos usan 2 a 5) y una de las dos se renumera al fusionar.
+
+### 2026-12-22 · Iteración 12 · EXPANSION · Descubribilidad
+
+Segunda vuelta de diez (iteraciones 12 a 21), pedida por Benjamin el 2026-12-22, en la misma rama
+y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh` → Todo en verde.
+
+- **Cifras por evento:** `--medir` contra origin/dev 8db3b5dd37b6 · v2.15.0 (el producto cambió
+  hoy): 1621 → 1630 cerrados (`--aplicar`, 2 cambios); 85 %, «Más de 1620» y las cuatro etapas
+  siguen iguales. README del producto sin cambios desde b42a026d7bf8. Ojo: con un clon sin tags,
+  `--medir` escribe `release: null`; hay que traer los tags (`git fetch --tags`) antes de medir.
+- **Imagen Open Graph** (hoja de ruta, ítem 3; los ítems 1 y 2 siguen en la rama varada
+  `claude/loop5-2026-12-11`): `tools/og.mjs` abre el hero a 1200×630 con las fuentes reales y la
+  escena quieta, quita cabecera, botones y la etiqueta de cámara, y guarda `assets/og.jpg`
+  (JPEG 82, 106 KB; en PNG eran 1,3 MB por el grano). Metas nuevas: `og:url` (provisional,
+  `https://bfigueroa99.github.io/WebPageBrunell/`), `og:site_name`, `og:locale` es_CL con en_US
+  alterno, `og:image` con ancho, alto y `alt`, y `twitter:image`.
+- **Guarda nueva en `tools/check.mjs`:** `index.html` tiene las seis metas, la imagen cuelga de
+  `og:url` (los rastreadores no resuelven rutas relativas), existe en el repo, es PNG o JPEG de
+  1200×630 y pesa ≤ 300 KB; `twitter:image` = `og:image`. Caso nuevo en `tools/check.test.mjs`
+  (meta que falta, ruta relativa, 1×1, archivo borrado); sin la guarda falla.
+- La imagen no se regenera en la puerta (la escena tiene grano: no es determinista). Se mira a
+  ojo al cambiar el titular o la escena.
+- Skills de skillsf99 (dev, leídas por su ruta, sin copiar): `seo-audit` para las metas,
+  `accessibility-review` para CALIDAD y `engineering-code-review` para el revisor.
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde (test 33/33); la imagen, revisada a ojo.
+- PR: #12
+- **Siguiente:** iteración 13, FIDELIDAD: los ítems de la hoja de ruta que dependen de material
+  privado del producto (Releases, capturas, ROADMAP, guías) y fig2 «7 tipos».

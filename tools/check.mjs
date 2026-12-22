@@ -126,6 +126,44 @@ function revisarJsonLd(archivo, lineaN, texto) {
   if (prohibidas.length) falla(archivo, lineaN, `JSON-LD con ${prohibidas.join(', ')}: el producto no publica precios ni reseñas`);
 }
 
+/* Open Graph: la tarjeta que muestran WhatsApp, Slack, LinkedIn o X al pegar el enlace. La imagen
+   la genera `node tools/og.mjs`; aquí se exige que las metas existan, que la imagen cuelgue de
+   og:url (los rastreadores no resuelven rutas relativas), que exista en el repo y que mida
+   1200×630 sin pasar de 300 KB. */
+const metasPorArchivo = new Map();   // archivo → Map(property|name → { content, linea })
+const OG_ANCHO = 1200, OG_ALTO = 630, OG_MAX_KB = 300;
+function medidasImagen(buf) {
+  if (buf.length > 24 && buf.readUInt32BE(0) === 0x89504e47) return { tipo: 'png', ancho: buf.readUInt32BE(16), alto: buf.readUInt32BE(20) };
+  if (buf.length > 4 && buf[0] === 0xff && buf[1] === 0xd8) {
+    for (let i = 2; i + 9 < buf.length;) {
+      if (buf[i] !== 0xff) { i++; continue; }
+      const marca = buf[i + 1];
+      if (marca >= 0xc0 && marca <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marca)) return { tipo: 'jpeg', alto: buf.readUInt16BE(i + 5), ancho: buf.readUInt16BE(i + 7) };
+      i += 2 + buf.readUInt16BE(i + 2);
+    }
+  }
+  return null;
+}
+function revisarOpenGraph(archivo) {
+  const metas = metasPorArchivo.get(archivo) || new Map();
+  const de = (k) => metas.get(k);
+  const exigidas = ['og:url', 'og:image', 'og:image:width', 'og:image:height', 'og:image:alt', 'twitter:image'];
+  const faltan = exigidas.filter((k) => !de(k)?.content);
+  if (faltan.length) return falla(archivo, 1, `Open Graph incompleto: falta ${faltan.join(', ')} (la imagen la genera node tools/og.mjs)`);
+  const url = de('og:url'), img = de('og:image');
+  if (!/^https:\/\/[^/]+\/(.*\/)?$/.test(url.content)) return falla(archivo, url.linea, `og:url="${url.content}" no es una URL https que termina en /`);
+  if (!img.content.startsWith(url.content)) return falla(archivo, img.linea, `og:image="${img.content}" no cuelga de og:url (${url.content}): los rastreadores no resuelven rutas relativas`);
+  if (de('twitter:image').content !== img.content) falla(archivo, de('twitter:image').linea, 'twitter:image distinta de og:image');
+  if (de('og:image:width').content !== String(OG_ANCHO) || de('og:image:height').content !== String(OG_ALTO)) falla(archivo, de('og:image:width').linea, `og:image:width/height deben ser ${OG_ANCHO}/${OG_ALTO}`);
+  const local = join(raiz, decodeURIComponent(img.content.slice(url.content.length)));
+  if (!existsSync(local)) return falla(archivo, img.linea, `og:image apunta a ${rel(local)}, que no existe (node tools/og.mjs)`);
+  const buf = readFileSync(local);
+  const med = medidasImagen(buf);
+  if (!med) return falla(archivo, img.linea, `${rel(local)} no es PNG ni JPEG`);
+  if (med.ancho !== OG_ANCHO || med.alto !== OG_ALTO) falla(archivo, img.linea, `${rel(local)} mide ${med.ancho}×${med.alto}, no ${OG_ANCHO}×${OG_ALTO}`);
+  if (buf.length > OG_MAX_KB * 1024) falla(archivo, img.linea, `${rel(local)} pesa ${Math.round(buf.length / 1024)} KB (máximo ${OG_MAX_KB})`);
+}
+
 function revisarHtml(ruta) {
   const archivo = rel(ruta);
   const baseDir = dirname(ruta);
@@ -163,6 +201,10 @@ function revisarHtml(ruta) {
     }
     if (nombre === 'a' && attrs.href?.startsWith('#') && attrs.href !== '#') anclas.push({ id: attrs.href.slice(1), linea: l });
     if (nombre === 'img' && attrs.alt == null) falla(archivo, l, '<img> sin alt');
+    if (nombre === 'meta' && (attrs.property || attrs.name)) {
+      if (!metasPorArchivo.has(archivo)) metasPorArchivo.set(archivo, new Map());
+      metasPorArchivo.get(archivo).set(attrs.property || attrs.name, { content: attrs.content ?? '', linea: l });
+    }
 
     if (attrs.src != null) {
       if (['script', 'img', 'iframe'].includes(nombre)) revisarHost(archivo, l, attrs.src, `<${nombre} src>`);
@@ -214,6 +256,7 @@ function revisarHtml(ruta) {
 
 for (const h of htmls) revisarHtml(h);
 if (htmls.some((h) => rel(h) === 'index.html') && !jsonLdPorArchivo.get('index.html')) falla('index.html', 1, 'sin <script type="application/ld+json"> (datos estructurados)');
+if (htmls.some((h) => rel(h) === 'index.html')) revisarOpenGraph('index.html');
 
 /* ---------- 3b. Hosts externos en el CSS ---------- */
 
