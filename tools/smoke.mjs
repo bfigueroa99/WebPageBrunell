@@ -206,6 +206,19 @@ const textosBajoContraste = (page) => page.evaluate(() => {
   }
   return malos;
 });
+/** Textos cortados: un elemento con texto propio cuyo contenido no cabe y que lo recorta
+    (overflow hidden/clip o «…»). No cuenta lo plegado a propósito (alto o ancho 0, como las
+    descripciones de las pestañas cerradas) ni `.sr-only`. */
+const textosCortados = (page) => page.evaluate(() => Array.from(document.querySelectorAll('#contenido *, .header *, .footer *')).flatMap((el) => {
+  if (!Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim())) return [];
+  if (el.closest('[aria-hidden="true"], .sr-only') || !el.getClientRects().length || !el.clientHeight || !el.clientWidth) return [];
+  const s = getComputedStyle(el);
+  if (s.visibility === 'hidden') return [];
+  const recorta = (o) => o === 'hidden' || o === 'clip';
+  const x = el.scrollWidth > el.clientWidth + 1 && (recorta(s.overflowX) || s.textOverflow === 'ellipsis');
+  const y = el.scrollHeight > el.clientHeight + 1 && recorta(s.overflowY);
+  return x || y ? [`«${el.textContent.trim().slice(0, 28)}» ${el.scrollWidth}×${el.scrollHeight} en ${el.clientWidth}×${el.clientHeight}`] : [];
+}));
 /** Baja la página de a una pantalla para que se revele todo lo que tiene data-reveal y vuelve a
     la posición de antes (la cabecera se oculta al bajar y los pasos siguientes la usan). */
 async function recorrer(page) {
@@ -427,6 +440,28 @@ console.log('Celular 390×844, ?lang=es, menos movimiento');
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const d = await desborde(page);
     if (d > 0) throw new Error(`desborda ${d} px`);
+  });
+  await page.context().close();
+}
+
+console.log('Celular 320×640, ?lang=es, reflujo y texto espaciado (WCAG 1.4.10 y 1.4.12)');
+{
+  const page = await abrir({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  await step(page, '320 px: carga y no desborda', async () => {
+    await page.goto(`${base}/?lang=es`);
+    await page.waitForLoadState('load');
+    await recorrer(page);
+    const d = await desborde(page);
+    if (d > 0) throw new Error(`desborda ${d} px`);
+  });
+  await step(page, '320 px: con el texto espaciado nada se corta ni desborda', async () => {
+    // Los valores de WCAG 1.4.12: interlineado 1,5; párrafos 2 em; letras 0,12 em; palabras 0,16 em.
+    await page.addStyleTag({ content: '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }' });
+    await recorrer(page);
+    const d = await desborde(page);
+    const cortados = await textosCortados(page);
+    if (d > 0) cortados.unshift(`la página desborda ${d} px`);
+    if (cortados.length) throw new Error(cortados.join(' · '));
   });
   await page.context().close();
 }

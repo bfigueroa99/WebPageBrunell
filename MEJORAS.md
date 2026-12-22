@@ -65,7 +65,7 @@ segunda columna a la primera.
 | Descubribilidad | una sola página y `404.html` bilingüe; `og:title` y `og:description`; JSON-LD `SoftwareApplication` y `meta robots`; tarjeta Open Graph con imagen de 1200×630 (`tools/og.mjs`) y `og:url` provisional | prerender por idioma con canonical, hreflang, sitemap y robots |
 | Contenido | hero, manifiesto, cómo funciona, incidentes, dashboards, capacidades, privacidad, cifras, hoja de ruta y FAQ (con zonas de conteo y alerta de detección); cada fila de «Qué hace» dicha o callada a propósito | capturas reales del producto; página «Empezar» |
 | Conversión | botón de demo por `mailto:` sin destinatario | «Última versión» con enlace a Releases y requisitos |
-| Accesibilidad | saltar al contenido, pestañas con flechas, `<details>` nativo, menos movimiento respetado; contraste de todo el texto sobre fondo sólido (es y en, escritorio y celular), del manifiesto y del titular en el celular, nombres accesibles y objetivos ≥ 24 px medidos por el smoke; hoja de impresión | línea base medida (`smoke --medir`) |
+| Accesibilidad | saltar al contenido, pestañas con flechas, `<details>` nativo, menos movimiento respetado; contraste de todo el texto sobre fondo sólido (es y en, escritorio y celular), del manifiesto y del titular en el celular, nombres accesibles, objetivos ≥ 24 px, reflujo a 320 px y texto espaciado (1.4.12) medidos por el smoke; hoja de impresión | línea base medida (`smoke --medir`) |
 | Rendimiento y privacidad | sin dependencias ni CDN; Google Fonts es el único host externo | fuentes autoalojadas; CSP cerrada |
 | Idiomas | es en el HTML y en en `i18n.js`, paridad de claves vigilada por `tools/check.mjs` | mecanismo N-ario; pt-BR sólo cuando el producto lo hable |
 
@@ -110,15 +110,23 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 15. **Página «Empezar»** · Contenido. En espera de Benjamin: las guías de instalación son
     documentos internos del repo privado.
 16. ~~**Contraste de todo el texto en pantalla**~~ hecho en #12 · Accesibilidad.
-17. **Reflujo a 320 px y texto espaciado** · Accesibilidad. WCAG 1.4.10 y 1.4.12: a 320 px sin
-    desborde y con interlineado 1,5, espaciado de letras 0,12 em y de palabras 0,16 em sin texto
-    cortado. Comprobar: paso del smoke. Evidencia: sin prueba; a 320 px hoy no desborda.
+17. ~~**Reflujo a 320 px y texto espaciado**~~ hecho en #12 · Accesibilidad.
 18. **La página se lee sin JavaScript** · Accesibilidad. Paso del smoke con JS apagado: todo el
     texto de `#contenido` visible y las cifras con su número. Comprobar: falla si algo queda en
     opacidad 0. Evidencia: medido hoy, 0 de 71 textos ocultos, sin prueba que lo fije.
 19. **Recorrido con teclado** · Accesibilidad. Paso del smoke que tabula toda la página: cada parada
     con indicador de foco visible, dentro de la pantalla y sin trampas. Evidencia: medido hoy, 60
     paradas con indicador, sin prueba que lo fije.
+20. **Ítems de las etapas con fuente** · Fidelidad. `docs/afirmaciones.json` cubre también los
+    `stageN.iM` de `#roadmap`: cada ítem hecho cita su fila de «Qué hace» o su ítem cerrado del
+    panel, y cada no hecho un ID de `quedan`; `producto --check` falla si falta. Evidencia:
+    «Modo de demostración y guía en inglés» (`stage4.i2`) está marcado hecho y nombra el modo demo
+    que el PR #3 quitó de la página; hoy ninguna guarda mira esos ítems.
+21. **Pausar lo que se mueve solo** · Accesibilidad. WCAG 2.2.2: un control visible que detiene la
+    cinta (`.ticker__track`, 48 s en bucle) y las escenas de `<canvas>`, recordado en
+    `localStorage`, además de «reducir movimiento». Comprobar: paso del smoke que lo pulsa y ve la
+    animación quieta. Evidencia: hoy sólo `prefers-reduced-motion` los detiene; no hay control en
+    la página.
 
 ## Calidad: pendientes
 
@@ -384,3 +392,27 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
 - PR: #12
 - **Siguiente:** iteración 16, EXPANSIÓN: reflujo a 320 px y texto espaciado (ítem 17).
+
+### 2026-12-22 · Iteración 16 · EXPANSION · Accesibilidad
+
+- **Reflujo a 320 px y texto espaciado** (hoja de ruta, ítem 17; WCAG 1.4.10 y 1.4.12): escenario
+  nuevo del smoke, celular de 320×640 en español con menos movimiento. Dos pasos: la página
+  recorrida entera no desborda; y con los valores de 1.4.12 inyectados (interlineado 1,5, párrafos
+  2 em, letras 0,12 em, palabras 0,16 em) sigue sin desbordar y ningún texto se corta.
+  `textosCortados()` busca elementos con texto propio que no caben y lo recortan (overflow
+  hidden/clip o «…»); no cuenta lo plegado a propósito (alto o ancho 0, como las pestañas de
+  incidentes cerradas) ni `.sr-only`.
+- **Medido antes, en es y en en, a 320 y 1280 px:** nada cortado ni desbordado; la página ya
+  cumplía. Lo nuevo es la guarda.
+- **Prueba:** sobre una copia con `.hero__lede` en una línea con «…» y un pie de 380 px a 320,
+  los dos pasos fallan («desborda 60 px» y «Brunell convierte las cámara» 1851×26 en 292×26).
+  El smoke pasa de 24 a 29 s.
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: #12
+- **Hoja repuesta** (guarda 2: quedaban 7) con el 20 (ítems de las etapas con fuente) y el 21
+  (pausar la cinta y las escenas, WCAG 2.2.2), los dos con evidencia medida: 9 pendientes. No se
+  llega a 12 porque no hay más con evidencia; medido y ya en regla: orden de encabezados, foco
+  visible, `lang` de ES/EN, escenas que paran fuera de pantalla, cinta quieta con menos
+  movimiento.
+- **Siguiente:** iteración 17, FIDELIDAD: los ítems de las etapas de `#roadmap` contra el producto
+  («Modo de demostración y guía en inglés», marcado hecho, nombra lo que el PR #3 quitó).
