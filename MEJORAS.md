@@ -159,6 +159,8 @@ Lo que necesita a un humano. El loop no lo hace: lo anota acá y en su informe.
 - «Automatically delete head branches» en el repo (`delete_branch_on_merge:false`).
 - «87 % del plan actual» es el % del backlog y baja mientras se siembran ítems (91 → 87 con 460
   cierres más): ¿rotular «del backlog» o quitarlo?
+- Etapa «Estabilidad» (Fase 0 en 7/8, sólo queda `BUG-29-raíz`): ¿«Revisión automática de cada
+  mejora antes de publicarla» se marca hecha ahora que la puerta es la suite local, o se reescribe?
 - Afirmaciones sin fila en «Qué hace» del README del producto: fig2 «7 tipos», `share.text`
   «enlace que vence solo».
 
@@ -201,3 +203,33 @@ escribe nada). El smoke necesita Playwright con Chromium (`PLAYWRIGHT_CHROMIUM_P
   escenarios).
 - PR: #4
 - **Siguiente:** iteración 2, EXPANSIÓN, ítem 1 (prerender por idioma, Descubribilidad).
+
+### 2026-12-22 · Iteración 2 · FIDELIDAD · Fidelidad
+
+Corrida a mano de diez iteraciones pedida por Benjamin (2026-12-22), en una sola rama
+`claude/diez-iteraciones-2026-12-22` y un solo PR en borrador que no se fusiona. La rama varada
+`claude/loop5-2026-12-11` ya trae prerender, fuentes autoalojadas, cabecera con foco y separador de
+miles (sus iteraciones 2 a 5, sin PR): esta corrida no los rehace y numera desde master.
+
+- **Cifras por evento** (`docs/producto.json` tenía 70 días): `--medir` contra el clon de
+  `add_repo` (`BRUNELL_NODE=/home/user/brunell_node`), origin/dev b42a026d7bf8 · v2.15.0;
+  `--aplicar`: 87 % → 85 %, 901 → 1621, «Más de 900» → «Más de 1620», Fase 0 5/8 → 7/8 (62 → 87),
+  «octubre» → «diciembre 2026». Fases 1-3 (5/7, 9/9, 3/5) ya coincidían.
+- **Revisado contra el producto** (README «## Qué hace» y código de origin/dev), se deja igual:
+  cuatro incidentes (merodeo, movimiento súbito, posible caída, altercado: fila «Incidentes de
+  comportamiento»); mapa de calor 24 h / 7 / 30 días (`static/js/modules/heatmap.js`, opciones 24,
+  168 y 720 h); multicámara con recorrido (`src/ai/cross_camera.py`, `CrossCameraTracker`); tres
+  roles (fila «Roles y permisos»); 100 % local (fila «100% local»); bilingüe (fila «Bilingüe»).
+- **Horizonte sin cambios:** «Lectura de patentes» sigue abierto (`MARKET-5`, falta calibrar con
+  patentes reales); sonido y fuego/humo existen como detectores pero no tienen fila en «Qué hace».
+- **Dudoso, a Pendiente de Benjamin:** con Fase 0 en 7/8 sólo queda `BUG-29-raíz`, pero la página
+  marca sin hacer «Revisión automática de cada mejora antes de publicarla» (el CI pasó a local por
+  decisión suya, `REACH-1-bloqueador` cerrado) y «Prueba de funcionamiento continuo de 24 horas»
+  (el soak sigue sin medir).
+- **Prueba arreglada:** el caso «--check ve los desvíos» de `tools/producto.test.mjs` fijaba «la
+  página dice 5 de 8» de la página real y caía al aplicar las cifras; ahora acepta `\d+ de 8`,
+  como ya hacían las otras líneas del mismo caso.
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde (check, test 30/30, producto,
+  loop, smoke 16 pasos).
+- PR: pendiente
+- **Siguiente:** iteración 3, issue #7 (contraste del manifiesto, WCAG 1.4.3).

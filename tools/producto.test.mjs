@@ -136,8 +136,8 @@ test('--check ve los desvíos, --aplicar los corrige, y repetirlo no cambia nada
     assert.equal(r.rc, 1);
     assert.match(r.out, /✗ backlog\.pct data-count: la página dice \d+ \(index\.html:\d+\), medido 82/);
     assert.match(r.out, /✗ backlog\.cerrados texto: la página dice \d+ \(index\.html:\d+\), medido 1234/);
-    assert.match(r.out, /✗ etapa data-fase=0 es: la página dice 5 de 8 objetivos \(index\.html:\d+\), medido 6 de 8 objetivos/);
-    assert.match(r.out, /✗ etapa data-fase=0 en: la página dice 5 of 8 goals \(assets\/js\/i18n\.js:\d+\), medido 6 of 8 goals/);
+    assert.match(r.out, /✗ etapa data-fase=0 es: la página dice \d+ de 8 objetivos \(index\.html:\d+\), medido 6 de 8 objetivos/);
+    assert.match(r.out, /✗ etapa data-fase=0 en: la página dice \d+ of 8 goals \(assets\/js\/i18n\.js:\d+\), medido 6 of 8 goals/);
     assert.match(r.out, /✗ mas-de es: la página dice \d+ \(index\.html:\d+\), medido 1230/);
     assert.match(r.out, /✗ roadmap\.eyebrow es: la página dice Hoja de ruta · \w+ \d{4} \(index\.html:\d+\), medido Hoja de ruta · marzo 2026/);
     assert.match(r.out, /✓ etapa data-fase=2 ← Fase 2 Plataforma: 9 de 9/);
