@@ -1,0 +1,25 @@
+{
+  "fuente": "Tabla «## Qué hace» del README.md de Brunell_Node en origin/dev; `node tools/producto.mjs --medir` guarda sus filas en docs/producto.json (que_hace) y `--check` falla si una afirmación de la página no está aquí o si su fila desaparece. «sin_fila» es una afirmación cierta en el código pero sin fila en el README: va a Pendiente de Benjamin.",
+  "afirmaciones": {
+    "tab1.desc": { "fila": "Incidentes de comportamiento" },
+    "tab2.desc": { "fila": "Incidentes de comportamiento" },
+    "tab3.desc": { "fila": "Incidentes de comportamiento" },
+    "tab4.desc": { "fila": "Incidentes de comportamiento" },
+    "incidents.more": { "sin_fila": "aglomeración y cambio de dirección existen como eventos (src/core/database.py: crowd, direction_change), sin fila propia" },
+    "heat.text": { "fila": "Multi-cámara y mapa de calor" },
+    "multi.text": { "sin_fila": "el recorrido de una persona entre cámaras está en src/ai/cross_camera.py (CrossCameraTracker); la fila «Multi-cámara y mapa de calor» sólo dice vista consolidada" },
+    "track.text": { "fila": "Detección en tiempo real" },
+    "rules.text": { "fila": "Alerta de detección" },
+    "roles.text": { "fila": "Roles y permisos" },
+    "share.text": { "sin_fila": "enlace de clip que vence solo y se puede anular: ya anotado en Pendiente de Benjamin" },
+    "faq1.a": { "fila": "100% local / air-gapped" },
+    "faq2.a": { "fila": "Detección en tiempo real" },
+    "faq3.a": { "fila": "100% local / air-gapped" },
+    "faq5.a": { "fila": "Roles y permisos" },
+    "faq8.a": { "fila": "Reportes" },
+    "faq7.a": { "fila": "Bilingüe" },
+    "fig1": { "fila": "100% local / air-gapped" },
+    "fig2": { "sin_fila": "«7 tipos de comportamiento» sin lista canónica (README: 4 + detección; TIPOS_EVENTO_VALIDOS: 18): ya anotado en Pendiente de Benjamin" },
+    "fig3": { "fila": "Roles y permisos" }
+  }
+}

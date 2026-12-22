@@ -61,7 +61,7 @@ segunda columna a la primera.
 
 | Eje | Hoy | Siguiente |
 | --- | --- | --- |
-| Fidelidad | cifras de `#roadmap` desde el panel del producto (`tools/producto.mjs`); revisión narrativa cada cuatro iteraciones | afirmaciones con fuente (`docs/afirmaciones.json`); «Novedades» desde el ROADMAP del producto |
+| Fidelidad | cifras de `#roadmap` desde el panel del producto (`tools/producto.mjs`); revisión narrativa cada cuatro iteraciones; cada afirmación de incidentes, capacidades, cifras y FAQ con su fila de «## Qué hace» (`docs/afirmaciones.json`, `producto --check`) | «Novedades» desde el ROADMAP del producto |
 | Descubribilidad | una sola página y `404.html` bilingüe; `og:title` y `og:description`; JSON-LD `SoftwareApplication` y `meta robots`; `twitter:card` sin imagen | prerender por idioma con canonical, hreflang, sitemap y robots; imagen Open Graph |
 | Contenido | hero, manifiesto, cómo funciona, incidentes, dashboards, capacidades, privacidad, cifras, hoja de ruta y FAQ | capturas reales del producto; capacidades que la página calla; página «Empezar» |
 | Conversión | botón de demo por `mailto:` sin destinatario | «Última versión» con enlace a Releases y requisitos |
@@ -99,13 +99,11 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
    GitHub Releases; Docker o nativo, GPU opcional, Jetson Orin NX. Comprobar: `producto --check`
    compara el tag. Evidencia: tags v2.4.0…v2.8.0; README «Inicio rápido»; hardware destino del plan
    (2026-10-05).
-6. **Capacidades que la página calla** · Contenido. Zonas de conteo, modo demo, alerta de detección
-   con imagen, PWA instalable, en `#capacidades` o en la FAQ. Comprobar: cada afirmación con su
-   fila de «## Qué hace» en la bitácora. Evidencia: filas del README de `origin/dev`.
-7. **`docs/afirmaciones.json` + `producto.mjs --afirmaciones`** · Fidelidad. Cada afirmación de
-   capacidades, cifras y FAQ cita una fila de «## Qué hace» o un ID cerrado; falla si la fuente
-   desaparece. Comprobar: `--afirmaciones` sale 1 al quitar una fila en una copia. Evidencia: fig2
-   «7 tipos» y `share.text` sin fila hoy.
+6. **Capacidades que la página calla** · Contenido. Zonas de conteo y alerta de detección con
+   imagen, en `#capacidades` o en la FAQ (modo demo y PWA no: el PR #3 los quitó a propósito).
+   Comprobar: cada afirmación nueva en `docs/afirmaciones.json` con su fila; `producto --check`
+   falla sin ella. Evidencia: filas «Zonas» y «Alerta de detección» del README de `origin/dev`.
+7. ~~**`docs/afirmaciones.json` + `producto.mjs --afirmaciones`**~~ hecho en #12 · Fidelidad.
 8. ~~**`404.html`**~~ hecho en #12 · Descubribilidad.
 9. ~~**JSON-LD `SoftwareApplication` + `meta robots`**~~ hecho en #12 · Descubribilidad.
 10. **«Novedades»** · Contenido. Tres ítems en lenguaje simple desde «## Cerrado hace poco» de
@@ -133,7 +131,7 @@ Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquie
 - `--now: 58%` de la línea de tiempo sin regla: derivarlo de las fases.
 - `runCounter` imprime `1000` sin separador cuando los cerrados pasen de 999 (hoy 901).
 - fig2 «7 tipos de comportamiento» sin lista canónica (README: 4 + detección;
-  `TIPOS_EVENTO_VALIDOS`: 11): lo decide FIDELIDAD.
+  `TIPOS_EVENTO_VALIDOS`: 18 al 2026-12-22): lo decide FIDELIDAD.
 - Comprobación «sin traducir» de `tools/check.mjs` como FALLA con excepciones (hoy 6 AVISO
   legítimos).
 - `loop --huerfanas` (ramas `loop/*` sin PR), `producto --diff` (diff del README del producto entre
@@ -159,8 +157,10 @@ Lo que necesita a un humano. El loop no lo hace: lo anota acá y en su informe.
   cierres más): ¿rotular «del backlog» o quitarlo?
 - Etapa «Estabilidad» (Fase 0 en 7/8, sólo queda `BUG-29-raíz`): ¿«Revisión automática de cada
   mejora antes de publicarla» se marca hecha ahora que la puerta es la suite local, o se reescribe?
-- Afirmaciones sin fila en «Qué hace» del README del producto: fig2 «7 tipos», `share.text`
-  «enlace que vence solo».
+- Afirmaciones sin fila en «Qué hace» del README del producto (las lista `producto --check`
+  con «sin fila»): fig2 «7 tipos», `share.text` «enlace que vence solo», `multi.text` (recorrido
+  entre cámaras, `src/ai/cross_camera.py`) e `incidents.more` (aglomeración y cambio de dirección).
+  ¿Se suman filas al README del producto o se reescriben en la página?
 
 ## Cómo validar
 
@@ -171,7 +171,7 @@ bash tools/verificar.sh --en-curso      # acepta «PR: pendiente» en la última
 node tools/check.mjs                    # sintaxis, claves es/en, anclas, ids, alt, rutas y hosts externos
 node --test tools/*.test.mjs            # pruebas de las herramientas (tools/*.test.mjs)
 node tools/producto.mjs --medir         # panel de Brunell_Node → docs/producto.json (necesita el checkout o red)
-node tools/producto.mjs --check         # la página contra docs/producto.json (sin red)
+node tools/producto.mjs --check         # cifras y afirmaciones (docs/afirmaciones.json) contra docs/producto.json (sin red)
 node tools/producto.mjs --aplicar       # corrige los literales de #roadmap e i18n.js
 node tools/loop.mjs --siguiente         # N, modo, ítem y rama de la próxima iteración
 node tools/loop.mjs --check             # guardas de este archivo, docs/ROUTINE.md y docs/producto.json
@@ -309,3 +309,24 @@ miles (sus iteraciones 2 a 5, sin PR): esta corrida no los rehace y numera desde
 - PR: #12
 - **Siguiente:** iteración 8, «Última versión» y requisitos (hoja de ruta, ítem 5), si la fuente
   alcanza; si no, capacidades que la página calla (ítem 6).
+
+### 2026-12-22 · Iteración 8 · FIDELIDAD · Fidelidad
+
+- **Afirmaciones con fuente** (hoja de ruta, ítem 7, hecho dentro de `--check` en vez de un modo
+  aparte, así entra en la puerta): `--medir` guarda en `docs/producto.json` (`que_hace`) los
+  títulos de la tabla «## Qué hace» del README del producto (hoy 12 filas); `docs/afirmaciones.json`
+  asigna a cada afirmación de `#incidentes`, `#capacidades`, `#preguntas` y `.figures` (claves
+  `*.desc`, `*.text`, `*.a`, `*.more`, `figN`) su fila o un `sin_fila` con el motivo. `--check`
+  falla si una afirmación de la página no tiene entrada, si una entrada ya no está en la página o
+  si su fila desapareció del producto; un JSON sin `que_hace` pide medir (2).
+- Hoy: 16 con fila y 4 sin fila (fig2, `share.text`, `multi.text`, `incidents.more`), a Pendiente
+  de Benjamin.
+- **Ítem 6 corregido:** el modo demo y la PWA salen de él; el PR #3 de Benjamin los quitó a
+  propósito («Brunell necesita cámaras para funcionar»; «todas las menciones al celular»).
+- **Prueba:** caso nuevo en `tools/producto.test.mjs` (fila que desaparece, afirmación sin fuente,
+  fuente huérfana, JSON viejo); el producto de mentira trae ahora una tabla «## Qué hace». Sin el
+  cambio en `producto.mjs` el caso falla.
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde (test 32/32).
+- PR: #12
+- **Siguiente:** iteración 9, capacidades que la página calla (ítem 6): zonas de conteo y alerta
+  de detección, con su fila en `docs/afirmaciones.json`.

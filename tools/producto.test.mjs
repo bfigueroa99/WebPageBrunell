@@ -28,6 +28,11 @@ const PANEL = [
   'Ritmo: 12 iteraciones',
 ].join('\n');
 
+// Filas de «## Qué hace» que citan las afirmaciones de la página real (docs/afirmaciones.json).
+const FILAS = ['Detección en tiempo real', 'Incidentes de comportamiento', 'Alerta de detección', 'Zonas',
+  'Multi-cámara y mapa de calor', 'Reportes', 'Roles y permisos', '100% local / air-gapped', 'Bilingüe'];
+const README = `# Brunell\n\n## Qué hace\n\n| | |\n|---|---|\n${FILAS.map((f) => `| **${f}** | … |`).join('\n')}\n\n## Inicio rápido\n\n| **No es fila** | … |\n`;
+
 const envGit = { ...process.env, GIT_AUTHOR_DATE: FECHA, GIT_COMMITTER_DATE: FECHA, GIT_AUTHOR_NAME: 'prueba', GIT_AUTHOR_EMAIL: 'prueba@localhost', GIT_COMMITTER_NAME: 'prueba', GIT_COMMITTER_EMAIL: 'prueba@localhost' };
 
 /** Repo `src` con rama dev, cinco archivos del panel y tags, más un clon `checkout` con origin/dev. */
@@ -35,7 +40,7 @@ function productoFalso(base) {
   const src = join(base, 'src');
   mkdirSync(join(src, 'docs'), { recursive: true });
   mkdirSync(join(src, 'scripts'));
-  writeFileSync(join(src, 'README.md'), '# Brunell\n\n## Qué hace\n');
+  writeFileSync(join(src, 'README.md'), README);
   writeFileSync(join(src, 'docs', 'PRODUCT_LOOP.md'), '# loop\n');
   writeFileSync(join(src, 'docs', 'PRODUCT_LOOP_ARCHIVE.md'), '# archivo\n');
   writeFileSync(join(src, 'docs', 'ROADMAP.md'), '# roadmap\n');
@@ -57,11 +62,11 @@ function productoFalso(base) {
   return { checkout, sha };
 }
 
-/** Copia del sitio real (index.html + assets) para que --aplicar escriba ahí. */
+/** Copia del sitio real (index.html, assets y docs/afirmaciones.json) para que --aplicar escriba ahí. */
 function sitio(base) {
   const dir = join(base, 'sitio');
   mkdirSync(dir);
-  for (const f of ['index.html', 'assets']) cpSync(join(raiz, f), join(dir, f), { recursive: true });
+  for (const f of ['index.html', 'assets', 'docs/afirmaciones.json']) cpSync(join(raiz, f), join(dir, f), { recursive: true });
   return dir;
 }
 
@@ -196,5 +201,40 @@ test('un JSON de 8 días obliga a medir de nuevo (salida 2)', async () => {
     rmSync(ruta);
     assert.equal(correr(sitio, '--check').rc, 2);
     assert.equal(correr(sitio, '--aplicar').rc, 2);
+  });
+});
+
+test('--medir guarda las filas de «## Qué hace»; --check exige fuente para cada afirmación', async () => {
+  await conEntorno(({ sitio, checkout }) => {
+    assert.equal(correr(sitio, '--medir', '--brunell', checkout, '--sin-red').rc, 0);
+    const j = JSON.parse(readFileSync(join(sitio, 'docs', 'producto.json'), 'utf8'));
+    assert.deepEqual(j.que_hace, FILAS);
+    assert.equal(correr(sitio, '--aplicar').rc, 0);
+    let r = correr(sitio, '--check');
+    assert.equal(r.rc, 0, r.out);
+    assert.match(r.out, /^afirmaciones: \d+ con fila, \d+ sin fila \(Pendiente de Benjamin\)$/m);
+
+    // La fila desaparece del README del producto.
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, que_hace: FILAS.filter((f) => f !== 'Reportes') }));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ afirmación faq8\.a: la fila «Reportes» ya no está en «## Qué hace» del producto$/m);
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify(j));
+
+    // Una afirmación nueva sin fuente, y una fuente de algo que la página ya no dice.
+    const html = join(sitio, 'index.html');
+    const original = readFileSync(html, 'utf8');
+    writeFileSync(html, original.replace('data-i18n="faq7.a"', 'data-i18n="faq9.a"'));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ afirmación faq9\.a \(index\.html:\d+\) sin fuente en docs\/afirmaciones\.json$/m);
+    assert.match(r.out, /^✗ afirmación faq7\.a en docs\/afirmaciones\.json ya no está en la página$/m);
+
+    // Un producto.json de antes, sin que_hace, obliga a medir.
+    const { que_hace: _, ...viejo } = j;
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify(viejo));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 2);
+    assert.match(r.err, /FALLO: corré --medir \(docs\/producto\.json incompleto\)/);
   });
 });

@@ -1,5 +1,5 @@
 {
-  "medido_en": "2026-12-22T00:59:46Z",
+  "medido_en": "2026-12-22T01:17:26Z",
   "commit_dev": "b42a026d7bf8",
   "fecha_dev": "2026-12-22",
   "origen": "checkout",
@@ -11,5 +11,19 @@
     "3": { "nombre": "Distribución", "hechos": 3, "total": 5, "pct": 60, "quedan": ["REACH-2", "REACH-3"] }
   },
   "release": "v2.15.0",
+  "que_hace": [
+    "Detección en tiempo real",
+    "Conos, barreras y más (opcional)",
+    "Incidentes de comportamiento",
+    "Alerta de detección",
+    "Zonas",
+    "Multi-cámara y mapa de calor",
+    "Reportes",
+    "Roles y permisos",
+    "100% local / air-gapped",
+    "PWA instalable",
+    "Bilingüe",
+    "Modo demo"
+  ],
   "manual": { "rsum.3": "3× = meta M1 del plan (8→24 cámaras)", "--now": "58 % a mano", "li.done": "narrativa, la revisa FIDELIDAD" }
 }
