@@ -144,6 +144,24 @@ const desborde = (page) => page.evaluate(() => document.documentElement.scrollWi
 const contadoresListos = (page, sel = '[data-count]') => page.waitForFunction(
   (s) => Array.from(document.querySelectorAll(s)).every((el) => el.textContent === el.dataset.count + (el.dataset.suffix || '')),
   sel, { timeout: 5000 });
+/** Contraste WCAG más bajo entre los elementos de `sel` (o `null` si no hay): mezcla el color del
+    texto con el primer fondo opaco hacia arriba, o con el de body. */
+const contrasteMinimo = (page, sel) => page.evaluate((s) => {
+  const rgba = (c) => { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m[3] ?? 1 }; };
+  const lum = ({ r, g, b }) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
+    .reduce((acc, v, i) => acc + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const fondo = (el) => {
+    for (let e = el; e; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor); if (c.a === 1) return c; }
+    return rgba(getComputedStyle(document.body).backgroundColor);
+  };
+  const ratios = Array.from(document.querySelectorAll(s)).map((el) => {
+    const f = rgba(getComputedStyle(el).color), b = fondo(el.parentElement);
+    const mezcla = { r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a) };
+    const [l1, l2] = [lum(mezcla), lum(b)].sort((x, y) => y - x);
+    return (l1 + 0.05) / (l2 + 0.05);
+  });
+  return ratios.length ? Math.min(...ratios) : null;
+}, sel);
 const centrar = (page, sel) => page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), sel);
 
 const escritorio = { viewport: { width: 1280, height: 800 } };
@@ -157,6 +175,11 @@ console.log('Escritorio 1280×800, ?lang=es');
     await page.waitForLoadState('load');
   });
   await step(page, 'escritorio es: la intro termina y se retira', () => esperaIntro(page));
+  await step(page, 'escritorio es: el manifiesto se lee sin iluminar (≥ 4,5:1)', async () => {
+    const r = await contrasteMinimo(page, '.manifesto__text .w:not(.is-lit)');
+    if (r === null) throw new Error('no hay palabras apagadas en .manifesto__text');
+    if (r < 4.5) throw new Error(`contraste ${r.toFixed(2)}:1`);
+  });
   await step(page, 'escritorio es: título e idioma', async () => {
     const title = await page.title();
     if (!title.includes('Cámaras')) throw new Error(`el título es «${title}»`);

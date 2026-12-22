@@ -231,5 +231,18 @@ miles (sus iteraciones 2 a 5, sin PR): esta corrida no los rehace y numera desde
   como ya hacían las otras líneas del mismo caso.
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde (check, test 30/30, producto,
   loop, smoke 16 pasos).
-- PR: pendiente
+- PR: #12
 - **Siguiente:** iteración 3, issue #7 (contraste del manifiesto, WCAG 1.4.3).
+
+### 2026-12-22 · Iteración 3 · CALIDAD · Accesibilidad
+
+- **Issue #7 (WEB-2, WCAG 1.4.3):** las palabras del manifiesto sin iluminar pasan de
+  `rgba(238,241,239,.14)` (1,47:1 sobre `--bg`) a `.55` (5,5:1). El brillo al bajar sigue como
+  énfasis; quien llega por ancla, imprime o baja rápido ya lee el párrafo.
+- **Prueba:** paso del smoke «el manifiesto se lee sin iluminar (≥ 4,5:1)» con
+  `contrasteMinimo()` (mezcla el color con el primer fondo opaco). Sin el cambio falla con
+  «contraste 1.47:1».
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde; captura a 1440 px del
+  manifiesto a medio iluminar.
+- PR: #12
+- **Siguiente:** iteración 4, issue #8 (nombre accesible de la marca y de ES/EN, WCAG 2.5.3).

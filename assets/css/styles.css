@@ -600,7 +600,8 @@ main, .footer { transition: opacity 0.2s ease; }
   max-width: 19ch;
   text-wrap: balance;
 }
-.js .manifesto__text .w { color: rgba(238, 241, 239, 0.14); transition: color 0.5s var(--ease); }
+/* Apagada se lee igual (≥ 4,5:1 sobre --bg, issue #7): el brillo es énfasis, no condición para leer. */
+.js .manifesto__text .w { color: rgba(238, 241, 239, 0.55); transition: color 0.5s var(--ease); }
 .js .manifesto__text .w.is-lit { color: var(--fg); }
 
 /* ---------- Historia (scroll fijado) ---------- */
