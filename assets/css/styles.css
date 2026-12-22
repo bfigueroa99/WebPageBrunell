@@ -801,7 +801,7 @@ main, .footer { transition: opacity 0.2s ease; }
   font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(238, 241, 239, 0.45);
+  color: rgba(238, 241, 239, 0.55);   /* ≥ 4,5:1 a 10 px sobre la maqueta (con .45 era 4,12:1) */
 }
 
 /* ---------- Capacidades (bento) ---------- */

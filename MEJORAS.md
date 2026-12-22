@@ -65,7 +65,7 @@ segunda columna a la primera.
 | Descubribilidad | una sola página y `404.html` bilingüe; `og:title` y `og:description`; JSON-LD `SoftwareApplication` y `meta robots`; tarjeta Open Graph con imagen de 1200×630 (`tools/og.mjs`) y `og:url` provisional | prerender por idioma con canonical, hreflang, sitemap y robots |
 | Contenido | hero, manifiesto, cómo funciona, incidentes, dashboards, capacidades, privacidad, cifras, hoja de ruta y FAQ (con zonas de conteo y alerta de detección); cada fila de «Qué hace» dicha o callada a propósito | capturas reales del producto; página «Empezar» |
 | Conversión | botón de demo por `mailto:` sin destinatario | «Última versión» con enlace a Releases y requisitos |
-| Accesibilidad | saltar al contenido, pestañas con flechas, `<details>` nativo, menos movimiento respetado; contraste del manifiesto y del titular en el celular, nombres accesibles y objetivos ≥ 24 px medidos por el smoke; hoja de impresión | línea base medida (`smoke --medir`) |
+| Accesibilidad | saltar al contenido, pestañas con flechas, `<details>` nativo, menos movimiento respetado; contraste de todo el texto sobre fondo sólido (es y en, escritorio y celular), del manifiesto y del titular en el celular, nombres accesibles y objetivos ≥ 24 px medidos por el smoke; hoja de impresión | línea base medida (`smoke --medir`) |
 | Rendimiento y privacidad | sin dependencias ni CDN; Google Fonts es el único host externo | fuentes autoalojadas; CSP cerrada |
 | Idiomas | es en el HTML y en en `i18n.js`, paridad de claves vigilada por `tools/check.mjs` | mecanismo N-ario; pt-BR sólo cuando el producto lo hable |
 
@@ -109,11 +109,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
     `origin/dev`) o Benjamin lo pida; primero el mecanismo N-ario. Evidencia: el producto es es/en.
 15. **Página «Empezar»** · Contenido. En espera de Benjamin: las guías de instalación son
     documentos internos del repo privado.
-16. **Contraste de todo el texto en pantalla** · Accesibilidad. Paso del smoke que mide cada texto
-    visible de `#contenido` sobre fondo sólido, en es y en en, a 1440 y 390 px (≥ 4,5:1; ≥ 3:1 el
-    grande). Comprobar: falla si un texto baja. Evidencia: medido hoy, «Simulación ilustrativa»
-    (`.incidents__note`, 10 px) queda en 4,12:1; sólo el manifiesto, el titular y la impresión
-    tienen prueba.
+16. ~~**Contraste de todo el texto en pantalla**~~ hecho en #12 · Accesibilidad.
 17. **Reflujo a 320 px y texto espaciado** · Accesibilidad. WCAG 1.4.10 y 1.4.12: a 320 px sin
     desborde y con interlineado 1,5, espaciado de letras 0,12 em y de palabras 0,16 em sin texto
     cortado. Comprobar: paso del smoke. Evidencia: sin prueba; a 320 px hoy no desborda.
@@ -347,3 +343,23 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - PR: #12
 - **Siguiente:** iteración 14, EXPANSIÓN: contraste de todo el texto (ítem 16, Accesibilidad;
   los ítems 1 y 2 están en loop5, 11 es del mismo eje).
+
+### 2026-12-22 · Iteración 14 · EXPANSION · Accesibilidad
+
+- **Contraste de todo el texto en pantalla** (hoja de ruta, ítem 16; el 1 y el 2 están en loop5,
+  el 11 es del mismo eje pero el 16 trae una falla medida): `textosBajoContraste()` del smoke
+  recorre cada texto visible de `#contenido`, suma la opacidad de los ancestros, lo mezcla con el
+  primer fondo opaco y exige 4,5:1 (3:1 si es grande, WCAG 1.4.3). Salta lo que está en
+  `aria-hidden` y lo que tiene una imagen o un degradé detrás (escenas, botones), que ya miden
+  `fondoP95` y el paso del titular. Dos pasos: escritorio en español (antes de cambiar de idioma)
+  y celular en inglés, después de `recorrer()`, que baja la página dentro del navegador cuadro a
+  cuadro para revelar las secciones y vuelve a donde estaba.
+- **Arreglo:** «Simulación ilustrativa» (`.incidents__note`, 10 px) pasa de opacidad .45 (4,12:1)
+  a .55. Era el único texto bajo el mínimo; en el celular la nota no se muestra.
+- **Prueba:** sin el arreglo, el paso falla con «Simulación ilustrativa» 4.12:1 a 10 px.
+  El smoke pasa de 22 a 24 s (la primera versión, que bajaba con un `evaluate` por pantalla,
+  tardaba 50 s).
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: #12
+- **Siguiente:** iteración 15, CALIDAD: el primer pendiente de «Calidad: pendientes» (la cabecera
+  que se oculta con el selector de idioma, issue #9) salvo que lo cubra loop5; si no, el siguiente.

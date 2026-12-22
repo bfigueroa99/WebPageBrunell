@@ -165,6 +165,59 @@ const contrasteMinimo = (page, sel) => page.evaluate((s) => {
   });
   return ratios.length ? Math.min(...ratios) : null;
 }, sel);
+/** Textos visibles de `#contenido` bajo el contraste de WCAG 1.4.3 (4,5:1; 3:1 si es grande: ≥ 24 px,
+    o ≥ 18,66 px en negrita). Cuenta la opacidad de los ancestros y mezcla con el primer fondo opaco;
+    salta lo que está en aria-hidden y lo que tiene una imagen o un degradé detrás (las escenas y
+    los botones: eso lo miden `fondoP95` y el paso del titular). */
+const textosBajoContraste = (page) => page.evaluate(() => {
+  const rgba = (c) => { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m[3] ?? 1 }; };
+  const lum = ({ r, g, b }) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
+    .reduce((acc, v, i) => acc + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const fondo = (el) => {
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      if (s.backgroundImage !== 'none') return null;
+      const c = rgba(s.backgroundColor);
+      if (c.a === 1) return c;
+    }
+    return rgba(getComputedStyle(document.body).backgroundColor);
+  };
+  const malos = [];
+  const vistos = new Set();
+  const w = document.createTreeWalker(document.querySelector('#contenido'), NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) {
+    const el = w.currentNode.parentElement;
+    if (!w.currentNode.textContent.trim() || vistos.has(el)) continue;
+    vistos.add(el);
+    const s = getComputedStyle(el);
+    if (el.closest('[aria-hidden="true"]') || s.visibility === 'hidden' || !el.getClientRects().length) continue;
+    let op = 1;
+    for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity;
+    if (op < 0.05) continue;
+    const bg = fondo(el);
+    if (!bg) continue;
+    const f = rgba(s.color), a = f.a * op;
+    const m = { r: f.r * a + bg.r * (1 - a), g: f.g * a + bg.g * (1 - a), b: f.b * a + bg.b * (1 - a) };
+    const [l1, l2] = [lum(m), lum(bg)].sort((x, y) => y - x);
+    const r = (l1 + 0.05) / (l2 + 0.05);
+    const px = parseFloat(s.fontSize);
+    const minimo = px >= 24 || (px >= 18.66 && +s.fontWeight >= 700) ? 3 : 4.5;
+    if (r < minimo) malos.push(`«${w.currentNode.textContent.trim().slice(0, 30)}» ${r.toFixed(2)}:1 a ${px} px (mín. ${minimo})`);
+  }
+  return malos;
+});
+/** Baja la página de a una pantalla para que se revele todo lo que tiene data-reveal y vuelve a
+    la posición de antes (la cabecera se oculta al bajar y los pasos siguientes la usan). */
+async function recorrer(page) {
+  const antes = await page.evaluate(async () => {
+    const y0 = scrollY;
+    const cuadro = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+    for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.8) { window.scrollTo({ top: y, behavior: 'instant' }); await cuadro(); }
+    return y0;
+  });
+  await page.waitForTimeout(1200);
+  return async () => { await page.evaluate((v) => window.scrollTo({ top: v, behavior: 'instant' }), antes); await page.waitForTimeout(600); };
+}
 /** Controles con aria-label cuyo nombre no empieza por su texto visible (WCAG 2.5.3, issue #8):
     quien navega por voz dice lo que ve. El texto visible ignora lo que tiene aria-hidden. */
 const nombresQueNoCalzan = (page) => page.evaluate(() => {
@@ -278,6 +331,12 @@ console.log('Escritorio 1280×800, ?lang=es');
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForFunction(() => !document.querySelector('.header').classList.contains('is-hidden'), null, { timeout: 5000 });
   });
+  await step(page, 'escritorio es: todo el texto se lee (≥ 4,5:1, el grande ≥ 3:1)', async () => {
+    const volver = await recorrer(page);
+    const malos = await textosBajoContraste(page);
+    await volver();
+    if (malos.length) throw new Error(malos.join(' · '));
+  });
   await step(page, 'escritorio es: cambio a inglés', async () => {
     await page.locator('.lang [data-lang="en"]').click();
     await page.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 5000 });
@@ -326,6 +385,12 @@ console.log('Celular 390×844, ?lang=en');
     await page.waitForTimeout(1500);   // las secciones se revelan al entrar en pantalla
     const d = await desborde(page);
     if (d > 0) throw new Error(`desborda ${d} px`);
+  });
+  await step(page, 'celular en: todo el texto se lee (≥ 4,5:1, el grande ≥ 3:1)', async () => {
+    const volver = await recorrer(page);
+    const malos = await textosBajoContraste(page);
+    await volver();
+    if (malos.length) throw new Error(malos.join(' · '));
   });
   await page.context().close();
 }
