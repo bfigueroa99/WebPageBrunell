@@ -49,7 +49,10 @@ function serve() {
       const body = await readFile(file);
       res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' }).end(body);
     } catch {
-      res.writeHead(404).end();
+      // Como GitHub Pages: una ruta que no existe recibe 404.html, si lo hay.
+      const pagina404 = await readFile(join(raiz, '404.html')).catch(() => null);
+      if (pagina404) res.writeHead(404, { 'content-type': MIME['.html'] }).end(pagina404);
+      else res.writeHead(404).end();
     }
   });
   return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok(server)));
@@ -328,6 +331,45 @@ console.log('Celular 390×844, ?lang=es, menos movimiento');
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const d = await desborde(page);
     if (d > 0) throw new Error(`desborda ${d} px`);
+  });
+  await page.context().close();
+}
+
+console.log('Celular 390×844, una ruta que no existe');
+{
+  const page = await abrir({ ...celular, locale: 'es-CL' });
+  await step(page, '404: la ruta /no/existe/ muestra la página propia', async () => {
+    const antes = page.errors.length;
+    const r = await page.goto(`${base}/no/existe/`);
+    if (r.status() !== 404) throw new Error(`estado ${r.status()}`);
+    // Chromium anota en consola el 404 del propio documento: ése es el esperado, no otro.
+    const del404 = page.errors.slice(antes).filter((e) => /status of 404/.test(e));
+    if (del404.length === 1) page.errors.splice(page.errors.indexOf(del404[0]), 1);
+    const title = await page.title();
+    if (!title.includes('no encontrada')) throw new Error(`el título es «${title}»`);
+    const href = await page.locator('main [data-inicio]').getAttribute('href');
+    if (href !== '/?lang=es') throw new Error(`«Volver al inicio» apunta a ${href}`);
+  });
+  await step(page, '404: cambia a inglés y el inicio lo recuerda', async () => {
+    await page.locator('.lang [data-lang="en"]').click();
+    const r = await page.evaluate(() => ({
+      title: document.title,
+      h1: document.querySelector('h1').innerText.trim(),
+      href: document.querySelector('main [data-inicio]').getAttribute('href'),
+      guardado: (() => { try { return localStorage.getItem('bn-lang'); } catch { return null; } })(),
+    }));
+    if (r.title !== 'Page not found · Brunell') throw new Error(`el título es «${r.title}»`);
+    if (r.h1 !== 'This page doesn’t exist.') throw new Error(`el h1 visible es «${r.h1}»`);
+    if (r.href !== '/?lang=en') throw new Error(`«Back» apunta a ${r.href}`);
+    if (r.guardado !== 'en') throw new Error(`localStorage bn-lang = ${r.guardado}`);
+  });
+  await step(page, '404: sin desborde, controles de ≥ 24 px y nombres que calzan', async () => {
+    const d = await desborde(page);
+    if (d > 0) throw new Error(`desborda ${d} px`);
+    const chicos = await objetivosChicos(page);
+    if (chicos.length) throw new Error(chicos.join(' · '));
+    const malos = await nombresQueNoCalzan(page);
+    if (malos.length) throw new Error(malos.join(' · '));
   });
   await page.context().close();
 }

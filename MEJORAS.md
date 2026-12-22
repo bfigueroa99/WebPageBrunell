@@ -62,7 +62,7 @@ segunda columna a la primera.
 | Eje | Hoy | Siguiente |
 | --- | --- | --- |
 | Fidelidad | cifras de `#roadmap` desde el panel del producto (`tools/producto.mjs`); revisión narrativa cada cuatro iteraciones | afirmaciones con fuente (`docs/afirmaciones.json`); «Novedades» desde el ROADMAP del producto |
-| Descubribilidad | una sola página; `og:title` y `og:description`; `twitter:card` sin imagen | prerender por idioma con canonical, hreflang, sitemap y robots; imagen Open Graph; JSON-LD; `404.html` |
+| Descubribilidad | una sola página y `404.html` bilingüe; `og:title` y `og:description`; `twitter:card` sin imagen | prerender por idioma con canonical, hreflang, sitemap y robots; imagen Open Graph; JSON-LD |
 | Contenido | hero, manifiesto, cómo funciona, incidentes, dashboards, capacidades, privacidad, cifras, hoja de ruta y FAQ | capturas reales del producto; capacidades que la página calla; página «Empezar» |
 | Conversión | botón de demo por `mailto:` sin destinatario | «Última versión» con enlace a Releases y requisitos |
 | Accesibilidad | saltar al contenido, pestañas con flechas, `<details>` nativo, menos movimiento respetado | línea base medida (`smoke --medir`); hoja de estilos de impresión |
@@ -106,8 +106,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
    capacidades, cifras y FAQ cita una fila de «## Qué hace» o un ID cerrado; falla si la fuente
    desaparece. Comprobar: `--afirmaciones` sale 1 al quitar una fila en una copia. Evidencia: fig2
    «7 tipos» y `share.text` sin fila hoy.
-8. **`404.html`** · Descubribilidad. Con la paleta y el menú, bilingüe. Comprobar:
-   `tools/check.mjs` la recorre; el smoke la abre. Evidencia: no existe.
+8. ~~**`404.html`**~~ hecho en #12 · Descubribilidad.
 9. **JSON-LD `SoftwareApplication` + `meta robots`** · Descubribilidad. Comprobar:
    `tools/check.mjs` valida el JSON. Evidencia: 0 datos estructurados.
 10. **«Novedades»** · Contenido. Tres ítems en lenguaje simple desde «## Cerrado hace poco» de
@@ -276,3 +275,21 @@ miles (sus iteraciones 2 a 5, sin PR): esta corrida no los rehace y numera desde
 - PR: #12
 - **Siguiente:** iteración 6, EXPANSIÓN: `404.html` (hoja de ruta, ítem 8; los ítems 1 y 2 están
   en la rama varada `claude/loop5-2026-12-11`).
+
+### 2026-12-22 · Iteración 6 · EXPANSION · Descubribilidad
+
+- **`404.html`** (hoja de ruta, ítem 8; los ítems 1 y 2 ya están en la rama varada
+  `claude/loop5-2026-12-11`, así que no se rehacen): bilingüe con el selector ES/EN y la misma
+  regla de idioma que `index.html` (`?lang=`, `bn-lang`, navegador); paleta y marca de la página,
+  `noindex`. Como Pages la sirve en cualquier ruta (también `/a/b/c`), no carga nada por ruta
+  relativa: estilos e ícono en línea, sin Google Fonts, y «Volver al inicio» calcula la raíz
+  (`/<repo>/` en github.io, `/` en otro host) con `./` como respaldo sin JavaScript.
+- **Prueba:** el servidor del smoke responde como Pages (404 con `404.html`) y tres pasos abren
+  `/no/existe/` en el celular: título y enlace al inicio, cambio a inglés que recuerda el idioma,
+  sin desborde, controles ≥ 24 px y nombres accesibles que calzan. Sin el archivo fallan.
+  `tools/check.mjs` ya la recorre (2 html).
+- Revisión aparte: axe-core 4.10.3 en `/no/existe/` a 1440 y 390 px, 0 violaciones; capturas en
+  es (390 px) y en (1440 px).
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: #12
+- **Siguiente:** iteración 7, meta description y JSON-LD (hoja de ruta, ítem 9).
