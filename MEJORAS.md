@@ -65,7 +65,7 @@ segunda columna a la primera.
 | Descubribilidad | una sola página y `404.html` bilingüe; `og:title` y `og:description`; JSON-LD `SoftwareApplication` y `meta robots`; `twitter:card` sin imagen | prerender por idioma con canonical, hreflang, sitemap y robots; imagen Open Graph |
 | Contenido | hero, manifiesto, cómo funciona, incidentes, dashboards, capacidades, privacidad, cifras, hoja de ruta y FAQ (con zonas de conteo y alerta de detección); cada fila de «Qué hace» dicha o callada a propósito | capturas reales del producto; página «Empezar» |
 | Conversión | botón de demo por `mailto:` sin destinatario | «Última versión» con enlace a Releases y requisitos |
-| Accesibilidad | saltar al contenido, pestañas con flechas, `<details>` nativo, menos movimiento respetado | línea base medida (`smoke --medir`); hoja de estilos de impresión |
+| Accesibilidad | saltar al contenido, pestañas con flechas, `<details>` nativo, menos movimiento respetado; contraste del manifiesto y del titular en el celular, nombres accesibles y objetivos ≥ 24 px medidos por el smoke; hoja de impresión | línea base medida (`smoke --medir`) |
 | Rendimiento y privacidad | sin dependencias ni CDN; Google Fonts es el único host externo | fuentes autoalojadas; CSP cerrada |
 | Idiomas | es en el HTML y en en `i18n.js`, paridad de claves vigilada por `tools/check.mjs` | mecanismo N-ario; pt-BR sólo cuando el producto lo hable |
 
@@ -109,8 +109,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 11. **`smoke --medir` + `docs/linea_base.json`** · Accesibilidad. Peso, img sin alt, targets
     < 44 px, contraste sobre fondo sólido, trinquete direccional. Comprobar: sale 1 si empeora.
     Evidencia: sin línea base hoy.
-12. **Hoja de estilos de impresión** · Accesibilidad. Comprobar: smoke con `media: 'print'` sin
-    desborde. Evidencia: no existe.
+12. ~~**Hoja de estilos de impresión**~~ hecho en #12 · Accesibilidad.
 13. **CSP cerrada** por `<meta http-equiv>` · Rendimiento y privacidad. Después del ítem 2.
     Comprobar: smoke sin errores de CSP en consola. Evidencia: no existe.
 14. **Portugués (pt-BR)** · Idiomas. Sólo cuando Brunell_Node lo hable (`static/js/i18n.js` de
@@ -365,3 +364,24 @@ miles (sus iteraciones 2 a 5, sin PR): esta corrida no los rehace y numera desde
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
 - PR: #12
 - **Siguiente:** iteración 11, hoja de estilos de impresión (hoja de ruta, ítem 12).
+
+### 2026-12-22 · Iteración 11 · EXPANSION · Accesibilidad
+
+- **Hoja de estilos de impresión** (hoja de ruta, ítem 12): antes, imprimir daba 18 hojas negras
+  y un PDF de 171 MB (escenas y grano a página completa), con la cabecera y «Saltar al contenido»
+  repetidos en cada hoja, hojas vacías por las secciones fijadas al scroll y la FAQ cerrada.
+  Ahora `@media print` en `styles.css`: papel blanco y tinta `#111`; fuera escenas, maquetas, HUD,
+  cabecera, botones y todo lo `aria-hidden`; manifiesto e historia en flujo normal (el manifiesto
+  imprime su copia legible); cortes que no parten tarjetas ni preguntas. `main.js` abre las
+  preguntas en `beforeprint` y las devuelve a su estado en `afterprint`. Resultado: 11 hojas A4,
+  157 KB.
+- **Prueba:** dos pasos del smoke: PDF A4 de ≤ 14 hojas y < 5 MB; con `media: print` y
+  `beforeprint`, fondo blanco, sin cabecera ni escenas, preguntas abiertas, manifiesto impreso,
+  contraste ≥ 4,5:1 en todo el texto de `#contenido`, y las preguntas vuelven a cerrarse después.
+  Sin el cambio fallan con «18 hojas» y «fondo rgb(22, 22, 22)».
+- Revisado a ojo: hoja de contactos de las 11 hojas y la primera a 60 ppp.
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: #12
+- **Siguiente:** fin de la corrida de diez. La próxima iteración del loop numera desde lo que se
+  fusione en master; si Benjamin rescata `claude/loop5-2026-12-11`, su numeración choca con ésta
+  (las dos usan 2 a 5) y una de las dos se renumera al fusionar.

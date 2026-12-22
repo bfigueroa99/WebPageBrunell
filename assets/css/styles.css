@@ -1236,3 +1236,39 @@ main, .footer { transition: opacity 0.2s ease; }
   .js .monitor .feed { clip-path: none; }
   .step { filter: none; }
 }
+
+/* ---------- Impresión ---------- */
+/* Papel blanco y tinta oscura; fuera lo decorativo (escenas, maquetas, HUD) y lo que sólo sirve en
+   pantalla (cabecera fija, menú, salto al contenido). Las secciones fijadas al scroll vuelven al
+   flujo normal y las preguntas se abren antes de imprimir (main.js, beforeprint). */
+@media print {
+  @page { margin: 16mm 14mm; }
+  html, body { background: #fff !important; }
+  *, *::before, *::after {
+    color: #111 !important;
+    -webkit-text-fill-color: currentColor !important;
+    background: transparent !important;
+    border-color: #ccc !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    filter: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  [aria-hidden="true"], canvas, .header, .skip-link, .hero__media, .dash, .dtabs, .incidents__screen,
+  .footer__nav, .footer__brand, .btn, .card__visual { display: none !important; }
+  .card { min-height: 0 !important; grid-row: auto !important; }
+
+  .hero, .manifesto, .story__track { min-height: 0 !important; height: auto !important; }
+  .hero { display: block; padding-top: 0; }
+  .manifesto__sticky, .story__sticky { position: static !important; height: auto !important; display: block !important; padding: 0 var(--pad) !important; }
+  .manifesto__text .sr-only { position: static !important; width: auto !important; height: auto !important; margin: 0 !important; overflow: visible !important; clip: auto !important; clip-path: none !important; white-space: normal !important; }
+  .story__steps { min-height: 0 !important; }
+  .step { position: static !important; opacity: 1 !important; transform: none !important; margin-bottom: 14px; }
+  [data-reveal], .hero__title .line > span { opacity: 1 !important; transform: none !important; }
+  section { padding-top: 28px !important; padding-bottom: 28px !important; }
+  .section-title, .hero__title, .manifesto__text, .cta__title { font-size: 26pt !important; line-height: 1.1 !important; }
+
+  h2, h3, summary { break-after: avoid; }
+  details, .card, .stage, .itab, .figure, li { break-inside: avoid; }
+}

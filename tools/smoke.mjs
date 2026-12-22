@@ -405,6 +405,40 @@ console.log('Celular 390×844, una ruta que no existe');
   await page.context().close();
 }
 
+console.log('Escritorio 1280×800, impresión');
+{
+  const page = await abrir({ ...escritorio, reducedMotion: 'reduce' });
+  await step(page, 'impresión: PDF A4 de pocas hojas y liviano', async () => {
+    await page.goto(`${base}/?lang=es`);
+    await page.waitForLoadState('load');
+    // Sin hoja de impresión salían 18 hojas negras y 171 MB (la escena y el grano a página completa).
+    const pdf = await page.pdf({ format: 'A4', printBackground: true });
+    const hojas = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+    if (hojas > 14) throw new Error(`${hojas} hojas`);
+    if (pdf.length > 5e6) throw new Error(`${(pdf.length / 1e6).toFixed(1)} MB`);
+  });
+  await step(page, 'impresión: papel blanco, tinta legible, sin cabecera ni escenas, preguntas abiertas', async () => {
+    await page.emulateMedia({ media: 'print' });
+    await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+    const r = await page.evaluate(() => ({
+      fondo: getComputedStyle(document.body).backgroundColor,
+      visibles: ['.header', '.skip-link', 'canvas', '.hud'].filter((s) => Array.from(document.querySelectorAll(s)).some((e) => e.getClientRects().length)),
+      cerradas: document.querySelectorAll('#preguntas details:not([open])').length,
+      manifiesto: document.querySelector('.manifesto__text .sr-only')?.getBoundingClientRect().height || 0,
+    }));
+    if (r.fondo !== 'rgb(255, 255, 255)') throw new Error(`fondo ${r.fondo}`);
+    if (r.visibles.length) throw new Error(`se imprimen ${r.visibles.join(', ')}`);
+    if (r.cerradas) throw new Error(`${r.cerradas} pregunta(s) cerradas`);
+    if (r.manifiesto < 20) throw new Error('el manifiesto no se imprime');
+    const c = await contrasteMinimo(page, '#contenido :is(p, h1, h2, h3, li, summary)');
+    if (c < 4.5) throw new Error(`contraste ${c.toFixed(2)}:1`);
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await page.emulateMedia({ media: 'screen' });
+    if (await page.locator('#preguntas details[open]').count()) throw new Error('después de imprimir las preguntas siguen abiertas');
+  });
+  await page.context().close();
+}
+
 console.log('Escritorio sin ?lang, locale es-CL');
 {
   const page = await abrir({ ...escritorio, locale: 'es-CL' });
