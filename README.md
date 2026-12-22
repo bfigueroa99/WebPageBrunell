@@ -72,6 +72,9 @@ texto en degradado `#7c92ee → #a888c8`, fondos carbón `#1a1a1a / #2d2d2d`, ve
   en `index.html`, sección `#contacto` (hay un comentario justo encima).
 - **Fuentes:** se cargan Inter Tight y JetBrains Mono desde Google Fonts. Sin
   conexión, la página usa las fuentes del sistema.
+- **Política de contenido (CSP):** `index.html` y `404.html` la declaran en un `<meta
+  http-equiv>` al principio del `<head>`. Los `<script>` y `<style>` en línea van por su hash
+  sha256: si se edita uno, `node tools/check.mjs` falla y dice el hash nuevo que hay que poner.
 
 ## Publicar en GitHub Pages
 

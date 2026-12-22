@@ -66,7 +66,7 @@ segunda columna a la primera.
 | Contenido | hero, manifiesto, cómo funciona, incidentes, dashboards, capacidades, privacidad, cifras, hoja de ruta y FAQ (con zonas de conteo y alerta de detección); cada fila de «Qué hace» dicha o callada a propósito | capturas reales del producto; página «Empezar» |
 | Conversión | botón de demo por `mailto:` sin destinatario | «Última versión» con enlace a Releases y requisitos |
 | Accesibilidad | saltar al contenido, pestañas con flechas, `<details>` nativo, menos movimiento respetado; contraste de todo el texto sobre fondo sólido (es y en, escritorio y celular), del manifiesto y del titular en el celular, nombres accesibles, objetivos ≥ 24 px, reflujo a 320 px y texto espaciado (1.4.12) medidos por el smoke; hoja de impresión | línea base medida (`smoke --medir`) |
-| Rendimiento y privacidad | sin dependencias ni CDN; Google Fonts es el único host externo | fuentes autoalojadas; CSP cerrada |
+| Rendimiento y privacidad | sin dependencias ni CDN; Google Fonts es el único host externo; CSP por `<meta>` con hashes en `index.html` y `404.html` (`tools/check.mjs`) | fuentes autoalojadas (y la CSP sin Google Fonts); LCP < 2,5 s |
 | Idiomas | es en el HTML y en en `i18n.js`, paridad de claves vigilada por `tools/check.mjs` | mecanismo N-ario; pt-BR sólo cuando el producto lo hable |
 
 ## Hoja de ruta
@@ -98,8 +98,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
     < 44 px, contraste sobre fondo sólido, trinquete direccional. Comprobar: sale 1 si empeora.
     Evidencia: sin línea base hoy.
 12. ~~**Hoja de estilos de impresión**~~ hecho en #12 · Accesibilidad.
-13. **CSP cerrada** por `<meta http-equiv>` · Rendimiento y privacidad. Después del ítem 2.
-    Comprobar: smoke sin errores de CSP en consola. Evidencia: no existe.
+13. ~~**CSP cerrada**~~ hecho en #12 · Rendimiento y privacidad.
 14. **Portugués (pt-BR)** · Idiomas. Sólo cuando Brunell_Node lo hable (`static/js/i18n.js` de
     `origin/dev`) o Benjamin lo pida; primero el mecanismo N-ario. Evidencia: el producto es es/en.
 15. **Página «Empezar»** · Contenido. En espera de Benjamin: las guías de instalación son
@@ -128,6 +127,11 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
     y CLS con `PerformanceObserver` y falla sobre 2,5 s o 0,1; la intro no oculta el `<h1>` (o se
     acorta). Evidencia: medido hoy desde disco, LCP 4048 ms a 1280 px y 3952 ms a 390; CLS 0,001
     y 0,063.
+24. **CSP sin estilos en línea** · Rendimiento y privacidad. Quitar `style-src-attr
+    'unsafe-inline'`: los 33 `style="--d:…"` / `--p` de `index.html` pasan a clases o a
+    `data-*` que `main.js` aplica por CSSOM, y `buildVbars()` deja de escribir `style` en
+    `innerHTML`. Comprobar: la guarda de la CSP lo exige y el smoke sigue sin violaciones.
+    Evidencia: iteración 18, la única fuente abierta que quedó.
 
 ## Calidad: pendientes
 
@@ -481,3 +485,30 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - PR: #12
 - **Siguiente:** iteración 18, EXPANSIÓN: la página sin JavaScript (ítem 18) o pausar lo que se
   mueve (ítem 21), el que no repita eje.
+
+### 2026-12-22 · Iteración 18 · EXPANSION · Rendimiento y privacidad
+
+- **CSP cerrada** (hoja de ruta, ítem 13; el primer pendiente, el 11, repetía el eje
+  Accesibilidad de la 16, así que se toma el primero de otro eje entre los tres primeros). No
+  espera a las fuentes autoalojadas (ítem 2, en loop5): la política permite Google Fonts, que es
+  hoy el único host externo, y se cierra más el día que entren.
+  - `index.html`: `default-src 'self'`; `script-src 'self'` más el hash del script de idioma del
+    `<head>`; estilos propios y de Google Fonts; fuentes de `fonts.gstatic.com`; imágenes propias y
+    `data:` (el grano); `connect-src`, `object-src`, `base-uri` y `form-action` cerrados.
+  - `404.html`: `default-src 'none'`, y sus dos scripts y su `<style>` por hash.
+  - Queda abierto `style-src-attr 'unsafe-inline'`: la página usa `style="--d:…"` en 33 lugares y
+    `main.js` arma barras con `style`; cerrarlo pide moverlos a clases.
+- **Guarda nueva en `tools/check.mjs`:** cada página tiene la CSP antes de su primer recurso,
+  `script-src` sin `'unsafe-inline'`, `'unsafe-eval'`, `*` ni esquemas sueltos, cada `<script>` y
+  `<style>` en línea figura por su hash (la falla dice el hash nuevo) y los hosts nombrados son
+  sólo los de `HOSTS_PERMITIDOS`. Caso nuevo en `tools/check.test.mjs` (falta, va tarde, hash
+  viejo, `'unsafe-inline'`, host ajeno); sin la guarda falla. README: cómo actualizar un hash.
+- **Paso nuevo del smoke:** inyecta un `<script>` en línea y exige que no corra y que dispare una
+  violación de `script-src`; sin la meta, falla con «el script inyectado corrió». Como el smoke
+  ya falla ante cualquier error de consola, toda violación de la CSP rompe la puerta.
+- El smoke y `tools/og.mjs` inyectaban CSS con `addStyleTag` (un `<style>`, que la CSP ahora
+  bloquea): pasan a hojas construibles (`adoptedStyleSheets`), que la CSP no cubre.
+- **Hoja repuesta** a 8 con el ítem 24 (cerrar `style-src-attr`).
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde (test 35/35).
+- PR: #12
+- **Siguiente:** iteración 19, CALIDAD: QA activa y los pendientes de Calidad.

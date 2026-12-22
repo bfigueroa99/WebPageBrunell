@@ -47,11 +47,12 @@ try {
     process.exit(2);
   }
   // Fuera lo que en una tarjeta de 1200×630 se pisa o no se puede tocar.
-  await page.addStyleTag({ content: `
+  // Hoja construible (CSSOM): la CSP de la página bloquea un <style> inyectado.
+  await page.evaluate((css) => { const h = new CSSStyleSheet(); h.replaceSync(css); document.adoptedStyleSheets = [...document.adoptedStyleSheets, h]; }, `
     .header, .skip-link, .scroll-cue, .hero__ctas, .hud__row--top { display: none !important; }
     .hero { min-height: 630px !important; height: 630px !important; }
     .hero__content { padding-top: 0 !important; justify-content: center !important; }
-  ` });
+  `);
   await page.waitForTimeout(800);
   await page.screenshot({ path: salida, type: 'jpeg', quality: 82, clip: { x: 0, y: 0, width: 1200, height: 630 } });
   console.log(`${salida} · ${Math.round(statSync(salida).size / 1024)} KB · ${lang}`);

@@ -12,6 +12,7 @@
    Por qué: applyLang cae al español en silencio si falta una clave, y nadie vigila anclas,
    ids ni hosts externos en una página que promete que nada sale a internet. */
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -166,10 +167,45 @@ function revisarOpenGraph(archivo) {
   if (buf.length > OG_MAX_KB * 1024) falla(archivo, img.linea, `${rel(local)} pesa ${Math.round(buf.length / 1024)} KB (máximo ${OG_MAX_KB})`);
 }
 
+/* Política de contenido (CSP) por <meta http-equiv>: cada página la tiene antes de su primer
+   recurso; script-src sin 'unsafe-inline' ni 'unsafe-eval'; cada <script> y <style> en línea
+   figura por su hash sha256 (si cambia, la falla dice el hash nuevo); y los hosts que nombra son
+   sólo los de HOSTS_PERMITIDOS. */
+function revisarCsp(archivo, original) {
+  const sinComentarios = original.replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, ' '));
+  const meta = /<meta\b[^>]*http-equiv="Content-Security-Policy"[^>]*>/i.exec(sinComentarios);
+  if (!meta) return falla(archivo, 1, 'sin <meta http-equiv="Content-Security-Policy">');
+  const l = sinComentarios.slice(0, meta.index).split('\n').length;
+  const primero = /<(script|style)\b|<link\b[^>]*rel="stylesheet"/i.exec(sinComentarios);
+  if (primero && primero.index < meta.index) falla(archivo, l, 'la CSP va después de un script o una hoja de estilos: no los cubre');
+  const contenido = parsearAttrs(meta[0].slice(5, -1)).content || '';
+  const dir = new Map(contenido.split(';').map((d) => d.trim().split(/\s+/)).filter((p) => p[0]).map(([k, ...v]) => [k.toLowerCase(), v]));
+  const de = (...ks) => { for (const k of ks) if (dir.has(k)) return dir.get(k); return null; };
+  const scriptSrc = de('script-src-elem', 'script-src', 'default-src') || [];
+  if (!de('script-src', 'default-src')) falla(archivo, l, 'CSP sin script-src ni default-src');
+  for (const malo of ["'unsafe-inline'", "'unsafe-eval'", '*', 'data:', 'https:', 'http:']) if (scriptSrc.includes(malo)) falla(archivo, l, `CSP con ${malo} en script-src`);
+  const styleSrc = de('style-src-elem', 'style-src', 'default-src') || [];
+  for (const m of sinComentarios.matchAll(/<(script|style)\b([^>]*)>/gi)) {
+    const attrs = parsearAttrs(m[2]);
+    if (attrs.src != null || attrs.type === 'application/ld+json') continue;
+    const ini = m.index + m[0].length;
+    const fin = original.indexOf(`</${m[1]}`, ini);
+    const hash = `'sha256-${createHash('sha256').update(original.slice(ini, fin)).digest('base64')}'`;
+    const lista = m[1].toLowerCase() === 'script' ? scriptSrc : styleSrc;
+    if (!lista.includes(hash)) falla(archivo, sinComentarios.slice(0, m.index).split('\n').length, `<${m[1]}> en línea sin su hash en la CSP (${m[1] === 'script' ? 'script-src' : 'style-src-elem'}): ${hash}`);
+  }
+  for (const [k, v] of dir) for (const fuente of v) {
+    if (fuente.startsWith("'") || /^[a-z]+:$/.test(fuente)) continue;
+    const host = hostDe(fuente.includes('://') ? fuente : `https://${fuente}`);
+    if (!HOSTS_PERMITIDOS.includes(host)) falla(archivo, l, `CSP ${k} nombra ${fuente}, que no está en HOSTS_PERMITIDOS`);
+  }
+}
+
 function revisarHtml(ruta) {
   const archivo = rel(ruta);
   const baseDir = dirname(ruta);
   const original = readFileSync(ruta, 'utf8');
+  revisarCsp(archivo, original);
   // Los comentarios se vacían conservando los saltos de línea, así las líneas siguen valiendo.
   const html = original.replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, ' '));
   const ids = new Map();

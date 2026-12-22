@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Política de contenido: sólo lo propio, Google Fonts y el script de idioma de abajo (por su
+       hash). tools/check.mjs recalcula los hashes y falla si el script cambia sin actualizarlos. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ySvRSwRF1WUM7FR8crw/GM1+o6ozUXnfflhqOWDhTSM='; style-src-elem 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Brunell — Cámaras que entienden lo que ven</title>
   <meta name="description" content="Brunell convierte las cámaras que ya tienes en un sistema que detecta, entiende y te avisa cuando algo importa. Todo ocurre en tu propio lugar, sin enviar imágenes a la nube.">
   <meta name="theme-color" content="#161616">

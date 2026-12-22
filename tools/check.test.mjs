@@ -204,3 +204,37 @@ test('Open Graph: falta la imagen, ruta relativa, otra medida o un archivo que n
     assert.match(r.out, /^FALLA index\.html:\d+ og:image apunta a assets\/og\.jpg, que no existe/m);
   });
 });
+
+test('CSP: falta, va tarde, script en línea sin su hash, unsafe-inline o un host no permitido', async () => {
+  await conCopia((dir) => {
+    const ruta = join(dir, 'index.html');
+    const original = readFileSync(ruta, 'utf8');
+    const meta = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">\n/;
+    const [linea, politica] = meta.exec(original);
+
+    writeFileSync(ruta, original.replace(meta, ''));
+    let r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:1 sin <meta http-equiv="Content-Security-Policy">/m);
+
+    writeFileSync(ruta, original.replace(meta, '').replace('</head>', `${linea}</head>`));
+    r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ la CSP va después de un script o una hoja de estilos/m);
+
+    writeFileSync(ruta, original.replace("d.classList.add('js');", "d.classList.add('js', 'x');"));
+    r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ <script> en línea sin su hash en la CSP \(script-src\): 'sha256-[A-Za-z0-9+/]+=*'/m);
+
+    writeFileSync(ruta, original.replace(politica, politica.replace("script-src 'self'", "script-src 'self' 'unsafe-inline'")));
+    r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ CSP con 'unsafe-inline' en script-src/m);
+
+    writeFileSync(ruta, original.replace(politica, politica.replace("img-src 'self' data:", "img-src 'self' data: https://cdn.example.com")));
+    r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ CSP img-src nombra https:\/\/cdn\.example\.com, que no está en HOSTS_PERMITIDOS/m);
+  });
+});

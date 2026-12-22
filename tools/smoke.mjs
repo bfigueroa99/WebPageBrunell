@@ -281,13 +281,24 @@ const objetivosChicos = (page) => page.evaluate(() => Array.from(document.queryS
   .map((el) => ({ el, r: el.getBoundingClientRect() }))
   .filter(({ r }) => r.width > 0 && r.height > 0 && (r.width < 24 || r.height < 24))
   .map(({ el, r }) => `«${el.textContent.replace(/\s+/g, ' ').trim().slice(0, 24)}» ${Math.round(r.width)}×${Math.round(r.height)}`));
+/** Agrega CSS a la página como hoja construible (CSSOM): la CSP de la página bloquea un <style>
+    inyectado, no esto. Devuelve una función que la quita. */
+async function ponerEstilo(page, css) {
+  await page.evaluate((c) => {
+    const hoja = new CSSStyleSheet();
+    hoja.replaceSync(c);
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, hoja];
+    (window.__hojasSmoke ||= []).push(hoja);
+  }, css);
+  return () => page.evaluate(() => { const h = window.__hojasSmoke.pop(); document.adoptedStyleSheets = document.adoptedStyleSheets.filter((x) => x !== h); });
+}
 /** Luminancia del fondo real detrás de `sel` (escena + sombra): oculta el texto, fotografía su
     caja y devuelve el percentil 95 de la luminancia relativa de los píxeles. */
 async function fondoP95(page, sel) {
   const caja = await page.locator(sel).boundingBox();
-  const estilo = await page.addStyleTag({ content: `${sel} { visibility: hidden !important; }` });
+  const quitar = await ponerEstilo(page, `${sel} { visibility: hidden !important; }`);
   const png = await page.screenshot({ clip: caja });
-  await estilo.evaluate((el) => el.remove());
+  await quitar();
   return page.evaluate(async (b64) => {
     const im = new Image();
     im.src = `data:image/png;base64,${b64}`;
@@ -333,6 +344,20 @@ console.log('Escritorio 1280×800, ?lang=es');
     const title = await page.title();
     if (!title.includes('Cámaras')) throw new Error(`el título es «${title}»`);
     if (await page.locator('.lang [data-lang="es"][aria-pressed="true"]').count() !== 1) throw new Error('ES no está marcado como idioma activo');
+  });
+  await step(page, 'escritorio es: la CSP bloquea un script en línea inyectado', async () => {
+    const antes = page.errors.length;
+    const r = await page.evaluate(() => new Promise((ok) => {
+      let violacion = null;
+      document.addEventListener('securitypolicyviolation', (e) => { violacion = e.effectiveDirective; }, { once: true });
+      const s = document.createElement('script');
+      s.textContent = 'window.__inyectado = true';
+      document.head.append(s);
+      setTimeout(() => ok({ corrio: window.__inyectado === true, violacion }), 200);
+    }));
+    page.errors.splice(antes);   // el aviso de consola de la violación es el esperado
+    if (r.corrio) throw new Error('el script inyectado corrió: la página no tiene una CSP que lo impida');
+    if (!/^script-src/.test(r.violacion || '')) throw new Error(`no hubo violación de script-src (${r.violacion})`);
   });
   await step(page, 'escritorio es: toda ancla interna tiene destino', async () => {
     const rotas = await page.evaluate(() => Array.from(document.querySelectorAll('a[href^="#"]'))
@@ -488,7 +513,7 @@ console.log('Celular 320×640, ?lang=es, reflujo y texto espaciado (WCAG 1.4.10 
   });
   await step(page, '320 px: con el texto espaciado nada se corta ni desborda', async () => {
     // Los valores de WCAG 1.4.12: interlineado 1,5; párrafos 2 em; letras 0,12 em; palabras 0,16 em.
-    await page.addStyleTag({ content: '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }' });
+    await ponerEstilo(page, '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }');
     await recorrer(page);
     const d = await desborde(page);
     const cortados = await textosCortados(page);
