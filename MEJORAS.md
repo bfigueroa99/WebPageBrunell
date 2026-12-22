@@ -65,7 +65,7 @@ segunda columna a la primera.
 | Descubribilidad | una sola página y `404.html` bilingüe; `og:title` y `og:description`; JSON-LD `SoftwareApplication` y `meta robots`; tarjeta Open Graph con imagen de 1200×630 (`tools/og.mjs`) y `og:url` provisional | prerender por idioma con canonical, hreflang, sitemap y robots |
 | Contenido | hero, manifiesto, cómo funciona, incidentes, dashboards, capacidades, privacidad, cifras, hoja de ruta y FAQ (con zonas de conteo y alerta de detección); cada fila de «Qué hace» dicha o callada a propósito | capturas reales del producto; página «Empezar» |
 | Conversión | botón de demo por `mailto:` sin destinatario | «Última versión» con enlace a Releases y requisitos |
-| Accesibilidad | saltar al contenido, pestañas con flechas, `<details>` nativo, menos movimiento respetado; contraste de todo el texto sobre fondo sólido (es y en, escritorio y celular), del manifiesto y del titular en el celular, nombres accesibles, objetivos ≥ 24 px, reflujo a 320 px y texto espaciado (1.4.12) medidos por el smoke; hoja de impresión | línea base medida (`smoke --medir`) |
+| Accesibilidad | saltar al contenido, pestañas con flechas, `<details>` nativo, menos movimiento respetado; contraste de todo el texto sobre fondo sólido (es y en, escritorio y celular), del manifiesto y del titular en el celular, nombres accesibles, objetivos ≥ 24 px, reflujo a 320 px y texto espaciado (1.4.12) medidos por el smoke; línea base con trinquete (`docs/linea_base.json`: bytes, peticiones, controles < 44 px, contraste, alt, CLS); hoja de impresión | controles de 44 px en el celular; pausar la cinta y las escenas |
 | Rendimiento y privacidad | sin dependencias ni CDN; Google Fonts es el único host externo; CSP por `<meta>` con hashes en `index.html` y `404.html` (`tools/check.mjs`) | fuentes autoalojadas (y la CSP sin Google Fonts); LCP < 2,5 s |
 | Idiomas | es en el HTML y en en `i18n.js`, paridad de claves vigilada por `tools/check.mjs`; un texto igual en los dos idiomas falla salvo excepción con motivo | mecanismo N-ario; pt-BR sólo cuando el producto lo hable |
 
@@ -94,9 +94,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 9. ~~**JSON-LD `SoftwareApplication` + `meta robots`**~~ hecho en #12 · Descubribilidad.
 10. **«Novedades»** · Contenido. En espera de Benjamin: «## Cerrado hace poco» del ROADMAP del
     producto es interno (IDs, módulos, issues).
-11. **`smoke --medir` + `docs/linea_base.json`** · Accesibilidad. Peso, img sin alt, targets
-    < 44 px, contraste sobre fondo sólido, trinquete direccional. Comprobar: sale 1 si empeora.
-    Evidencia: sin línea base hoy.
+11. ~~**`smoke --medir` + `docs/linea_base.json`**~~ hecho en #12 · Accesibilidad.
 12. ~~**Hoja de estilos de impresión**~~ hecho en #12 · Accesibilidad.
 13. ~~**CSP cerrada**~~ hecho en #12 · Rendimiento y privacidad.
 14. **Portugués (pt-BR)** · Idiomas. Sólo cuando Brunell_Node lo hable (`static/js/i18n.js` de
@@ -132,6 +130,10 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
     `data-*` que `main.js` aplica por CSSOM, y `buildVbars()` deja de escribir `style` en
     `innerHTML`. Comprobar: la guarda de la CSP lo exige y el smoke sigue sin violaciones.
     Evidencia: iteración 18, la única fuente abierta que quedó.
+25. **Controles de 44 px en el celular** · Accesibilidad. WCAG 2.5.5 (AAA): los 14 controles bajo
+    44 px a 390 px (enlaces del pie y de la cabecera, ES/EN, pestañas) llegan a 44 sin cambiar el
+    diseño de escritorio; `docs/linea_base.json` baja a 0 con `smoke --medir`. Evidencia: la línea
+    base de la iteración 20 (`controles_bajo_44px: 14`).
 
 ## Calidad: pendientes
 
@@ -201,6 +203,7 @@ node tools/producto.mjs --aplicar       # corrige los literales de #roadmap e i1
 node tools/loop.mjs --siguiente         # N, modo, ítem y rama de la próxima iteración
 node tools/loop.mjs --check             # guardas de este archivo, docs/ROUTINE.md y docs/producto.json
 node tools/smoke.mjs                    # la página en Chromium: escritorio, celular, menos movimiento, es-CL
+node tools/smoke.mjs --medir            # reescribe docs/linea_base.json (el smoke falla si algo empeora)
 node tools/og.mjs                       # regenera assets/og.jpg (1200×630) desde el hero; fuera de la puerta
 ```
 
@@ -449,3 +452,23 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - PR: #12
 - **Siguiente:** iteración 20, EXPANSIÓN: la página sin JavaScript (ítem 18) o el LCP (ítem 23),
   el que no repita eje.
+
+### 2026-12-22 · Iteración 20 · EXPANSION · Accesibilidad
+
+- **Línea base con trinquete** (hoja de ruta, ítem 11; la expansión anterior fue de Rendimiento y
+  el 11 es el primero de otro eje): el último escenario del smoke mide la página en el celular
+  (390 px, es, menos movimiento) y la compara con `docs/linea_base.json`. Falla si algo empeora:
+  peticiones propias, controles bajo 44 px, textos bajo contraste, imágenes sin `alt` (sin
+  margen), CLS (+0,02) y bytes propios (+10 %, porque el contenido crece a propósito). Si algo
+  mejora, avisa que se fije con `node tools/smoke.mjs --medir`, que reescribe el archivo.
+- **Medido hoy:** 202 294 bytes en 6 peticiones, 14 controles bajo 44 px, 0 textos bajo contraste,
+  0 imágenes sin `alt`, CLS 0. Tres corridas seguidas dan los mismos bytes (la primera versión
+  sumaba antes de que llegaran los cuerpos y daba 96 KB o 112 KB).
+- **Prueba:** sobre una copia con una imagen sin `alt` y un botón de 30 px, el paso falla con
+  «peticiones 7 (base 6) · controles_bajo_44px 15 (base 14) · imagenes_sin_alt 1 (base 0)».
+- **Hoja repuesta** a 8 con el ítem 25 (los 14 controles bajo 44 px, que la línea base hace
+  visibles).
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: #12
+- **Siguiente:** iteración 21, FIDELIDAD: diff del producto y revisión de las afirmaciones; si
+  el producto no cambió, la próxima mejora de más valor con evidencia.

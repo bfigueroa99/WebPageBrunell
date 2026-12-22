@@ -3,7 +3,12 @@
    lo que un visitante toca (intro, pestañas, preguntas, cambio de idioma, contadores, menú
    del celular), en escritorio y en celular, con y sin «reducir movimiento».
 
-     node tools/smoke.mjs [--raiz <dir>]
+     node tools/smoke.mjs [--raiz <dir>] [--medir]
+
+   Línea base: el último escenario mide la página en el celular (bytes y peticiones propias,
+   controles bajo 44 px, textos bajo contraste, imágenes sin alt, CLS) y la compara con
+   docs/linea_base.json: falla si algo empeora (los bytes, si crecen más de 10 %) y avisa si
+   mejoró. `--medir` reescribe el archivo con lo medido; se corre a propósito y entra en el PR.
 
    Falla (salida 1) ante una excepción o un error de consola, una petición a cualquier host
    que no sea el propio (las fuentes de Google se sirven vacías), un paso que no llega a su
@@ -13,7 +18,7 @@
    Chromium: PLAYWRIGHT_CHROMIUM_PATH, si no el conocido de /opt/pw-browsers, si no el de
    Playwright (`npm i -g playwright && npx playwright install chromium`). */
 import http from 'node:http';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -610,6 +615,57 @@ console.log('Escritorio sin ?lang, locale es-CL');
     await page.waitForLoadState('load');
     const lang = await page.evaluate(() => document.documentElement.lang);
     if (lang !== 'es') throw new Error(`html[lang] = ${lang}`);
+  });
+  await page.context().close();
+}
+
+console.log('Línea base: celular 390×844, ?lang=es, menos movimiento');
+{
+  const RUTA_BASE = join(raiz, 'docs', 'linea_base.json');
+  const page = await abrir({ ...celular, reducedMotion: 'reduce' });
+  const cuerpos = new Map();   // url → promesa del tamaño (una vez por recurso)
+  page.on('response', (r) => {
+    if (new URL(r.url()).hostname !== '127.0.0.1' || cuerpos.has(r.url())) return;
+    cuerpos.set(r.url(), r.body().then((b) => b.length, () => 0));
+  });
+  await page.addInitScript(() => {
+    window.__cls = 0;
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true });
+  });
+  await step(page, 'línea base: medir y comparar con docs/linea_base.json', async () => {
+    await page.goto(`${base}/?lang=es`);
+    await page.waitForLoadState('load');
+    await page.waitForTimeout(1500);
+    const cls = await page.evaluate(() => window.__cls);
+    const volver = await recorrer(page);
+    const tamanos = await Promise.all(cuerpos.values());
+    const medido = {
+      bytes: tamanos.reduce((a, b) => a + b, 0),
+      peticiones: tamanos.length,
+      controles_bajo_44px: (await page.evaluate(() => Array.from(document.querySelectorAll('a, button, summary, [role="tab"]'))
+        .map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0 && (r.width < 44 || r.height < 44)).length)),
+      textos_bajo_contraste: (await textosBajoContraste(page)).length,
+      imagenes_sin_alt: await page.evaluate(() => document.querySelectorAll('img:not([alt])').length),
+      cls: Math.round(cls * 1000) / 1000,
+    };
+    await volver();
+    if (args.includes('--medir')) {
+      writeFileSync(RUTA_BASE, JSON.stringify({ medido_en: new Date().toISOString().slice(0, 10), escenario: 'celular 390×844, es, menos movimiento', ...medido }, null, 2) + '\n');
+      console.log(`    escrito docs/linea_base.json: ${JSON.stringify(medido)}`);
+      return;
+    }
+    if (!existsSync(RUTA_BASE)) throw new Error('falta docs/linea_base.json: node tools/smoke.mjs --medir');
+    const b = JSON.parse(readFileSync(RUTA_BASE, 'utf8'));
+    const tolerancia = { bytes: (v) => v * 1.1, cls: (v) => v + 0.02 };
+    const peor = [], mejor = [];
+    for (const [k, v] of Object.entries(medido)) {
+      if (typeof b[k] !== 'number') { peor.push(`${k} sin valor en la línea base`); continue; }
+      const tope = tolerancia[k] ? tolerancia[k](b[k]) : b[k];
+      if (v > tope) peor.push(`${k} ${v} (base ${b[k]}${tolerancia[k] ? `, tope ${Math.round(tope * 1000) / 1000}` : ''})`);
+      else if (v < b[k]) mejor.push(`${k} ${b[k]} → ${v}`);
+    }
+    if (mejor.length) console.log(`    AVISO mejoró (${mejor.join(', ')}): fijarlo con node tools/smoke.mjs --medir`);
+    if (peor.length) throw new Error(`empeoró: ${peor.join(' · ')}`);
   });
   await page.context().close();
 }
