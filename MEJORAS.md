@@ -67,7 +67,7 @@ segunda columna a la primera.
 | Conversión | botón de demo por `mailto:` sin destinatario | «Última versión» con enlace a Releases y requisitos |
 | Accesibilidad | saltar al contenido, pestañas con flechas, `<details>` nativo, menos movimiento respetado; contraste de todo el texto sobre fondo sólido (es y en, escritorio y celular), del manifiesto y del titular en el celular, nombres accesibles, objetivos ≥ 24 px, reflujo a 320 px y texto espaciado (1.4.12) medidos por el smoke; hoja de impresión | línea base medida (`smoke --medir`) |
 | Rendimiento y privacidad | sin dependencias ni CDN; Google Fonts es el único host externo; CSP por `<meta>` con hashes en `index.html` y `404.html` (`tools/check.mjs`) | fuentes autoalojadas (y la CSP sin Google Fonts); LCP < 2,5 s |
-| Idiomas | es en el HTML y en en `i18n.js`, paridad de claves vigilada por `tools/check.mjs` | mecanismo N-ario; pt-BR sólo cuando el producto lo hable |
+| Idiomas | es en el HTML y en en `i18n.js`, paridad de claves vigilada por `tools/check.mjs`; un texto igual en los dos idiomas falla salvo excepción con motivo | mecanismo N-ario; pt-BR sólo cuando el producto lo hable |
 
 ## Hoja de ruta
 
@@ -139,11 +139,8 @@ Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquie
 
 - La cabecera se oculta al bajar (`.header.is-hidden`) y tapa el selector de idioma: el smoke
   vuelve arriba antes de clicar; evaluar si el selector debería quedar accesible al subir 1 px.
-- `i18n-pending` con timeout de 3 s: si `i18n.js` tarda, destello en español.
 - `runCounter` imprime los cerrados sin separador de miles (hoy «1630»; en inglés debería ser
   «1,630»). Lo arregla la rama loop5 (su iteración 5); si no entra, se hace aquí.
-- Comprobación «sin traducir» de `tools/check.mjs` como FALLA con excepciones (hoy 6 AVISO
-  legítimos).
 - `loop --huerfanas` (ramas `loop/*` sin PR), `producto --diff` (diff del README del producto entre
   el `commit_dev` de master y el nuevo) y `smoke --capturas` (3 PNG). Hasta que existan, la skill da
   los comandos a mano.
@@ -212,94 +209,7 @@ escribe nada). El smoke necesita Playwright con Chromium (`PLAYWRIGHT_CHROMIUM_P
 
 ## Bitácora
 
-Las iteraciones 1 a 7 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-22 · Iteración 8 · FIDELIDAD · Fidelidad
-
-- **Afirmaciones con fuente** (hoja de ruta, ítem 7, hecho dentro de `--check` en vez de un modo
-  aparte, así entra en la puerta): `--medir` guarda en `docs/producto.json` (`que_hace`) los
-  títulos de la tabla «## Qué hace» del README del producto (hoy 12 filas); `docs/afirmaciones.json`
-  asigna a cada afirmación de `#incidentes`, `#capacidades`, `#preguntas` y `.figures` (claves
-  `*.desc`, `*.text`, `*.a`, `*.more`, `figN`) su fila o un `sin_fila` con el motivo. `--check`
-  falla si una afirmación de la página no tiene entrada, si una entrada ya no está en la página o
-  si su fila desapareció del producto; un JSON sin `que_hace` pide medir (2).
-- Hoy: 16 con fila y 4 sin fila (fig2, `share.text`, `multi.text`, `incidents.more`), a Pendiente
-  de Benjamin.
-- **Ítem 6 corregido:** el modo demo y la PWA salen de él; el PR #3 de Benjamin los quitó a
-  propósito («Brunell necesita cámaras para funcionar»; «todas las menciones al celular»).
-- **Prueba:** caso nuevo en `tools/producto.test.mjs` (fila que desaparece, afirmación sin fuente,
-  fuente huérfana, JSON viejo); el producto de mentira trae ahora una tabla «## Qué hace». Sin el
-  cambio en `producto.mjs` el caso falla.
-- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde (test 32/32).
-- PR: #12
-- **Siguiente:** iteración 9, capacidades que la página calla (ítem 6): zonas de conteo y alerta
-  de detección, con su fila en `docs/afirmaciones.json`.
-
-### 2026-12-22 · Iteración 9 · EXPANSION · Contenido
-
-- **Capacidades que la página calla** (hoja de ruta, ítem 6, sin modo demo ni PWA): dos preguntas
-  nuevas en la FAQ, en es y en en. «¿Puede contar cuánta gente entra o se queda en un lugar?» cita
-  la fila «Zonas» (zonas de conteo: ocupación, permanencia, entradas y salidas; zonas de detección
-  por tipo de objeto, dibujadas sobre la imagen). «¿Me avisa cada vez que detecta algo?» cita
-  «Alerta de detección» (encendida por defecto, incidente con imagen, se apaga por cámara o se
-  limita con una regla de horario y confianza mínima).
-- **Guarda al revés en `producto --check`:** cada fila de «## Qué hace» la dice la página o está en
-  `no_se_dice` de `docs/afirmaciones.json` con su motivo (hoy: Conos y barreras, PWA, modo demo);
-  una entrada de `no_se_dice` que ya no es fila, o que la página sí cita, también falla. Antes de
-  las preguntas fallaba con «la fila «Zonas» del producto no la dice la página». Así, cuando el
-  producto sume una fila, la próxima iteración lo ve.
-- **Prueba:** el caso de afirmaciones de `tools/producto.test.mjs` suma una fila nueva callada y
-  una de `no_se_dice` que desaparece.
-- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde; captura a 390 px en inglés con
-  las dos respuestas abiertas.
-- PR: #12
-- **Siguiente:** iteración 10, legibilidad del titular en el celular (issue #10, WEB-5).
-
-### 2026-12-22 · Iteración 10 · CALIDAD · Accesibilidad
-
-- **Issue #10, casilla WEB-5:** en el celular el titular caía sobre las figuras de la escena. Medido
-  con el fondo real (texto oculto, captura de su caja, percentil 95 de la luminancia): el acento
-  «Ahora lo entienden.» quedaba en 2,85:1, bajo el 3:1 de texto grande. Bajo 600 px la sombra del
-  hero se oscurece en el tercio del titular (0,9 → 0,78 → 0,35 hacia arriba): ahora 5,0:1, y el
-  blanco 14,6:1. La etiqueta «REC · CAM 01 · ACCESO PRINCIPAL» parte en dos líneas en vez de
-  cortarse con «…». Escritorio sin cambios.
-- **Prueba:** paso del smoke «el titular se lee sobre la escena» con `fondoP95()` (celular, menos
-  movimiento): acento ≥ 3:1 contra el fondo y la etiqueta sin cortar. Sin el cambio falla con
-  «acento 2.85:1».
-- Medido también con movimiento (cinco muestras a 0,7 s): 5,0 a 5,2:1. Captura a 390 px.
-- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
-- PR: #12
-- **Siguiente:** iteración 11, hoja de estilos de impresión (hoja de ruta, ítem 12).
-
-### 2026-12-22 · Iteración 11 · EXPANSION · Accesibilidad
-
-- **Hoja de estilos de impresión** (hoja de ruta, ítem 12): antes, imprimir daba 18 hojas negras
-  y un PDF de 171 MB (escenas y grano a página completa), con la cabecera y «Saltar al contenido»
-  repetidos en cada hoja, hojas vacías por las secciones fijadas al scroll y la FAQ cerrada.
-  Ahora `@media print` en `styles.css`: papel blanco y tinta `#111`; fuera escenas, maquetas, HUD,
-  cabecera, botones y todo lo `aria-hidden`; manifiesto e historia en flujo normal (el manifiesto
-  imprime su copia legible); cortes que no parten tarjetas ni preguntas. `main.js` abre las
-  preguntas en `beforeprint` y las devuelve a su estado en `afterprint`. Resultado: 11 hojas A4,
-  157 KB.
-- **Prueba:** dos pasos del smoke: PDF A4 de ≤ 14 hojas y < 5 MB; con `media: print` y
-  `beforeprint`, fondo blanco, sin cabecera ni escenas, preguntas abiertas, manifiesto impreso,
-  contraste ≥ 4,5:1 en todo el texto de `#contenido`, y las preguntas vuelven a cerrarse después.
-  Sin el cambio fallan con «18 hojas» y «fondo rgb(22, 22, 22)».
-- Revisado a ojo: hoja de contactos de las 11 hojas y la primera a 60 ppp.
-- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
-- PR: #12
-- **Revisión independiente** del diff de las diez (un subagente revisor, sin mis conclusiones):
-  0 bloquean, 2 importantes arreglados aquí. (1) La impresión dejaba plegadas las descripciones de
-  tres incidentes (`.itab__desc`): ahora se imprimen, y el paso de impresión del smoke exige
-  opacidad 1 y alto en cada texto de incidentes, capacidades y FAQ (sin el arreglo falla con
-  «tab2.desc, tab3.desc, tab4.desc»). (2) `rules.text` decía «Elige la zona…», pero las reglas de
-  alerta no filtran por zona (`src/core/alert_rules.py`: «Zona (`zone_id`) queda fuera de v1»):
-  ahora «Elige la cámara, el horario y el tipo de evento» (en: «camera»). Menores arreglados: el
-  smoke cuenta las hojas por `/Count`, la regla de impresión gana a la de la intro y un
-  `afirmaciones.json` sin el objeto falla con mensaje. Anotados en Calidad los demás.
-- **Siguiente:** fin de la corrida de diez. La próxima iteración del loop numera desde lo que se
-  fusione en master; si Benjamin rescata `claude/loop5-2026-12-11`, su numeración choca con ésta
-  (las dos usan 2 a 5) y una de las dos se renumera al fusionar.
+Las iteraciones 1 a 11 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-22 · Iteración 12 · EXPANSION · Descubribilidad
 
@@ -512,3 +422,30 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde (test 35/35).
 - PR: #12
 - **Siguiente:** iteración 19, CALIDAD: QA activa y los pendientes de Calidad.
+
+### 2026-12-22 · Iteración 19 · CALIDAD · Idiomas
+
+- **Pendientes saltados con motivo:** la cabecera que se oculta con el selector (issue #9) y el
+  separador de miles están en loop5; `i18n-pending` de 3 s sale de la lista: se decidió dejarlo
+  (iteración 15), es la red contra una página en blanco si `i18n.js` no carga.
+- **«Sin traducir» pasa de AVISO a FALLA** (pendiente de Calidad): `tools/check.mjs` tiene
+  `IGUALES_A_PROPOSITO` con las seis claves que se escriben igual en es y en y su motivo
+  («Dashboards», «Roadmap», «Dashboard» ×2, el horario «22:00 – 06:00» y «Monitor»). Cualquier
+  otra clave con el mismo texto en los dos idiomas falla y dice dónde anotarla; una excepción que
+  ya no hace falta, también. Antes, una traducción olvidada salía como un AVISO más entre seis y
+  la puerta seguía verde.
+- **Prueba:** caso nuevo en `tools/check.test.mjs` (fig1 con el texto español en inglés; «Monitor»
+  traducido deja la excepción sobrando); sin el cambio falla.
+- **Routine:** `get_trigger` (sólo lectura) de `trig_01RY3ekYUyVDvTt4SbWpZRao`: el prompt calza
+  con `docs/ROUTINE.md`, cron `31 */6 * * *`, apagada. No se toca (la rotación está en pausa y
+  esta corrida es a mano).
+- **QA activa en Chromium** (esta corrida): contraste de todo el texto, 320 px y texto espaciado,
+  sin JavaScript (0 de 71 textos ocultos), foco visible en 60 paradas, encabezados en orden, CLS
+  0,001 / 0,063; el LCP de ~4 s quedó como ítem 23. El «Saltar al contenido» que se ve en una
+  captura de elemento a 390 px es un artefacto de la captura (el enlace está a −60 px).
+- **Bitácora rotada** otra vez (guarda 8: 41 077 bytes): las iteraciones 8 a 11 pasan a
+  `BITACORA_ARCHIVO.md`.
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde (test 36/36).
+- PR: #12
+- **Siguiente:** iteración 20, EXPANSIÓN: la página sin JavaScript (ítem 18) o el LCP (ítem 23),
+  el que no repita eje.

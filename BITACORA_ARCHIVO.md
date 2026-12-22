@@ -130,3 +130,90 @@ miles (sus iteraciones 2 a 5, sin PR): esta corrida no los rehace y numera desde
 - PR: #12
 - **Siguiente:** iteración 8, «Última versión» y requisitos (hoja de ruta, ítem 5), si la fuente
   alcanza; si no, capacidades que la página calla (ítem 6).
+
+### 2026-12-22 · Iteración 8 · FIDELIDAD · Fidelidad
+
+- **Afirmaciones con fuente** (hoja de ruta, ítem 7, hecho dentro de `--check` en vez de un modo
+  aparte, así entra en la puerta): `--medir` guarda en `docs/producto.json` (`que_hace`) los
+  títulos de la tabla «## Qué hace» del README del producto (hoy 12 filas); `docs/afirmaciones.json`
+  asigna a cada afirmación de `#incidentes`, `#capacidades`, `#preguntas` y `.figures` (claves
+  `*.desc`, `*.text`, `*.a`, `*.more`, `figN`) su fila o un `sin_fila` con el motivo. `--check`
+  falla si una afirmación de la página no tiene entrada, si una entrada ya no está en la página o
+  si su fila desapareció del producto; un JSON sin `que_hace` pide medir (2).
+- Hoy: 16 con fila y 4 sin fila (fig2, `share.text`, `multi.text`, `incidents.more`), a Pendiente
+  de Benjamin.
+- **Ítem 6 corregido:** el modo demo y la PWA salen de él; el PR #3 de Benjamin los quitó a
+  propósito («Brunell necesita cámaras para funcionar»; «todas las menciones al celular»).
+- **Prueba:** caso nuevo en `tools/producto.test.mjs` (fila que desaparece, afirmación sin fuente,
+  fuente huérfana, JSON viejo); el producto de mentira trae ahora una tabla «## Qué hace». Sin el
+  cambio en `producto.mjs` el caso falla.
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde (test 32/32).
+- PR: #12
+- **Siguiente:** iteración 9, capacidades que la página calla (ítem 6): zonas de conteo y alerta
+  de detección, con su fila en `docs/afirmaciones.json`.
+
+### 2026-12-22 · Iteración 9 · EXPANSION · Contenido
+
+- **Capacidades que la página calla** (hoja de ruta, ítem 6, sin modo demo ni PWA): dos preguntas
+  nuevas en la FAQ, en es y en en. «¿Puede contar cuánta gente entra o se queda en un lugar?» cita
+  la fila «Zonas» (zonas de conteo: ocupación, permanencia, entradas y salidas; zonas de detección
+  por tipo de objeto, dibujadas sobre la imagen). «¿Me avisa cada vez que detecta algo?» cita
+  «Alerta de detección» (encendida por defecto, incidente con imagen, se apaga por cámara o se
+  limita con una regla de horario y confianza mínima).
+- **Guarda al revés en `producto --check`:** cada fila de «## Qué hace» la dice la página o está en
+  `no_se_dice` de `docs/afirmaciones.json` con su motivo (hoy: Conos y barreras, PWA, modo demo);
+  una entrada de `no_se_dice` que ya no es fila, o que la página sí cita, también falla. Antes de
+  las preguntas fallaba con «la fila «Zonas» del producto no la dice la página». Así, cuando el
+  producto sume una fila, la próxima iteración lo ve.
+- **Prueba:** el caso de afirmaciones de `tools/producto.test.mjs` suma una fila nueva callada y
+  una de `no_se_dice` que desaparece.
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde; captura a 390 px en inglés con
+  las dos respuestas abiertas.
+- PR: #12
+- **Siguiente:** iteración 10, legibilidad del titular en el celular (issue #10, WEB-5).
+
+### 2026-12-22 · Iteración 10 · CALIDAD · Accesibilidad
+
+- **Issue #10, casilla WEB-5:** en el celular el titular caía sobre las figuras de la escena. Medido
+  con el fondo real (texto oculto, captura de su caja, percentil 95 de la luminancia): el acento
+  «Ahora lo entienden.» quedaba en 2,85:1, bajo el 3:1 de texto grande. Bajo 600 px la sombra del
+  hero se oscurece en el tercio del titular (0,9 → 0,78 → 0,35 hacia arriba): ahora 5,0:1, y el
+  blanco 14,6:1. La etiqueta «REC · CAM 01 · ACCESO PRINCIPAL» parte en dos líneas en vez de
+  cortarse con «…». Escritorio sin cambios.
+- **Prueba:** paso del smoke «el titular se lee sobre la escena» con `fondoP95()` (celular, menos
+  movimiento): acento ≥ 3:1 contra el fondo y la etiqueta sin cortar. Sin el cambio falla con
+  «acento 2.85:1».
+- Medido también con movimiento (cinco muestras a 0,7 s): 5,0 a 5,2:1. Captura a 390 px.
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: #12
+- **Siguiente:** iteración 11, hoja de estilos de impresión (hoja de ruta, ítem 12).
+
+### 2026-12-22 · Iteración 11 · EXPANSION · Accesibilidad
+
+- **Hoja de estilos de impresión** (hoja de ruta, ítem 12): antes, imprimir daba 18 hojas negras
+  y un PDF de 171 MB (escenas y grano a página completa), con la cabecera y «Saltar al contenido»
+  repetidos en cada hoja, hojas vacías por las secciones fijadas al scroll y la FAQ cerrada.
+  Ahora `@media print` en `styles.css`: papel blanco y tinta `#111`; fuera escenas, maquetas, HUD,
+  cabecera, botones y todo lo `aria-hidden`; manifiesto e historia en flujo normal (el manifiesto
+  imprime su copia legible); cortes que no parten tarjetas ni preguntas. `main.js` abre las
+  preguntas en `beforeprint` y las devuelve a su estado en `afterprint`. Resultado: 11 hojas A4,
+  157 KB.
+- **Prueba:** dos pasos del smoke: PDF A4 de ≤ 14 hojas y < 5 MB; con `media: print` y
+  `beforeprint`, fondo blanco, sin cabecera ni escenas, preguntas abiertas, manifiesto impreso,
+  contraste ≥ 4,5:1 en todo el texto de `#contenido`, y las preguntas vuelven a cerrarse después.
+  Sin el cambio fallan con «18 hojas» y «fondo rgb(22, 22, 22)».
+- Revisado a ojo: hoja de contactos de las 11 hojas y la primera a 60 ppp.
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: #12
+- **Revisión independiente** del diff de las diez (un subagente revisor, sin mis conclusiones):
+  0 bloquean, 2 importantes arreglados aquí. (1) La impresión dejaba plegadas las descripciones de
+  tres incidentes (`.itab__desc`): ahora se imprimen, y el paso de impresión del smoke exige
+  opacidad 1 y alto en cada texto de incidentes, capacidades y FAQ (sin el arreglo falla con
+  «tab2.desc, tab3.desc, tab4.desc»). (2) `rules.text` decía «Elige la zona…», pero las reglas de
+  alerta no filtran por zona (`src/core/alert_rules.py`: «Zona (`zone_id`) queda fuera de v1»):
+  ahora «Elige la cámara, el horario y el tipo de evento» (en: «camera»). Menores arreglados: el
+  smoke cuenta las hojas por `/Count`, la regla de impresión gana a la de la intro y un
+  `afirmaciones.json` sin el objeto falla con mensaje. Anotados en Calidad los demás.
+- **Siguiente:** fin de la corrida de diez. La próxima iteración del loop numera desde lo que se
+  fusione en master; si Benjamin rescata `claude/loop5-2026-12-11`, su numeración choca con ésta
+  (las dos usan 2 a 5) y una de las dos se renumera al fusionar.

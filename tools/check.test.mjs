@@ -238,3 +238,20 @@ test('CSP: falta, va tarde, script en línea sin su hash, unsafe-inline o un hos
     assert.match(r.out, /^FALLA index\.html:\d+ CSP img-src nombra https:\/\/cdn\.example\.com, que no está en HOSTS_PERMITIDOS/m);
   });
 });
+
+test('una clave igual en es y en sin motivo falla; una excepción que sobra, también', async () => {
+  await conCopia((dir) => {
+    const i18n = join(dir, 'assets', 'js', 'i18n.js');
+    const original = readFileSync(i18n, 'utf8');
+    editar(i18n, "'fig1': 'of the analysis happens on your own computer',", "'fig1': 'del análisis ocurre en tu propio equipo',");
+    let r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ clave fig1 sin traducir: «del análisis ocurre en tu propio equipo» \(si es a propósito, va en IGUALES_A_PROPOSITO/m);
+
+    writeFileSync(i18n, original);
+    editar(i18n, "'diagram.monitor': 'Monitor',", "'diagram.monitor': 'Screen',");
+    r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA tools\/check\.mjs:1 IGUALES_A_PROPOSITO tiene diagram\.monitor, que ya no es igual en es y en/m);
+  });
+});

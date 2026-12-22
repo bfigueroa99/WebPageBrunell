@@ -6,7 +6,8 @@
      node tools/check.mjs [--raiz <dir>]
 
    Salida: una línea `FALLA <archivo>:<línea> <motivo>` por caso, `AVISO …` por lo que no
-   falla (texto sin traducir) y, al final, un resumen. Códigos de salida: 0 ok · 1 hay
+   falla y, al final, un resumen. Un texto igual en es y en es FALLA salvo que esté en
+   IGUALES_A_PROPOSITO con su motivo. Códigos de salida: 0 ok · 1 hay
    fallas · 2 no evaluable (i18n.js no evalúa).
 
    Por qué: applyLang cae al español en silencio si falta una clave, y nadie vigila anclas,
@@ -23,6 +24,17 @@ const HOSTS_PERMITIDOS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const EXCLUIR_DIRS = new Set(['.git', 'tools', 'node_modules', 'docs']);
 const VACIOS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 const ETIQUETAS_CONTADAS = ['br', 'b', 'em', 'strong'];
+// Claves que se escriben igual en es y en a propósito, con el motivo. Cualquier otra clave con
+// el mismo texto en los dos idiomas es una traducción que falta (FALLA); una excepción que ya no
+// hace falta, también.
+const IGUALES_A_PROPOSITO = {
+  'nav.dashboards': 'préstamo: así se llaman los paneles en la app',
+  'nav.roadmap': 'préstamo de uso común en el menú',
+  'dash.tab1': 'nombre de la vista en la app',
+  'views.2': 'nombre de la vista en la app',
+  'rule.when': 'un horario: 22:00 – 06:00',
+  'diagram.monitor': 'la palabra es igual en los dos idiomas',
+};
 
 const args = process.argv.slice(2);
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 && args[i + 1] != null ? args[i + 1] : null; };
@@ -327,7 +339,7 @@ for (const f of archivosJs) {
 
 const contar = (s, tag) => (s.match(new RegExp(`<${tag}\\b`, 'gi')) || []).length;
 const normalizar = (s) => s.replace(/\s+/g, ' ').trim();
-const sinTraducir = new Set();    // un AVISO por clave, aunque se use en varios lugares
+const sinTraducir = new Set();    // una vez por clave, aunque se use en varios lugares
 for (const [clave, usos] of usadas) {
   for (const u of usos) {
     if (!(clave in en)) { falla(u.archivo, u.linea, `clave ${clave} sin texto en en (assets/js/i18n.js)`); continue; }
@@ -340,9 +352,12 @@ for (const [clave, usos] of usadas) {
     }
     if (normalizar(u.es) === normalizar(valor) && !sinTraducir.has(clave)) {
       sinTraducir.add(clave);
-      avisos.push(`AVISO ${u.archivo}:${u.linea} clave ${clave} sin traducir: «${normalizar(valor)}»`);
+      if (!(clave in IGUALES_A_PROPOSITO)) falla(u.archivo, u.linea, `clave ${clave} sin traducir: «${normalizar(valor)}» (si es a propósito, va en IGUALES_A_PROPOSITO con su motivo)`);
     }
   }
+}
+for (const clave of Object.keys(IGUALES_A_PROPOSITO)) {
+  if (!sinTraducir.has(clave)) falla('tools/check.mjs', 1, `IGUALES_A_PROPOSITO tiene ${clave}, que ya no es igual en es y en (o no se usa): sacarla`);
 }
 let huerfanas = 0;
 for (const k of Object.keys(en)) {
