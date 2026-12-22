@@ -175,6 +175,11 @@ const nombresQueNoCalzan = (page) => page.evaluate(() => {
       ? [`«${el.getAttribute('aria-label')}» no empieza por «${copia.textContent.replace(/\s+/g, ' ').trim()}»`] : [];
   });
 });
+/** Controles visibles de menos de 24 px de alto o de ancho (WCAG 2.5.8, issue #10). */
+const objetivosChicos = (page) => page.evaluate(() => Array.from(document.querySelectorAll('a, button, summary, [role="tab"]'))
+  .map((el) => ({ el, r: el.getBoundingClientRect() }))
+  .filter(({ r }) => r.width > 0 && r.height > 0 && (r.width < 24 || r.height < 24))
+  .map(({ el, r }) => `«${el.textContent.replace(/\s+/g, ' ').trim().slice(0, 24)}» ${Math.round(r.width)}×${Math.round(r.height)}`));
 const centrar = (page, sel) => page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), sel);
 
 const escritorio = { viewport: { width: 1280, height: 800 } };
@@ -196,6 +201,10 @@ console.log('Escritorio 1280×800, ?lang=es');
   await step(page, 'escritorio es: el nombre accesible empieza por el texto visible', async () => {
     const malos = await nombresQueNoCalzan(page);
     if (malos.length) throw new Error(malos.join(' · '));
+  });
+  await step(page, 'escritorio es: ningún control mide menos de 24 px', async () => {
+    const chicos = await objetivosChicos(page);
+    if (chicos.length) throw new Error(chicos.join(' · '));
   });
   await step(page, 'escritorio es: título e idioma', async () => {
     const title = await page.title();
@@ -310,6 +319,10 @@ console.log('Celular 390×844, ?lang=es, menos movimiento');
     if (r.intro) throw new Error('la intro sigue en el DOM');
     if (!r.done) throw new Error('html no tiene intro-done al cargar');
     if (r.pendientes.length) throw new Error(`contadores sin su valor final: ${r.pendientes.join(', ')}`);
+  });
+  await step(page, 'celular es (menos movimiento): ningún control mide menos de 24 px', async () => {
+    const chicos = await objetivosChicos(page);
+    if (chicos.length) throw new Error(chicos.join(' · '));
   });
   await step(page, 'celular es (menos movimiento): sin desborde', async () => {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

@@ -261,3 +261,18 @@ miles (sus iteraciones 2 a 5, sin PR): esta corrida no los rehace y numera desde
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
 - PR: #12
 - **Siguiente:** iteración 5, objetivos táctiles de la cabecera y el pie (issue #10, WEB-6).
+
+### 2026-12-22 · Iteración 5 · CALIDAD · Accesibilidad
+
+- **Issue #10, casilla WEB-6 (WCAG 2.5.8):** los enlaces de la cabecera y del pie medían 22 px de
+  alto (12 de 35 controles a 1440 px, 7 de 34 a 390). Ahora `display: inline-block; padding: 8px 0`
+  (38 px), el subrayado del hover sube a `bottom: 2px` y el pie pierde su `row-gap` de 8 px para no
+  crecer de más. La flecha vertical «Desliza» medía 17 px de ancho: `min-width: 36px`.
+- **Prueba:** pasos del smoke «ningún control mide menos de 24 px» a 1280 px y en el celular. Sin
+  el cambio fallan con la lista de enlaces y «Desliza» 17×129.
+- Medido después: 0 controles bajo 24 px a 1440 y a 390 (antes 12 y 7); capturas del hero a
+  1440 px y del pie a 390 px sin cambios de diseño.
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: #12
+- **Siguiente:** iteración 6, EXPANSIÓN: `404.html` (hoja de ruta, ítem 8; los ítems 1 y 2 están
+  en la rama varada `claude/loop5-2026-12-11`).
