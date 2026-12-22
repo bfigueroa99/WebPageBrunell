@@ -87,7 +87,6 @@ window.BrunellI18n = {
     'tab3.desc': 'A person falls and doesn’t get up. Every second counts.',
     'tab4.name': 'Altercation',
     'tab4.desc': 'Two people in a physical confrontation.',
-    'incidents.more': 'It also recognizes crowding, fast movement and sudden changes of direction.',
     'screen.aria': 'Simulation of the selected incident',
     'screen.cam': 'CAM 03 · Inner courtyard',
     'screen.note': 'Illustrative simulation',

@@ -6,7 +6,7 @@
      node tools/check.mjs [--raiz <dir>]
 
    Salida: una línea `FALLA <archivo>:<línea> <motivo>` por caso, `AVISO …` por lo que no
-   falla y, al final, un resumen. Un texto igual en es y en es FALLA salvo que esté en
+   falla y, al final, un resumen. Un texto igual en español y en inglés es FALLA salvo que esté en
    IGUALES_A_PROPOSITO con su motivo. Códigos de salida: 0 ok · 1 hay
    fallas · 2 no evaluable (i18n.js no evalúa).
 
@@ -185,23 +185,41 @@ function revisarOpenGraph(archivo) {
    sólo los de HOSTS_PERMITIDOS. */
 function revisarCsp(archivo, original) {
   const sinComentarios = original.replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, ' '));
-  const meta = /<meta\b[^>]*http-equiv="Content-Security-Policy"[^>]*>/i.exec(sinComentarios);
-  if (!meta) return falla(archivo, 1, 'sin <meta http-equiv="Content-Security-Policy">');
+  const metas = [...sinComentarios.matchAll(/<meta\b[^>]*http-equiv\s*=\s*["']?Content-Security-Policy["']?[^>]*>/gi)];
+  if (!metas.length) return falla(archivo, 1, 'sin <meta http-equiv="Content-Security-Policy">');
+  const meta = metas[0];
   const l = sinComentarios.slice(0, meta.index).split('\n').length;
-  const primero = /<(script|style)\b|<link\b[^>]*rel="stylesheet"/i.exec(sinComentarios);
-  if (primero && primero.index < meta.index) falla(archivo, l, 'la CSP va después de un script o una hoja de estilos: no los cubre');
+  if (metas.length > 1) falla(archivo, l, `${metas.length} metas de CSP: el navegador aplica todas a la vez; dejar una`);
+  const primero = /<(script|style|link|img|iframe|object|embed)\b/i.exec(sinComentarios);
+  if (primero && primero.index < meta.index) falla(archivo, l, 'la CSP va después de un recurso (<script>, <style>, <link>, <img>…): no lo cubre');
+  // Manejadores en línea y javascript: — la CSP los bloquea (sin 'unsafe-inline') y la página se rompe en silencio.
+  for (const m of sinComentarios.matchAll(/<[a-z][\w-]*\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi)) {
+    for (const [k, v] of Object.entries(parsearAttrs(m[1]))) {
+      if (/^on[a-z]+$/i.test(k) || (['href', 'src', 'action', 'formaction'].includes(k) && /^\s*javascript:/i.test(v || ''))) {
+        falla(archivo, sinComentarios.slice(0, m.index).split('\n').length, `${/^on/i.test(k) ? `manejador en línea ${k}=` : `${k}="javascript:…"`}: la CSP lo bloquea; va en un .js`);
+      }
+    }
+  }
   const contenido = parsearAttrs(meta[0].slice(5, -1)).content || '';
   const dir = new Map(contenido.split(';').map((d) => d.trim().split(/\s+/)).filter((p) => p[0]).map(([k, ...v]) => [k.toLowerCase(), v]));
   const de = (...ks) => { for (const k of ks) if (dir.has(k)) return dir.get(k); return null; };
   const scriptSrc = de('script-src-elem', 'script-src', 'default-src') || [];
   if (!de('script-src', 'default-src')) falla(archivo, l, 'CSP sin script-src ni default-src');
-  for (const malo of ["'unsafe-inline'", "'unsafe-eval'", '*', 'data:', 'https:', 'http:']) if (scriptSrc.includes(malo)) falla(archivo, l, `CSP con ${malo} en script-src`);
+  const directivasDeScript = [...dir.keys()].filter((k) => k.startsWith('script-src'));
+  if (!directivasDeScript.length) directivasDeScript.push('default-src');
+  for (const k of directivasDeScript) for (const malo of ["'unsafe-inline'", "'unsafe-eval'", "'unsafe-hashes'", 'data:', 'blob:']) {
+    if ((dir.get(k) || []).includes(malo)) falla(archivo, l, `CSP con ${malo} en ${k}`);
+  }
+  for (const [k, v] of dir) for (const f of v) {
+    if (['*', 'https:', 'http:'].includes(f) || f.startsWith('*.')) falla(archivo, l, `CSP con ${f} en ${k}: abre cualquier host`);
+    else if (['data:', 'blob:'].includes(f) && !['img-src', 'font-src', 'media-src'].includes(k) && !k.startsWith('script-src')) falla(archivo, l, `CSP con ${f} en ${k}`);
+  }
   const styleSrc = de('style-src-elem', 'style-src', 'default-src') || [];
   for (const m of sinComentarios.matchAll(/<(script|style)\b([^>]*)>/gi)) {
     const attrs = parsearAttrs(m[2]);
     if (attrs.src != null || attrs.type === 'application/ld+json') continue;
     const ini = m.index + m[0].length;
-    const fin = original.indexOf(`</${m[1]}`, ini);
+    const fin = original.toLowerCase().indexOf(`</${m[1].toLowerCase()}`, ini);
     const hash = `'sha256-${createHash('sha256').update(original.slice(ini, fin)).digest('base64')}'`;
     const lista = m[1].toLowerCase() === 'script' ? scriptSrc : styleSrc;
     if (!lista.includes(hash)) falla(archivo, sinComentarios.slice(0, m.index).split('\n').length, `<${m[1]}> en línea sin su hash en la CSP (${m[1] === 'script' ? 'script-src' : 'style-src-elem'}): ${hash}`);
@@ -280,7 +298,8 @@ function revisarHtml(ruta) {
         const [a, k] = par.split(':').map((s) => s.trim());
         if (!a || !k) { falla(archivo, l, `data-i18n-attr mal formado: "${par.trim()}"`); continue; }
         claveAttr(k);
-        usadas.get(k).push({ archivo, linea: l, es: null });
+        // El texto español del atributo también se compara con el inglés (sin traducir = FALLA).
+        usadas.get(k).push({ archivo, linea: l, es: attrs[a] ?? null });
       }
     }
     if (attrs['data-i18n-subject'] != null) {
@@ -352,12 +371,12 @@ for (const [clave, usos] of usadas) {
     }
     if (normalizar(u.es) === normalizar(valor) && !sinTraducir.has(clave)) {
       sinTraducir.add(clave);
-      if (!(clave in IGUALES_A_PROPOSITO)) falla(u.archivo, u.linea, `clave ${clave} sin traducir: «${normalizar(valor)}» (si es a propósito, va en IGUALES_A_PROPOSITO con su motivo)`);
+      if (!(clave in IGUALES_A_PROPOSITO)) falla(u.archivo, u.linea, `clave ${clave} sin traducir: «${normalizar(valor)}» (si es a propósito, va en IGUALES_A_PROPOSITO de tools/check.mjs con su motivo)`);
     }
   }
 }
 for (const clave of Object.keys(IGUALES_A_PROPOSITO)) {
-  if (!sinTraducir.has(clave)) falla('tools/check.mjs', 1, `IGUALES_A_PROPOSITO tiene ${clave}, que ya no es igual en es y en (o no se usa): sacarla`);
+  if (!sinTraducir.has(clave)) falla('tools/check.mjs', readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').findIndex((x) => x.includes(`'${clave}':`)) + 1, `IGUALES_A_PROPOSITO tiene ${clave}, que ya no es igual en es y en (o no se usa): sacarla`);
 }
 let huerfanas = 0;
 for (const k of Object.keys(en)) {

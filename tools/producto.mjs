@@ -43,7 +43,7 @@ const MESES = {
   es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
   en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
 };
-const MANUAL = { 'rsum.3': '3× = meta M1 del plan (8→24 cámaras)', '--now': '58 % a mano', 'li.done': 'narrativa, la revisa FIDELIDAD' };
+const MANUAL = { 'rsum.3': '3× = meta M1 del plan (8→24 cámaras)', 'li.done': 'narrativa; cada ítem cita su ID, fila, código o criterio en docs/afirmaciones.json (etapas)' };
 
 const fallo = (msg) => { console.error(`FALLO: ${msg}`); process.exit(2); };
 const aviso = (msg) => console.error(`AVISO: ${msg}`);
@@ -147,7 +147,9 @@ function formatearJson(j) {
 function rutasCitadas() {
   let a = {};
   try { a = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8')).afirmaciones || {}; } catch { return []; }
-  return [...new Set(Object.values(a).flatMap((e) => [].concat(e.codigo || [])))].sort();
+  let et = {};
+  try { et = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8')).etapas || {}; } catch { /* sin etapas */ }
+  return [...new Set([...Object.values(a), ...Object.values(et)].flatMap((e) => [].concat(e.codigo || [])))].sort();
 }
 /** Si cada ruta citada existe en origin/dev (por el árbol: sirve también en el clon disperso). */
 function codigoCitado(dir) {
@@ -185,6 +187,11 @@ function medir() {
     const faltan = FASES_ESPERADAS.filter((k) => !panel.fases[k]);
     if (faltan.length) fallo(`no pude leer el panel (falta la Fase ${faltan.join(', la Fase ')})`);
 
+    // Los IDs de cada fase, de las líneas `progreso_fase "k Nombre" ID…` del panel.
+    const script = readFileSync(join(exp, 'scripts', 'loop_progress.sh'), 'utf8');
+    for (const m of script.matchAll(/^progreso_fase "(\d+) [^"]*"((?: [^\s]+)+)\s*$/gm)) {
+      if (panel.fases[m[1]]) panel.fases[m[1]].ids = m[2].trim().split(/\s+/);
+    }
     const queHace = filasQueHace(readFileSync(join(exp, 'README.md'), 'utf8'));
     if (!queHace.length) fallo('no pude leer «## Qué hace» del README del producto (ninguna fila «| **Título** | … |»)');
 
@@ -432,6 +439,21 @@ function evaluarEtapas(j, html) {
     if (!f) { mal(`etapas: ${clave}: Fase ${e.fase} no está en docs/producto.json`); continue; }
     if (e.hecho !== p.hecho) { mal(`etapas: ${clave} la página lo marca ${p.hecho ? 'hecho' : 'sin hacer'} y docs/afirmaciones.json ${e.hecho ? 'hecho' : 'sin hacer'} (${donde})`); continue; }
     if (e.id === 'backlog') { if (!e.hecho) mal(`etapas: ${clave} (backlog) tiene que ir hecho`); else n++; continue; }
+    if (e.criterio) {
+      if (e.hecho) mal(`etapas: ${clave}: un «criterio» es para un ítem sin hacer`);
+      else if (!f.quedan.length) mal(`etapas: ${clave} sin hacer por el criterio «${e.criterio}», pero la Fase ${e.fase} está completa: decidir si se cumplió (${donde})`);
+      else n++;
+      continue;
+    }
+    if (e.fila || e.codigo) {
+      if (!e.hecho) mal(`etapas: ${clave}: «fila»/«codigo» respaldan un ítem hecho; uno sin hacer cita su ID de «quedan»`);
+      else if (e.fila && !j.que_hace.includes(e.fila)) mal(`etapas: ${clave}: la fila «${e.fila}» ya no está en «## Qué hace»`);
+      else if (e.codigo && !(j.codigo || {})[e.codigo]) mal(`etapas: ${clave} cita ${e.codigo}, ${j.codigo && e.codigo in j.codigo ? 'que ya no está en origin/dev' : 'sin medir: corré --medir'}`);
+      else n++;
+      continue;
+    }
+    if (!Array.isArray(f.ids)) { mal(`etapas: ${clave}: docs/producto.json no tiene los IDs de la Fase ${e.fase}: corré --medir`); continue; }
+    if (!f.ids.includes(e.id)) { mal(`etapas: ${clave} cita ${e.id}, que no es un ID de la Fase ${e.fase} (${f.ids.join(', ')})`); continue; }
     const abierto = f.quedan.includes(e.id);
     if (e.hecho && abierto) mal(`etapas: ${clave} marcado hecho, pero ${e.id} sigue en «quedan» de la Fase ${e.fase} (${donde})`);
     else if (!e.hecho && !abierto) mal(`etapas: ${clave} sin hacer, pero ${e.id} ya no está en «quedan» de la Fase ${e.fase}: marcarlo hecho o cambiar el ítem (${donde})`);

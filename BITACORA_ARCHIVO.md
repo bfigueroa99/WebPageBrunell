@@ -217,3 +217,106 @@ miles (sus iteraciones 2 a 5, sin PR): esta corrida no los rehace y numera desde
 - **Siguiente:** fin de la corrida de diez. La próxima iteración del loop numera desde lo que se
   fusione en master; si Benjamin rescata `claude/loop5-2026-12-11`, su numeración choca con ésta
   (las dos usan 2 a 5) y una de las dos se renumera al fusionar.
+
+### 2026-12-22 · Iteración 12 · EXPANSION · Descubribilidad
+
+Segunda vuelta de diez (iteraciones 12 a 21), pedida por Benjamin el 2026-12-22, en la misma rama
+y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh` → Todo en verde.
+
+- **Cifras por evento:** `--medir` contra origin/dev 8db3b5dd37b6 · v2.15.0 (el producto cambió
+  hoy): 1621 → 1630 cerrados (`--aplicar`, 2 cambios); 85 %, «Más de 1620» y las cuatro etapas
+  siguen iguales. README del producto sin cambios desde b42a026d7bf8. Ojo: con un clon sin tags,
+  `--medir` escribe `release: null`; hay que traer los tags (`git fetch --tags`) antes de medir.
+- **Imagen Open Graph** (hoja de ruta, ítem 3; los ítems 1 y 2 siguen en la rama varada
+  `claude/loop5-2026-12-11`): `tools/og.mjs` abre el hero a 1200×630 con las fuentes reales y la
+  escena quieta, quita cabecera, botones y la etiqueta de cámara, y guarda `assets/og.jpg`
+  (JPEG 82, 106 KB; en PNG eran 1,3 MB por el grano). Metas nuevas: `og:url` (provisional,
+  `https://bfigueroa99.github.io/WebPageBrunell/`), `og:site_name`, `og:locale` es_CL con en_US
+  alterno, `og:image` con ancho, alto y `alt`, y `twitter:image`.
+- **Guarda nueva en `tools/check.mjs`:** `index.html` tiene las seis metas, la imagen cuelga de
+  `og:url` (los rastreadores no resuelven rutas relativas), existe en el repo, es PNG o JPEG de
+  1200×630 y pesa ≤ 300 KB; `twitter:image` = `og:image`. Caso nuevo en `tools/check.test.mjs`
+  (meta que falta, ruta relativa, 1×1, archivo borrado); sin la guarda falla.
+- La imagen no se regenera en la puerta (la escena tiene grano: no es determinista). Se mira a
+  ojo al cambiar el titular o la escena.
+- Skills de skillsf99 (dev, leídas por su ruta, sin copiar): `seo-audit` para las metas,
+  `accessibility-review` para CALIDAD y `engineering-code-review` para el revisor.
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde (test 33/33); la imagen, revisada a ojo.
+- PR: #12
+- **Siguiente:** iteración 13, FIDELIDAD: los ítems de la hoja de ruta que dependen de material
+  privado del producto (Releases, capturas, ROADMAP, guías) y fig2 «7 tipos».
+
+### 2026-12-22 · Iteración 13 · FIDELIDAD · Fidelidad
+
+- **Diff del producto** entre b42a026d7bf8 y 8db3b5dd37b6 (69 commits): README sin cambios; el
+  ROADMAP sólo suma «Cerrado hace poco» (FEAT-436, UX-156, SEC-205, BUG-1844…1846, PERF-69/70,
+  SEC-253/256, DESIGN-254) y cambia la línea «Actualizado». Nada de eso es una fila de «Qué hace»:
+  la página no cambia por ello. Cifras: siguen en 1630 / 85 % / 7-5-9-3.
+- **fig2 «7 tipos de comportamiento que reconoce» → «5 tipos de reporte, a pedido o
+  programados»** (en: «report types, on demand or scheduled»). El 7 no tenía lista en el producto
+  (README: cuatro incidentes con nombre; `TIPOS_EVENTO_VALIDOS` de `src/core/alert_rules.py`: 18,
+  con patentes, sonido y otros que la página no dice). El 5 sí: la fila «Reportes» enumera
+  detecciones, comportamiento, zonas, tráfico y ocupación, «a demanda, programados o por correo».
+  `docs/afirmaciones.json`: fig2 pasa de `sin_fila` a la fila «Reportes» (19 con fila, 3 sin fila).
+  Se descartó «4 incidentes»: choca con «Además reconoce aglomeraciones…» de la misma sección.
+- **Revisado y se deja igual:** cuatro pestañas de incidentes (fila «Incidentes de
+  comportamiento»); fig1 100 % local; fig3 tres roles; FAQ de zonas y alerta de detección; el
+  `featureList` del JSON-LD (las ocho filas siguen en el README).
+- **Hoja de ruta, ítems 4, 5, 10 y 15 «En espera de Benjamin»:** dependen de material del repo
+  privado (capturas, Releases, ROADMAP interno, guías) que no está en «Qué hace». La v2.15.0
+  existe, pero un enlace a Releases de un repo privado da 404 a un visitante. Pregunta en
+  Pendiente de Benjamin.
+- **`tools/loop.mjs` entiende «En espera de Benjamin: <motivo>»:** `--siguiente` salta esos ítems
+  y la guarda 2 no los cuenta como pendientes; la guarda 3 exige el motivo. Dos casos en
+  `tools/loop.test.mjs` (fallan sin el cambio). Antes, la Routine habría tomado el ítem 4 en su
+  próxima EXPANSIÓN.
+- **Hoja repuesta** a 9 pendientes con cuatro ítems de Accesibilidad medidos hoy en Chromium
+  (16 contraste de todo el texto, 17 reflujo y espaciado, 18 sin JavaScript, 19 teclado).
+- **Bitácora rotada** (guarda 8: 13 entradas): las iteraciones 1 a 7 pasan a
+  `BITACORA_ARCHIVO.md`; sale de Calidad el pendiente que lo pedía.
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde (test 34/34).
+- PR: #12
+- **Siguiente:** iteración 14, EXPANSIÓN: contraste de todo el texto (ítem 16, Accesibilidad;
+  los ítems 1 y 2 están en loop5, 11 es del mismo eje).
+
+### 2026-12-22 · Iteración 14 · EXPANSION · Accesibilidad
+
+- **Contraste de todo el texto en pantalla** (hoja de ruta, ítem 16; el 1 y el 2 están en loop5,
+  el 11 es del mismo eje pero el 16 trae una falla medida): `textosBajoContraste()` del smoke
+  recorre cada texto visible de `#contenido`, suma la opacidad de los ancestros, lo mezcla con el
+  primer fondo opaco y exige 4,5:1 (3:1 si es grande, WCAG 1.4.3). Salta lo que está en
+  `aria-hidden` y lo que tiene una imagen o un degradé detrás (escenas, botones), que ya miden
+  `fondoP95` y el paso del titular. Dos pasos: escritorio en español (antes de cambiar de idioma)
+  y celular en inglés, después de `recorrer()`, que baja la página dentro del navegador cuadro a
+  cuadro para revelar las secciones y vuelve a donde estaba.
+- **Arreglo:** «Simulación ilustrativa» (`.incidents__note`, 10 px) pasa de opacidad .45 (4,12:1)
+  a .55. Era el único texto bajo el mínimo; en el celular la nota no se muestra.
+- **Prueba:** sin el arreglo, el paso falla con «Simulación ilustrativa» 4.12:1 a 10 px.
+  El smoke pasa de 22 a 24 s (la primera versión, que bajaba con un `evaluate` por pantalla,
+  tardaba 50 s).
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: #12
+- **Siguiente:** iteración 15, CALIDAD: el primer pendiente de «Calidad: pendientes» (la cabecera
+  que se oculta con el selector de idioma, issue #9) salvo que lo cubra loop5; si no, el siguiente.
+
+### 2026-12-22 · Iteración 15 · CALIDAD · Fidelidad
+
+- **Pendientes de Calidad saltados con motivo:** el 1.º (la cabecera oculta se lleva el selector
+  de idioma, issue #9) y el «separador de miles» ya los trae la rama varada
+  `claude/loop5-2026-12-11` (iteraciones 3 y 5 de esa rama); rehacerlos aquí chocaría al fusionar.
+  El 2.º (`i18n-pending` de 3 s) queda: es la red que evita una página en blanco si `i18n.js` no
+  carga, y el destello sólo ocurre en una conexión de más de 3 s.
+- **«Hoy» con regla** (3.er pendiente): `--now` de la línea de tiempo lo escribe ahora
+  `producto.mjs --aplicar`: las etapas se reparten el riel por partes iguales en el orden del HTML
+  y «Hoy» cae en la primera que no está completa, en la proporción de sus objetivos (100 % si
+  están todas). Hoy: Plataforma 9/9 y Estabilidad 7/8 → (1 + 7/8) / 4 = 47 % (antes 58 %, a mano,
+  pasada la mitad de «Más cámaras por equipo»). `--check` lo compara como las demás cifras.
+- **Prueba:** el caso de desvíos de `tools/producto.test.mjs` espera «✗ hoy --now … medido 44»
+  con el producto de mentira (Fase 0 en 6/8) y `--now: 44%` después de `--aplicar`; sin la regla
+  falla. Directiva, README e `index.html` ya no dicen que `--now` va a mano.
+- **Hallazgo para la próxima FIDELIDAD:** «Modo de demostración y guía en inglés» (`stage4.i2`,
+  marcado hecho en «Llegar a más lugares») nombra el modo demo que el PR #3 quitó a propósito;
+  los ítems de las etapas no están en `docs/afirmaciones.json`.
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: #12
+- **Siguiente:** iteración 16, EXPANSIÓN: reflujo a 320 px y texto espaciado (ítem 17).

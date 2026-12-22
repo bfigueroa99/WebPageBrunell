@@ -591,7 +591,6 @@
 .rule .rule__then::before { content: "→ "; }
 
 /* Nota de otros comportamientos bajo las pestañas de incidentes. */
-.incidents__more { margin-top: 18px; font-size: 14px; color: var(--fg-2); max-width: 36ch; }
 
 /* ---------- Horizonte del roadmap ---------- */
 
@@ -619,7 +618,6 @@
   .card--half { grid-column: auto; }
 }
 @media (max-width: 900px) {
-  .incidents__more { margin-top: 12px; }
 }
 @media (max-width: 600px) {
   .card--wide { grid-column: auto; flex-direction: column; }

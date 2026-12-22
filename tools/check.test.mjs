@@ -220,7 +220,7 @@ test('CSP: falta, va tarde, script en línea sin su hash, unsafe-inline o un hos
     writeFileSync(ruta, original.replace(meta, '').replace('</head>', `${linea}</head>`));
     r = correr(dir);
     assert.equal(r.rc, 1);
-    assert.match(r.out, /^FALLA index\.html:\d+ la CSP va después de un script o una hoja de estilos/m);
+    assert.match(r.out, /^FALLA index\.html:\d+ la CSP va después de un recurso/m);
 
     writeFileSync(ruta, original.replace("d.classList.add('js');", "d.classList.add('js', 'x');"));
     r = correr(dir);
@@ -231,6 +231,26 @@ test('CSP: falta, va tarde, script en línea sin su hash, unsafe-inline o un hos
     r = correr(dir);
     assert.equal(r.rc, 1);
     assert.match(r.out, /^FALLA index\.html:\d+ CSP con 'unsafe-inline' en script-src/m);
+
+    writeFileSync(ruta, original.replace(politica, `${politica}; script-src-attr 'unsafe-inline'`));
+    r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ CSP con 'unsafe-inline' en script-src-attr/m);
+
+    writeFileSync(ruta, original.replace(politica, politica.replace("img-src 'self' data:", "img-src 'self' data: https:")));
+    r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ CSP con https: en img-src: abre cualquier host/m);
+
+    writeFileSync(ruta, original.replace('<main', '<a href="#contenido" onclick="alert(1)">x</a><main'));
+    r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ manejador en línea onclick=: la CSP lo bloquea/m);
+
+    writeFileSync(ruta, original.replace(linea, linea + linea));
+    r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ 2 metas de CSP/m);
 
     writeFileSync(ruta, original.replace(politica, politica.replace("img-src 'self' data:", "img-src 'self' data: https://cdn.example.com")));
     r = correr(dir);
@@ -252,6 +272,15 @@ test('una clave igual en es y en sin motivo falla; una excepción que sobra, tam
     editar(i18n, "'diagram.monitor': 'Monitor',", "'diagram.monitor': 'Screen',");
     r = correr(dir);
     assert.equal(r.rc, 1);
-    assert.match(r.out, /^FALLA tools\/check\.mjs:1 IGUALES_A_PROPOSITO tiene diagram\.monitor, que ya no es igual en es y en/m);
+    assert.match(r.out, /^FALLA tools\/check\.mjs:\d+ IGUALES_A_PROPOSITO tiene diagram\.monitor, que ya no es igual en es y en/m);
+  });
+});
+
+test('un aria-label traducido por data-i18n-attr que quedó igual en inglés falla', async () => {
+  await conCopia((dir) => {
+    editar(join(dir, 'assets', 'js', 'i18n.js'), "'nav.aria': 'Main',", "'nav.aria': 'Principal',");
+    const r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ clave nav\.aria sin traducir: «Principal»/m);
   });
 });

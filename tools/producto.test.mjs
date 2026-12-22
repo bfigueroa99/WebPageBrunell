@@ -36,7 +36,15 @@ const FILAS = ['Detección en tiempo real', 'Incidentes de comportamiento', 'Ale
   'Conos, barreras y más (opcional)', 'PWA instalable', 'Modo demo'];
 const README = `# Brunell\n\n## Qué hace\n\n| | |\n|---|---|\n${FILAS.map((f) => `| **${f}** | … |`).join('\n')}\n\n## Inicio rápido\n\n| **No es fila** | … |\n`;
 
-const CITADAS = [...new Set(Object.values(JSON.parse(readFileSync(join(raiz, 'docs', 'afirmaciones.json'), 'utf8')).afirmaciones)
+// Los IDs de cada fase, como las líneas `progreso_fase` del panel real (--medir los guarda).
+const IDS_FASES = [
+  'progreso_fase "0 Fundaciones" LOOP-1 REACH-1-bloqueador REACH-1b SEC-6 BUG-1 PERF-2 BUG-29-raíz A-1',
+  'progreso_fase "1 Escala" PERF-10 PERF-11 PERF-12 PERF-13 FEAT-15 LOOP-2 LOOP-3',
+  'progreso_fase "2 Plataforma" SEC-9 FEAT-3-resto FEAT-12 FEAT-13 FEAT-14 FEAT-18 FEAT-23 FEAT-17 SEC-7',
+  'progreso_fase "3 Distribución" REACH-2 REACH-3 REACH-4 FEAT-20c C-3',
+].join('\n');
+const AFIRMACIONES = JSON.parse(readFileSync(join(raiz, 'docs', 'afirmaciones.json'), 'utf8'));
+const CITADAS = [...new Set([...Object.values(AFIRMACIONES.afirmaciones), ...Object.values(AFIRMACIONES.etapas)]
   .flatMap((e) => [].concat(e.codigo || [])))];
 
 const envGit = { ...process.env, GIT_AUTHOR_DATE: FECHA, GIT_COMMITTER_DATE: FECHA, GIT_AUTHOR_NAME: 'prueba', GIT_AUTHOR_EMAIL: 'prueba@localhost', GIT_COMMITTER_NAME: 'prueba', GIT_COMMITTER_EMAIL: 'prueba@localhost' };
@@ -52,7 +60,7 @@ function productoFalso(base) {
   writeFileSync(join(src, 'docs', 'ROADMAP.md'), '# roadmap\n');
   // Las rutas que citan las afirmaciones reales («codigo»), para que existan en origin/dev.
   for (const r of CITADAS) { mkdirSync(join(src, dirname(r)), { recursive: true }); writeFileSync(join(src, r), '# código\n'); }
-  writeFileSync(join(src, 'scripts', 'loop_progress.sh'), `#!/usr/bin/env bash\n[ "$1" = --check ] || exit 1\ncat <<'EOF'\n${PANEL}\nEOF\n`, { mode: 0o755 });
+  writeFileSync(join(src, 'scripts', 'loop_progress.sh'), `#!/usr/bin/env bash\n[ "$1" = --check ] || exit 1\ncat <<'EOF'\n${PANEL}\nEOF\nexit 0\n${IDS_FASES}\n`, { mode: 0o755 });
   const g = (...a) => {
     const r = spawnSync('git', ['-C', src, ...a], { encoding: 'utf8', env: envGit });
     assert.equal(r.status, 0, r.stderr);
@@ -102,7 +110,8 @@ test('--medir lee el panel, origin/dev y el tag más alto, y escribe docs/produc
     assert.match(out, new RegExp(`^origin/dev ${sha.slice(0, 12)} 2026-03-05 · release v1\\.10\\.0$`, 'm'));
     const j = JSON.parse(readFileSync(join(sitio, 'docs', 'producto.json'), 'utf8'));
     assert.deepEqual(j.backlog, { cerrados: 1234, total: 1500, pct: 82, abiertos: 266 });
-    assert.deepEqual(j.fases['0'], { nombre: 'Fundaciones', hechos: 6, total: 8, pct: 75, quedan: ['BUG-29-raíz', 'A-1'] });
+    assert.deepEqual(j.fases['0'], { nombre: 'Fundaciones', hechos: 6, total: 8, pct: 75, quedan: ['BUG-29-raíz', 'A-1'],
+      ids: ['LOOP-1', 'REACH-1-bloqueador', 'REACH-1b', 'SEC-6', 'BUG-1', 'PERF-2', 'BUG-29-raíz', 'A-1'] });
     assert.deepEqual(j.fases['1'].quedan, ['PERF-12', 'PERF-13']);
     assert.deepEqual(j.fases['2'].quedan, []);
     assert.deepEqual(j.fases['3'].quedan, ['REACH-2', 'REACH-3', 'C-3']);
@@ -252,11 +261,25 @@ test('--medir guarda las filas de «## Qué hace»; --check exige fuente para ca
     writeFileSync(html, original);
     // Ítems de las etapas: un ID que cierra, uno que se reabre y un ítem sin ID.
     writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, fases: { ...j.fases,
-      0: { ...j.fases[0], quedan: ['A-1', 'REACH-1-bloqueador'] } } }));
+      0: { ...j.fases[0], quedan: ['A-1', 'REACH-1-bloqueador'] }, 1: { ...j.fases[1], quedan: ['PERF-12'] } } }));
     r = correr(sitio, '--check');
     assert.equal(r.rc, 1);
     assert.match(r.out, /^✗ etapas: stage2\.i3 marcado hecho, pero REACH-1-bloqueador sigue en «quedan» de la Fase 0 \(index\.html:\d+\)$/m);
-    assert.match(r.out, /^✗ etapas: stage2\.i4 sin hacer, pero BUG-29-raíz ya no está en «quedan» de la Fase 0: marcarlo hecho o cambiar el ítem/m);
+    assert.match(r.out, /^✗ etapas: stage3\.i2 sin hacer, pero PERF-13 ya no está en «quedan» de la Fase 1: marcarlo hecho o cambiar el ítem/m);
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify(j));
+    // Un ID que no es de la fase; un criterio con la fase completa.
+    const af = join(sitio, 'docs', 'afirmaciones.json');
+    const afOriginal = readFileSync(af, 'utf8');
+    const afj = JSON.parse(afOriginal);
+    writeFileSync(af, JSON.stringify({ ...afj, etapas: { ...afj.etapas, 'stage1.i1': { fase: '2', id: 'XYZ-1', hecho: true } } }));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ etapas: stage1\.i1 cita XYZ-1, que no es un ID de la Fase 2/m);
+    writeFileSync(af, afOriginal);
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, fases: { ...j.fases, 0: { ...j.fases[0], quedan: [] } } }));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ etapas: stage2\.i4 sin hacer por el criterio «[^»]+», pero la Fase 0 está completa: decidir si se cumplió/m);
     writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify(j));
     writeFileSync(html, original.replace('<li data-i18n="stage4.i3">', '<li data-i18n="stage4.i3">x</li><li data-i18n="stage4.i9">'));
     r = correr(sitio, '--check');

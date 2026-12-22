@@ -3,12 +3,14 @@
    lo que un visitante toca (intro, pestañas, preguntas, cambio de idioma, contadores, menú
    del celular), en escritorio y en celular, con y sin «reducir movimiento».
 
-     node tools/smoke.mjs [--raiz <dir>] [--medir]
+     node tools/smoke.mjs [--raiz <dir>] [--medir [--forzar]]
 
    Línea base: el último escenario mide la página en el celular (bytes y peticiones propias,
    controles bajo 44 px, textos bajo contraste, imágenes sin alt, CLS) y la compara con
    docs/linea_base.json: falla si algo empeora (los bytes, si crecen más de 10 %) y avisa si
-   mejoró. `--medir` reescribe el archivo con lo medido; se corre a propósito y entra en el PR.
+   mejoró. `--medir` reescribe el archivo con lo medido, pero se niega si algo quedó peor que la
+   base (bytes incluidos) salvo con `--forzar`, que se justifica en la bitácora: así la base sólo
+   se afloja a propósito.
 
    Falla (salida 1) ante una excepción o un error de consola, una petición a cualquier host
    que no sea el propio (las fuentes de Google se sirven vacías), un paso que no llega a su
@@ -649,13 +651,16 @@ console.log('Línea base: celular 390×844, ?lang=es, menos movimiento');
       cls: Math.round(cls * 1000) / 1000,
     };
     await volver();
+    const previa = existsSync(RUTA_BASE) ? JSON.parse(readFileSync(RUTA_BASE, 'utf8')) : null;
     if (args.includes('--medir')) {
+      const peores = previa ? Object.entries(medido).filter(([k, v]) => typeof previa[k] === 'number' && v > previa[k]).map(([k, v]) => `${k} ${previa[k]} → ${v}`) : [];
+      if (peores.length && !args.includes('--forzar')) throw new Error(`no reescribo docs/linea_base.json: empeora ${peores.join(', ')} (con --forzar, y el motivo en la bitácora)`);
       writeFileSync(RUTA_BASE, JSON.stringify({ medido_en: new Date().toISOString().slice(0, 10), escenario: 'celular 390×844, es, menos movimiento', ...medido }, null, 2) + '\n');
       console.log(`    escrito docs/linea_base.json: ${JSON.stringify(medido)}`);
       return;
     }
-    if (!existsSync(RUTA_BASE)) throw new Error('falta docs/linea_base.json: node tools/smoke.mjs --medir');
-    const b = JSON.parse(readFileSync(RUTA_BASE, 'utf8'));
+    if (!previa) throw new Error('falta docs/linea_base.json: node tools/smoke.mjs --medir');
+    const b = previa;
     const tolerancia = { bytes: (v) => v * 1.1, cls: (v) => v + 0.02 };
     const peor = [], mejor = [];
     for (const [k, v] of Object.entries(medido)) {
