@@ -246,3 +246,18 @@ miles (sus iteraciones 2 a 5, sin PR): esta corrida no los rehace y numera desde
   manifiesto a medio iluminar.
 - PR: #12
 - **Siguiente:** iteración 4, issue #8 (nombre accesible de la marca y de ES/EN, WCAG 2.5.3).
+
+### 2026-12-22 · Iteración 4 · CALIDAD · Accesibilidad
+
+- **Issue #8 (WEB-3, WCAG 2.5.3):** el nombre accesible de cada control empieza por lo que se ve.
+  Marca: «Brunell – ir al inicio» / «Brunell – back to top», con la «B» del logo en
+  `aria-hidden`; idioma: «ES – Español» y «EN – English»; la flecha «Desliza» pierde su
+  `aria-label` («Seguir bajando») y se nombra por su texto (clave `scroll.aria` fuera de i18n.js).
+- **Prueba:** paso del smoke «el nombre accesible empieza por el texto visible», en es y en en,
+  sobre los controles con `aria-label` (no los landmarks). Sin el cambio falla con las cuatro:
+  marca, ES, EN y «Desliza».
+- **Revisión aparte:** axe-core 4.10.3 (instalado en el scratchpad, fuera del repo) a 1440 y 390 px,
+  en es y en en: 0 violaciones; antes, `label-content-name-mismatch` en `.brand` y `.scroll-cue`.
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: #12
+- **Siguiente:** iteración 5, objetivos táctiles de la cabecera y el pie (issue #10, WEB-6).

@@ -162,6 +162,19 @@ const contrasteMinimo = (page, sel) => page.evaluate((s) => {
   });
   return ratios.length ? Math.min(...ratios) : null;
 }, sel);
+/** Controles con aria-label cuyo nombre no empieza por su texto visible (WCAG 2.5.3, issue #8):
+    quien navega por voz dice lo que ve. El texto visible ignora lo que tiene aria-hidden. */
+const nombresQueNoCalzan = (page) => page.evaluate(() => {
+  const norma = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  return Array.from(document.querySelectorAll('a[aria-label], button[aria-label], summary[aria-label], [role="tab"][aria-label], [role="button"][aria-label]')).filter((el) => el.getClientRects().length).flatMap((el) => {
+    const copia = el.cloneNode(true);
+    copia.querySelectorAll('[aria-hidden="true"], .sr-only').forEach((n) => n.remove());
+    const visible = norma(copia.textContent);
+    const nombre = norma(el.getAttribute('aria-label'));
+    return visible && nombre !== visible && !nombre.startsWith(`${visible} `)
+      ? [`«${el.getAttribute('aria-label')}» no empieza por «${copia.textContent.replace(/\s+/g, ' ').trim()}»`] : [];
+  });
+});
 const centrar = (page, sel) => page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), sel);
 
 const escritorio = { viewport: { width: 1280, height: 800 } };
@@ -179,6 +192,10 @@ console.log('Escritorio 1280×800, ?lang=es');
     const r = await contrasteMinimo(page, '.manifesto__text .w:not(.is-lit)');
     if (r === null) throw new Error('no hay palabras apagadas en .manifesto__text');
     if (r < 4.5) throw new Error(`contraste ${r.toFixed(2)}:1`);
+  });
+  await step(page, 'escritorio es: el nombre accesible empieza por el texto visible', async () => {
+    const malos = await nombresQueNoCalzan(page);
+    if (malos.length) throw new Error(malos.join(' · '));
   });
   await step(page, 'escritorio es: título e idioma', async () => {
     const title = await page.title();
@@ -241,6 +258,10 @@ console.log('Escritorio 1280×800, ?lang=es');
     if (!r.url.includes('lang=en')) throw new Error(`la URL no lleva lang=en: ${r.url}`);
     if (r.guardado !== 'en') throw new Error(`localStorage bn-lang = ${r.guardado}`);
     if (!r.href.includes('I%E2%80%99d%20like')) throw new Error(`el asunto del correo no se tradujo: ${r.href}`);
+  });
+  await step(page, 'escritorio en: el nombre accesible empieza por el texto visible', async () => {
+    const malos = await nombresQueNoCalzan(page);
+    if (malos.length) throw new Error(malos.join(' · '));
   });
   await step(page, 'escritorio es: los contadores llegan a su valor', async () => {
     await centrar(page, '.figures');

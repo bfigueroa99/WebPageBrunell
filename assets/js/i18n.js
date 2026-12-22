@@ -18,7 +18,7 @@ window.BrunellI18n = {
     'intro.2': 'Connecting cameras',
     'intro.3': 'Analysis online',
 
-    'brand.aria': 'Brunell, back to top',
+    'brand.aria': 'Brunell – back to top',
     'nav.aria': 'Main',
     'nav.how': 'How it works',
     'nav.dashboards': 'Dashboards',
@@ -44,7 +44,6 @@ window.BrunellI18n = {
     'hero.lede': 'Brunell turns the cameras you already have into a system that detects, understands and alerts you when something matters. Everything happens on your own premises: not a single image goes to the cloud.',
     'hero.cta1': 'Request a demo',
     'hero.cta2': 'See how it works',
-    'scroll.aria': 'Keep scrolling',
     'scroll.label': 'Scroll',
 
     'ticker.1': 'Detects people and vehicles',
