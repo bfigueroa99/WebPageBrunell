@@ -232,8 +232,8 @@ test('guarda 6: ROUTINE.md sin id real (o con el placeholder), con %, con un nú
     const r = correr('--check');
     assert.equal(r.rc, 1);
     assert.match(r.out, /FALLA guarda 6: el prompt de la Routine cita `tools\/nada\.mjs` y no existe en el repo/);
-    assert.doesNotMatch(r.out, /origin\/master/);
-  }, { routine: conPrompt('Corré `tools/nada.mjs` y `tools/loop.mjs` desde `origin/master`; el checkout está en /home/user/Brunell_Node.') });
+    assert.doesNotMatch(r.out, /origin\/(dev|master)/);
+  }, { routine: conPrompt('Corré `tools/nada.mjs` y `tools/loop.mjs` desde `origin/dev`; el checkout está en /home/user/Brunell_Node.') });
   await conRaiz(({ correr }) => {
     const r = correr('--check');
     assert.equal(r.rc, 1);
@@ -618,11 +618,11 @@ test('guarda 9: la cadencia sólo en docs/ROUTINE.md; los permisos no dejan toca
     assert.match(out, /permite mcp__claude-code-remote__create_trigger \(mcp__claude-code-remote__\*_trigger\)/);
     assert.match(out, /permite mcp__claude-code-remote__send_later \(mcp__claude-code-remote__send_later\)/);
   });
-  // --force-with-lease no niega --force; y master sólo recibe el merge del PR.
+  // --force-with-lease no niega --force; y master sólo recibe dev cuando Benjamin la promueve.
   await conRaiz(async (ctx) => {
     const out = await conPermisos((p) => { p.deny = [...p.deny.filter((d) => !/--force|\*:master/.test(d)), 'Bash(git push --force-with-lease*)']; })(ctx);
     assert.match(out, /^FALLA guarda 9: \.claude\/settings\.json no niega Bash\(git push --force\*\)$/m);
-    assert.match(out, /^FALLA guarda 9: \.claude\/settings\.json no niega Bash\(git push \*:master\*\): master sólo recibe el merge del PR$/m);
+    assert.match(out, /^FALLA guarda 9: \.claude\/settings\.json no niega Bash\(git push \*:master\*\): master sólo recibe dev cuando Benjamin la promueve$/m);
   });
   // El deny va entero (también -f y --delete); «CronCreate(*)» permite la herramienta.
   await conRaiz(async (ctx) => {
