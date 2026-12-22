@@ -298,6 +298,21 @@ function evaluar(j, html, i18n, aplicar) {
     }
   }
 
+  // «Hoy» en el riel de la línea de tiempo (--now): las etapas se reparten el riel por partes
+  // iguales en el orden del HTML; «Hoy» cae en la primera que no está completa, en la proporción
+  // de sus objetivos hechos (100 % si todas lo están).
+  {
+    const m = /<div class="timeline" style="--now: (\d+)%">/.exec(html);
+    const orden = [...html.matchAll(/<article\b[^>]*\bclass="stage\b[^"]*"[^>]*\bdata-fase="(\d+)"/g)].map((x) => x[1]).filter((k) => j.fases[k]);
+    if (!m) mal('hoy: no hay <div class="timeline" style="--now: N%"> en index.html');
+    else if (!orden.length) mal('hoy: no hay <article class="stage" data-fase> en index.html');
+    else {
+      const i = orden.findIndex((k) => j.fases[k].hechos < j.fases[k].total);
+      const esperado = i < 0 ? 100 : Math.round((100 * (i + j.fases[orden[i]].hechos / j.fases[orden[i]].total)) / orden.length);
+      literal('hoy --now', m[1], String(esperado), cita('index.html', html, m.index), () => { html = html.replace(m[0], `<div class="timeline" style="--now: ${esperado}%">`); });
+    }
+  }
+
   // Eyebrow de la hoja de ruta: mes y año de origin/dev.
   {
     const [anio, mes] = j.fecha_dev.split('-');

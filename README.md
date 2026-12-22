@@ -65,8 +65,9 @@ texto en degradado `#7c92ee → #a888c8`, fondos carbón `#1a1a1a / #2d2d2d`, ve
 - **Hoja de ruta:** las cifras de `#roadmap` (en `index.html` y en `assets/js/i18n.js`)
   salen del panel `scripts/loop_progress.sh` de Brunell_Node, nunca de la prosa:
   `node tools/producto.mjs --medir && node tools/producto.mjs --aplicar` las mide y las
-  escribe (`docs/producto.json` guarda la medición). A mano quedan sólo «3×» (meta M1 del
-  plan) y `--now`; las etapas llevan `data-fase` para que la herramienta sepa cuál es cuál.
+  escribe (`docs/producto.json` guarda la medición), también «Hoy» en el riel (`--now`). A mano
+  queda sólo «3×» (meta M1 del plan); las etapas llevan `data-fase` para que la herramienta sepa
+  cuál es cuál.
 - **Correo de contacto:** el botón final usa `mailto:` sin destinatario. Cambiarlo
   en `index.html`, sección `#contacto` (hay un comentario justo encima).
 - **Fuentes:** se cargan Inter Tight y JetBrains Mono desde Google Fonts. Sin

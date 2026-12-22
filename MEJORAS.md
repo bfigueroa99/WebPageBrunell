@@ -15,9 +15,9 @@ Pedido de Benjamin, 2026-10-12: **la página fiel al producto y con el mayor alc
   `/home/user/Brunell_Node`, sólo lectura): ni precios, ni formularios con terceros, ni idiomas
   que la app no habla (es y en). Lo que está en desarrollo va sólo en `#roadmap`, como no hecho.
 - Las cifras de la hoja de ruta las escribe sólo `node tools/producto.mjs --aplicar`, desde el
-  panel `scripts/loop_progress.sh` de Brunell_Node (`docs/producto.json`); nunca a mano. A mano
-  quedan «3×» (meta M1 del plan: 8 → 24 cámaras), `--now` de la línea de tiempo y la narrativa
-  de las etapas.
+  panel `scripts/loop_progress.sh` de Brunell_Node (`docs/producto.json`); nunca a mano, «Hoy»
+  de la línea de tiempo (`--now`) incluido. A mano quedan «3×» (meta M1 del plan: 8 → 24
+  cámaras) y la narrativa de las etapas.
 - Esta sección manda sobre el prompt de la Routine y sobre el **Siguiente** de cualquier entrada
   anterior de la bitácora.
 
@@ -127,7 +127,6 @@ Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquie
 - La cabecera se oculta al bajar (`.header.is-hidden`) y tapa el selector de idioma: el smoke
   vuelve arriba antes de clicar; evaluar si el selector debería quedar accesible al subir 1 px.
 - `i18n-pending` con timeout de 3 s: si `i18n.js` tarda, destello en español.
-- `--now: 58%` de la línea de tiempo sin regla: derivarlo de las fases.
 - `runCounter` imprime `1000` sin separador cuando los cerrados pasen de 999 (hoy 901).
 - Comprobación «sin traducir» de `tools/check.mjs` como FALLA con excepciones (hoy 6 AVISO
   legítimos).
@@ -363,3 +362,25 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - PR: #12
 - **Siguiente:** iteración 15, CALIDAD: el primer pendiente de «Calidad: pendientes» (la cabecera
   que se oculta con el selector de idioma, issue #9) salvo que lo cubra loop5; si no, el siguiente.
+
+### 2026-12-22 · Iteración 15 · CALIDAD · Fidelidad
+
+- **Pendientes de Calidad saltados con motivo:** el 1.º (la cabecera oculta se lleva el selector
+  de idioma, issue #9) y el «separador de miles» ya los trae la rama varada
+  `claude/loop5-2026-12-11` (iteraciones 3 y 5 de esa rama); rehacerlos aquí chocaría al fusionar.
+  El 2.º (`i18n-pending` de 3 s) queda: es la red que evita una página en blanco si `i18n.js` no
+  carga, y el destello sólo ocurre en una conexión de más de 3 s.
+- **«Hoy» con regla** (3.er pendiente): `--now` de la línea de tiempo lo escribe ahora
+  `producto.mjs --aplicar`: las etapas se reparten el riel por partes iguales en el orden del HTML
+  y «Hoy» cae en la primera que no está completa, en la proporción de sus objetivos (100 % si
+  están todas). Hoy: Plataforma 9/9 y Estabilidad 7/8 → (1 + 7/8) / 4 = 47 % (antes 58 %, a mano,
+  pasada la mitad de «Más cámaras por equipo»). `--check` lo compara como las demás cifras.
+- **Prueba:** el caso de desvíos de `tools/producto.test.mjs` espera «✗ hoy --now … medido 44»
+  con el producto de mentira (Fase 0 en 6/8) y `--now: 44%` después de `--aplicar`; sin la regla
+  falla. Directiva, README e `index.html` ya no dicen que `--now` va a mano.
+- **Hallazgo para la próxima FIDELIDAD:** «Modo de demostración y guía en inglés» (`stage4.i2`,
+  marcado hecho en «Llegar a más lugares») nombra el modo demo que el PR #3 quitó a propósito;
+  los ítems de las etapas no están en `docs/afirmaciones.json`.
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: #12
+- **Siguiente:** iteración 16, EXPANSIÓN: reflujo a 320 px y texto espaciado (ítem 17).

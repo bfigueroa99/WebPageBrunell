@@ -148,6 +148,8 @@ test('--check ve los desvíos, --aplicar los corrige, y repetirlo no cambia nada
     assert.match(r.out, /✗ mas-de es: la página dice \d+ \(index\.html:\d+\), medido 1230/);
     assert.match(r.out, /✗ roadmap\.eyebrow es: la página dice Hoja de ruta · \w+ \d{4} \(index\.html:\d+\), medido Hoja de ruta · marzo 2026/);
     assert.match(r.out, /✓ etapa data-fase=2 ← Fase 2 Plataforma: 9 de 9/);
+    // «Hoy»: la Fase 2 (completa) va primero en el riel; la Fase 0, segunda, en 6 de 8 → (1 + 0,75) / 4.
+    assert.match(r.out, /✗ hoy --now: la página dice \d+ \(index\.html:\d+\), medido 44/);
 
     r = correr(sitio, '--aplicar');
     assert.equal(r.rc, 0, r.out);
@@ -163,10 +165,10 @@ test('--check ve los desvíos, --aplicar los corrige, y repetirlo no cambia nada
     assert.match(i18n, /'stage2\.progress': '6 of 8 goals'/);
     assert.match(html, /<i style="--p: 40%"><\/i><small data-i18n="stage4\.progress">2 de 5 objetivos</);
     assert.match(html, /data-i18n="roadmap\.eyebrow">Hoja de ruta · marzo 2026</);
+    assert.match(html, /<div class="timeline" style="--now: 44%">/);
     assert.match(i18n, /'roadmap\.eyebrow': 'Roadmap · March 2026'/);
     // Lo manual no se toca.
     assert.match(html, /data-count="3" data-suffix="×">3×</);
-    assert.match(html, /style="--now: 58%"/);
     assert.match(html, /<article class="stage stage--now" data-fase="0"/);
     assert.match(html, /<li class="done" data-i18n="stage2\.i1"/);
 
