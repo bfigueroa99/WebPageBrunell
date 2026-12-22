@@ -385,6 +385,41 @@ function evaluarAfirmaciones(j, html) {
   return { lineas, fallas, conFila, sinFila };
 }
 
+/** Ítems de las etapas de #roadmap: cada `stageN.iM` dice en `etapas` de docs/afirmaciones.json su
+    fase y el ID del plan que lo respalda. Uno sin hacer tiene que estar en `quedan` de su fase;
+    uno hecho, no. Así, cuando un ID cierra o se reabre, --check lo ve. `backlog` = la cifra de
+    cerrados, que escribe --aplicar. */
+function evaluarEtapas(j, html) {
+  const lineas = [];
+  let fallas = 0, n = 0;
+  const mal = (m) => { fallas++; lineas.push(`✗ ${m}`); };
+  let etapas;
+  try { ({ etapas } = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8'))); } catch { return { lineas, fallas, n }; }
+  if (!etapas || typeof etapas !== 'object') { mal('docs/afirmaciones.json sin el objeto "etapas" (ítems de #roadmap)'); return { lineas, fallas, n }; }
+  const enPagina = new Map();
+  for (const art of html.matchAll(/<article\b[^>]*\bdata-fase="(\d+)"[^>]*>([\s\S]*?)<\/article>/g)) {
+    for (const li of art[2].matchAll(/<li\b([^>]*)\bdata-i18n="(stage\d+\.i\d+)"/g)) {
+      enPagina.set(li[2], { fase: art[1], hecho: /\bclass="[^"]*\bdone\b/.test(li[1]), idx: html.indexOf(`data-i18n="${li[2]}"`) });
+    }
+  }
+  for (const [clave, p] of enPagina) if (!(clave in etapas)) mal(`ítem ${clave} de #roadmap (index.html:${linea(html, p.idx)}) sin ID en "etapas" de docs/afirmaciones.json`);
+  for (const [clave, e] of Object.entries(etapas)) {
+    const p = enPagina.get(clave);
+    if (!p) { mal(`etapas: ${clave} ya no está en #roadmap`); continue; }
+    const donde = `index.html:${linea(html, p.idx)}`;
+    const f = j.fases[e.fase];
+    if (String(e.fase) !== p.fase) { mal(`etapas: ${clave} dice Fase ${e.fase}, pero está en la etapa data-fase=${p.fase} (${donde})`); continue; }
+    if (!f) { mal(`etapas: ${clave}: Fase ${e.fase} no está en docs/producto.json`); continue; }
+    if (e.hecho !== p.hecho) { mal(`etapas: ${clave} la página lo marca ${p.hecho ? 'hecho' : 'sin hacer'} y docs/afirmaciones.json ${e.hecho ? 'hecho' : 'sin hacer'} (${donde})`); continue; }
+    if (e.id === 'backlog') { if (!e.hecho) mal(`etapas: ${clave} (backlog) tiene que ir hecho`); else n++; continue; }
+    const abierto = f.quedan.includes(e.id);
+    if (e.hecho && abierto) mal(`etapas: ${clave} marcado hecho, pero ${e.id} sigue en «quedan» de la Fase ${e.fase} (${donde})`);
+    else if (!e.hecho && !abierto) mal(`etapas: ${clave} sin hacer, pero ${e.id} ya no está en «quedan» de la Fase ${e.fase}: marcarlo hecho o cambiar el ítem (${donde})`);
+    else n++;
+  }
+  return { lineas, fallas, n };
+}
+
 function check() {
   const j = leerJson();
   const { html, i18n } = leerSitio();
@@ -394,7 +429,10 @@ function check() {
   const af = evaluarAfirmaciones(j, html);
   for (const l of af.lineas) console.log(l);
   console.log(`afirmaciones: ${af.conFila} con fila, ${af.sinFila} sin fila (Pendiente de Benjamin)${af.fallas ? ` · ${af.fallas} desvío(s)` : ''}`);
-  process.exit(r.fallas || af.fallas ? 1 : 0);
+  const et = evaluarEtapas(j, html);
+  for (const l of et.lineas) console.log(l);
+  console.log(`etapas: ${et.n} ítems de #roadmap con su ID del plan${et.fallas ? ` · ${et.fallas} desvío(s)` : ''}`);
+  process.exit(r.fallas || af.fallas || et.fallas ? 1 : 0);
 }
 
 function aplicar() {

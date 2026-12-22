@@ -19,11 +19,12 @@ const PANEL = [
   '',
   'Avance por fase:',
   'Fase 0 Fundaciones: 6/8 ítems (75%) · 1 histórico(s)',
-  '   quedan: A-1, B-2',
-  'Fase 1 Escala: 7/7 ítems (100%)',
+  '   quedan: BUG-29-raíz, A-1',
+  'Fase 1 Escala: 5/7 ítems (71%)',
+  '   quedan: PERF-12, PERF-13',
   'Fase 2 Plataforma: 9/9 ítems (100%)',
   'Fase 3 Distribución: 2/5 ítems (40%)',
-  '   quedan: C-3',
+  '   quedan: REACH-2, REACH-3, C-3',
   '',
   'Ritmo: 12 iteraciones',
 ].join('\n');
@@ -96,9 +97,10 @@ test('--medir lee el panel, origin/dev y el tag más alto, y escribe docs/produc
     assert.match(out, new RegExp(`^origin/dev ${sha.slice(0, 12)} 2026-03-05 · release v1\\.10\\.0$`, 'm'));
     const j = JSON.parse(readFileSync(join(sitio, 'docs', 'producto.json'), 'utf8'));
     assert.deepEqual(j.backlog, { cerrados: 1234, total: 1500, pct: 82, abiertos: 266 });
-    assert.deepEqual(j.fases['0'], { nombre: 'Fundaciones', hechos: 6, total: 8, pct: 75, quedan: ['A-1', 'B-2'] });
-    assert.deepEqual(j.fases['1'].quedan, []);
-    assert.deepEqual(j.fases['3'].quedan, ['C-3']);
+    assert.deepEqual(j.fases['0'], { nombre: 'Fundaciones', hechos: 6, total: 8, pct: 75, quedan: ['BUG-29-raíz', 'A-1'] });
+    assert.deepEqual(j.fases['1'].quedan, ['PERF-12', 'PERF-13']);
+    assert.deepEqual(j.fases['2'].quedan, []);
+    assert.deepEqual(j.fases['3'].quedan, ['REACH-2', 'REACH-3', 'C-3']);
     assert.equal(j.release, 'v1.10.0');
     assert.equal(j.commit_dev, sha.slice(0, 12));
     assert.equal(j.fecha_dev, '2026-03-05');
@@ -241,6 +243,25 @@ test('--medir guarda las filas de «## Qué hace»; --check exige fuente para ca
     assert.equal(r.rc, 1);
     assert.match(r.out, /^✗ afirmación faq99\.a \(index\.html:\d+\) sin fuente en docs\/afirmaciones\.json$/m);
     assert.match(r.out, /^✗ afirmación faq7\.a en docs\/afirmaciones\.json ya no está en la página$/m);
+
+    writeFileSync(html, original);
+    // Ítems de las etapas: un ID que cierra, uno que se reabre y un ítem sin ID.
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, fases: { ...j.fases,
+      0: { ...j.fases[0], quedan: ['A-1', 'REACH-1-bloqueador'] } } }));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ etapas: stage2\.i3 marcado hecho, pero REACH-1-bloqueador sigue en «quedan» de la Fase 0 \(index\.html:\d+\)$/m);
+    assert.match(r.out, /^✗ etapas: stage2\.i4 sin hacer, pero BUG-29-raíz ya no está en «quedan» de la Fase 0: marcarlo hecho o cambiar el ítem/m);
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify(j));
+    writeFileSync(html, original.replace('<li data-i18n="stage4.i3">', '<li data-i18n="stage4.i3">x</li><li data-i18n="stage4.i9">'));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ ítem stage4\.i9 de #roadmap \(index\.html:\d+\) sin ID en "etapas" de docs\/afirmaciones\.json$/m);
+    writeFileSync(html, original.replace('<li class="done" data-i18n="stage3.i1">', '<li data-i18n="stage3.i1">'));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ etapas: stage3\.i1 la página lo marca sin hacer y docs\/afirmaciones\.json hecho/m);
+    writeFileSync(html, original);
 
     // Un producto.json de antes, sin que_hace, obliga a medir.
     const { que_hace: _, ...viejo } = j;

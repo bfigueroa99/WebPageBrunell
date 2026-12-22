@@ -61,7 +61,7 @@ segunda columna a la primera.
 
 | Eje | Hoy | Siguiente |
 | --- | --- | --- |
-| Fidelidad | cifras de `#roadmap` desde el panel del producto (`tools/producto.mjs`); revisión narrativa cada cuatro iteraciones; cada afirmación de incidentes, capacidades, cifras y FAQ con su fila de «## Qué hace» (`docs/afirmaciones.json`, `producto --check`) | «Novedades» desde el ROADMAP del producto |
+| Fidelidad | cifras de `#roadmap` desde el panel del producto (`tools/producto.mjs`); revisión narrativa cada cuatro iteraciones; cada afirmación de incidentes, capacidades, cifras y FAQ con su fila de «## Qué hace», y cada ítem de las etapas con su ID del plan (`docs/afirmaciones.json`, `producto --check`) | «Novedades» desde el ROADMAP del producto |
 | Descubribilidad | una sola página y `404.html` bilingüe; `og:title` y `og:description`; JSON-LD `SoftwareApplication` y `meta robots`; tarjeta Open Graph con imagen de 1200×630 (`tools/og.mjs`) y `og:url` provisional | prerender por idioma con canonical, hreflang, sitemap y robots |
 | Contenido | hero, manifiesto, cómo funciona, incidentes, dashboards, capacidades, privacidad, cifras, hoja de ruta y FAQ (con zonas de conteo y alerta de detección); cada fila de «Qué hace» dicha o callada a propósito | capturas reales del producto; página «Empezar» |
 | Conversión | botón de demo por `mailto:` sin destinatario | «Última versión» con enlace a Releases y requisitos |
@@ -112,11 +112,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 19. **Recorrido con teclado** · Accesibilidad. Paso del smoke que tabula toda la página: cada parada
     con indicador de foco visible, dentro de la pantalla y sin trampas. Evidencia: medido hoy, 60
     paradas con indicador, sin prueba que lo fije.
-20. **Ítems de las etapas con fuente** · Fidelidad. `docs/afirmaciones.json` cubre también los
-    `stageN.iM` de `#roadmap`: cada ítem hecho cita su fila de «Qué hace» o su ítem cerrado del
-    panel, y cada no hecho un ID de `quedan`; `producto --check` falla si falta. Evidencia:
-    «Modo de demostración y guía en inglés» (`stage4.i2`) está marcado hecho y nombra el modo demo
-    que el PR #3 quitó de la página; hoy ninguna guarda mira esos ítems.
+20. ~~**Ítems de las etapas con fuente**~~ hecho en #12 · Fidelidad.
 21. **Pausar lo que se mueve solo** · Accesibilidad. WCAG 2.2.2: un control visible que detiene la
     cinta (`.ticker__track`, 48 s en bucle) y las escenas de `<canvas>`, recordado en
     `localStorage`, además de «reducir movimiento». Comprobar: paso del smoke que lo pulsa y ve la
@@ -127,6 +123,11 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
     rama github.io del cálculo de la raíz no tiene prueba. Primera entrega: el smoke abre
     `/WebPageBrunell/a/b/` simulando github.io, con y sin JS, y sigue el enlace hasta el inicio.
     Evidencia: `404.html` (iteración 6, anotado por el revisor).
+23. **El titular pinta antes (LCP < 2,5 s)** · Rendimiento y privacidad. La intro retiene el
+    titular: el elemento más grande pinta a los ~4 s aun sin red. Primera entrega: el smoke mide LCP
+    y CLS con `PerformanceObserver` y falla sobre 2,5 s o 0,1; la intro no oculta el `<h1>` (o se
+    acorta). Evidencia: medido hoy desde disco, LCP 4048 ms a 1280 px y 3952 ms a 390; CLS 0,001
+    y 0,063.
 
 ## Calidad: pendientes
 
@@ -165,8 +166,12 @@ Lo que necesita a un humano. El loop no lo hace: lo anota acá y en su informe.
 - «Automatically delete head branches» en el repo (`delete_branch_on_merge:false`).
 - «85 % del plan actual» (antes 87 %) es el % del backlog y baja mientras se siembran ítems (91 → 87 con 460
   cierres más): ¿rotular «del backlog» o quitarlo?
-- Etapa «Estabilidad» (Fase 0 en 7/8, sólo queda `BUG-29-raíz`): ¿«Revisión automática de cada
-  mejora antes de publicarla» se marca hecha ahora que la puerta es la suite local, o se reescribe?
+- Etapas de `#roadmap` (iteración 17): «Revisión automática de cada mejora antes de publicarla»
+  quedó hecha (`REACH-1-bloqueador` cerró por su decisión de CI local); «Instalación en un solo
+  paso, con guía en inglés» quedó sin hacer porque `REACH-3` sigue abierto (el instalador funciona;
+  faltan artefactos publicados), y salió «Modo de demostración» (PR #3). La etapa «Llegar a más
+  lugares» ya no muestra ítems hechos aunque va 3 de 5 (los cerrados son `REACH-4`, `FEAT-20c` y
+  `FEAT-19`, material interno o el modo demo). ¿Se dice alguno?
 - Fila «Conos, barreras y más (opcional)» del README del producto (detección de vocabulario
   abierto, opcional por configuración): la página la calla (`no_se_dice`). ¿Se dice?
 - Rama varada `claude/loop5-2026-12-11` (sin PR): trae prerender, fuentes autoalojadas, cabecera
@@ -443,3 +448,36 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
     completar aunque la Fase 1 también esté en curso.
 - **Siguiente:** iteración 17, FIDELIDAD: los ítems de las etapas de `#roadmap` contra el producto
   («Modo de demostración y guía en inglés», marcado hecho, nombra lo que el PR #3 quitó).
+
+### 2026-12-22 · Iteración 17 · FIDELIDAD · Fidelidad
+
+- **Diff del producto:** origin/dev sigue en 8db3b5dd37b6 desde la iteración 12; README y
+  ROADMAP sin cambios. Cifras al día (1630, 85 %, 7-5-9-3, «Hoy» 47 %).
+- **Ítems de las etapas con su ID del plan** (hoja de ruta, ítem 20): `etapas` en
+  `docs/afirmaciones.json` da a cada `stageN.iM` de `#roadmap` su fase y el ID de §8 de
+  `docs/PLAN_CRECIMIENTO.md` del producto. `producto --check` falla si un ítem sin hacer cita un ID
+  que ya no está en `quedan` de su fase, si uno hecho cita uno que sigue ahí, si la marca de la
+  página no calza o si un ítem no tiene ID. Así, cuando `BUG-29-raíz`, `PERF-12/13` o
+  `REACH-2/3` cierren, la próxima corrida lo ve.
+- **Lo que encontró, contra el panel** (Fase 0 queda `BUG-29-raíz`; Fase 1 `PERF-12`, `PERF-13`;
+  Fase 3 `REACH-2`, `REACH-3`):
+  - «Revisión automática de cada mejora antes de publicarla» estaba sin hacer, pero
+    `REACH-1-bloqueador` cerró el 2026-10-15 (decisión de Benjamin: la puerta es local). Ahora
+    hecha; sale de Pendiente de Benjamin la pregunta que lo dejaba abierto.
+  - «Instalación en un solo paso» estaba hecha, pero `REACH-3` sigue abierto (instalador y guía
+    en inglés listos, faltan artefactos publicados). Ahora «Instalación en un solo paso, con guía
+    en inglés», sin hacer.
+  - «Modo de demostración y guía en inglés», hecho, nombraba el modo demo que el PR #3 quitó, y
+    su guía es de `REACH-3`: sale.
+  - Se dejan: «Prueba de funcionamiento continuo de 24 horas» (`BUG-29-raíz`, salida de la Fase 0
+    «soak 24 h»), 8 → 24 cámaras (`PERF-13`) y hasta 48 con GPU (`PERF-12`), versiones publicadas
+    (`REACH-2`), y los cinco de «Plataforma completa» (Fase 2 completa).
+- **Prueba:** casos nuevos en `tools/producto.test.mjs` (un ID que cierra, uno que se reabre, un
+  ítem sin ID, una marca que no calza); el panel de mentira lista ahora los `quedan` reales. Sin
+  la guarda el caso falla.
+- **Hoja repuesta** a 8 con el ítem 23 (LCP de ~4 s por la intro, medido hoy); medido y en regla:
+  foco visible (#7c92ee, 2 px) en todas las paradas.
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde (test 34/34).
+- PR: #12
+- **Siguiente:** iteración 18, EXPANSIÓN: la página sin JavaScript (ítem 18) o pausar lo que se
+  mueve (ítem 21), el que no repita eje.
