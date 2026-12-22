@@ -139,7 +139,7 @@
 .kpi--ok { background: linear-gradient(135deg, #2ecc71, #27ae60); color: var(--ink); box-shadow: 0 14px 30px -18px rgba(var(--ok-rgb), 0.8); }
 .kpi--alert { background: linear-gradient(135deg, var(--alert-strong), #c0392b); box-shadow: 0 14px 30px -18px rgba(var(--alert-rgb), 0.8); }
 .kpi__value { display: block; font-size: clamp(26px, 2.6vw, 38px); font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.kpi__label { display: block; margin-top: 4px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.92; }
+.kpi__label { display: block; margin-top: 4px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }   /* sin opacidad: blanco al 92 % sobre --brand-btn daba 4,19:1 */
 
 .panels { display: grid; grid-template-columns: 1.6fr 1fr; gap: 12px; }
 .panels--even { grid-template-columns: 1fr 1fr; }

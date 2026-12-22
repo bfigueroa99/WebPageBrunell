@@ -164,12 +164,39 @@ test('Open Graph: falta la imagen, ruta relativa, otra medida o un archivo que n
     assert.equal(r.rc, 1);
     assert.match(r.out, /^FALLA index\.html:\d+ og:image="assets\/og\.jpg" no cuelga de og:url/m);
 
+    writeFileSync(ruta, original.replace(`<meta name="twitter:image" content="${url}">`, `<meta name="twitter:image" content="${url}?v=2">`));
+    r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ twitter:image distinta de og:image/m);
+
+    writeFileSync(ruta, original.replace('<meta property="og:image:width" content="1200">', '<meta property="og:image:width" content="1201">'));
+    r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ og:image:width\/height deben ser 1200\/630/m);
+
+    writeFileSync(ruta, original.replace('<meta property="og:image:width" content="1200">', '<meta property="og:image:width" content="1200">\n  <meta property="og:image:width" content="1200">'));
+    r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ <meta property="og:image:width"> repetida/m);
+
+    // Con ?v=2 la imagen se busca sin la consulta: pasa.
+    writeFileSync(ruta, original.replaceAll(url, `${url}?v=2`));
+    r = correr(dir);
+    assert.equal(r.rc, 0, r.out);
+
     writeFileSync(ruta, original);
-    // Un PNG de 1×1 en lugar de la imagen de 1200×630.
+    const jpg = readFileSync(join(dir, 'assets', 'og.jpg'));
+    writeFileSync(join(dir, 'assets', 'og.jpg'), Buffer.concat([jpg, Buffer.alloc(300 * 1024)]));
+    r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ assets\/og\.jpg pesa \d+ KB \(máximo 300\)/m);
+
+    // Un PNG de 1×1 con nombre .jpg: otra medida y otro tipo.
     writeFileSync(join(dir, 'assets', 'og.jpg'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64'));
     r = correr(dir);
     assert.equal(r.rc, 1);
     assert.match(r.out, /^FALLA index\.html:\d+ assets\/og\.jpg mide 1×1, no 1200×630/m);
+    assert.match(r.out, /^FALLA index\.html:\d+ assets\/og\.jpg es PNG con extensión \.jpg/m);
 
     rmSync(join(dir, 'assets', 'og.jpg'));
     r = correr(dir);

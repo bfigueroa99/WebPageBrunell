@@ -238,7 +238,7 @@ window.BrunellI18n = {
 
     'figures.aria': 'Brunell in numbers',
     'fig1': 'of the analysis happens on your own computer',
-    'fig2': 'report types, on demand or scheduled',
+    'fig2': 'languages in the app, switch without reloading',
     'fig3': 'access levels for your team',
 
     'roadmap.eyebrow': 'Roadmap · December 2026',

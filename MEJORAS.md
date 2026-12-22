@@ -75,18 +75,13 @@ Ordenada por alcance ganado frente a esfuerzo. Cada ítem dice su eje, la primer
 que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**Título**~~ hecho en
 #N · Eje.`
 
-1. **Prerender por idioma** · Descubribilidad. `tools/prerender.mjs` genera `en/index.html`
-   aplicando `i18n.js` al HTML (rutas `../assets/`), más `<link rel=canonical>`, `hreflang`
-   es/en/x-default, `sitemap.xml` y `robots.txt`; `--check` falla si `en/index.html` no coincide
-   con lo generado; URL provisional `https://bfigueroa99.github.io/WebPageBrunell/`. Comprobar: el
-   smoke abre `/en/` con JS apagado y lee el título en inglés; `tools/check.mjs` recorre `en/`.
-   Evidencia: hoy 0 metadatos SEO (sólo `twitter:card`); el inglés sólo existe vía JS con
-   `i18n-pending` de 3 s.
-2. **Fuentes autoalojadas** · Rendimiento y privacidad. woff2 de Inter Tight 300-700 y JetBrains
-   Mono 400-500 (subconjunto latin) en `assets/fonts/`, `@font-face` con `font-display: swap`, sin
-   `preconnect`; `HOSTS_PERMITIDOS = []`. Comprobar: smoke y check con `hosts externos: 0`.
-   Evidencia: Google Fonts es hoy el único host externo de una página que vende «nada sale a
-   internet».
+1. **Prerender por idioma** · Descubribilidad. En espera de Benjamin: ya está hecho en la rama
+   varada `claude/loop5-2026-12-11` (iteración 2 de esa rama, sin PR: `en/index.html`,
+   canonical, hreflang, sitemap y robots); rehacerlo aquí chocaría al fusionar. Evidencia de
+   entonces: el inglés sólo existe vía JS con `i18n-pending` de 3 s.
+2. **Fuentes autoalojadas** · Rendimiento y privacidad. En espera de Benjamin: ya está hecho en
+   la rama varada `claude/loop5-2026-12-11` (iteración 4 de esa rama, sin PR). Evidencia: Google
+   Fonts es hoy el único host externo de una página que vende «nada sale a internet».
 3. ~~**Imagen Open Graph**~~ hecho en #12 · Descubribilidad.
 4. **Sección «Así se ve»** · Contenido. En espera de Benjamin: las capturas de
    `docs/images/readme/` salen del repo privado del producto y no están en «## Qué hace».
@@ -127,6 +122,11 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
     `localStorage`, además de «reducir movimiento». Comprobar: paso del smoke que lo pulsa y ve la
     animación quieta. Evidencia: hoy sólo `prefers-reduced-motion` los detiene; no hay control en
     la página.
+22. **La 404 sin JavaScript en rutas profundas** · Descubribilidad. «Volver al inicio» lleva
+    `href="./"`, que sin JavaScript en `/WebPageBrunell/a/b/` apunta a otra ruta inexistente; la
+    rama github.io del cálculo de la raíz no tiene prueba. Primera entrega: el smoke abre
+    `/WebPageBrunell/a/b/` simulando github.io, con y sin JS, y sigue el enlace hasta el inicio.
+    Evidencia: `404.html` (iteración 6, anotado por el revisor).
 
 ## Calidad: pendientes
 
@@ -135,7 +135,8 @@ Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquie
 - La cabecera se oculta al bajar (`.header.is-hidden`) y tapa el selector de idioma: el smoke
   vuelve arriba antes de clicar; evaluar si el selector debería quedar accesible al subir 1 px.
 - `i18n-pending` con timeout de 3 s: si `i18n.js` tarda, destello en español.
-- `runCounter` imprime `1000` sin separador cuando los cerrados pasen de 999 (hoy 901).
+- `runCounter` imprime los cerrados sin separador de miles (hoy «1630»; en inglés debería ser
+  «1,630»). Lo arregla la rama loop5 (su iteración 5); si no entra, se hace aquí.
 - Comprobación «sin traducir» de `tools/check.mjs` como FALLA con excepciones (hoy 6 AVISO
   legítimos).
 - `loop --huerfanas` (ramas `loop/*` sin PR), `producto --diff` (diff del README del producto entre
@@ -146,8 +147,6 @@ Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquie
   (velocidad), `faq2.a` (búsqueda automática de cámaras) y `faq8.a` (CSV) citan filas que no lo
   dicen, aunque el código lo tiene. Alcance parcial: fuera quedan `hero.lede`, los `step*.text`,
   privacidad, las `faq*.q` y el `featureList` del JSON-LD.
-- `404.html` sin JavaScript en una ruta de dos niveles vuelve a dar 404 (`./`); la rama github.io
-  del cálculo de la raíz no tiene prueba.
 - `fondoP95` mide con la escena congelada (menos movimiento); con animación puede ser peor.
 - Impresión: se pierden el relleno de las barras de etapa y «Hoy» de la línea de tiempo.
 
@@ -164,12 +163,15 @@ Lo que necesita a un humano. El loop no lo hace: lo anota acá y en su informe.
   sus sesiones pueden correr sin `mcp__github__*`; la skill cae a `gh api` y, si tampoco, deja la
   rama empujada y lo dice en el informe.
 - «Automatically delete head branches» en el repo (`delete_branch_on_merge:false`).
-- «87 % del plan actual» es el % del backlog y baja mientras se siembran ítems (91 → 87 con 460
+- «85 % del plan actual» (antes 87 %) es el % del backlog y baja mientras se siembran ítems (91 → 87 con 460
   cierres más): ¿rotular «del backlog» o quitarlo?
 - Etapa «Estabilidad» (Fase 0 en 7/8, sólo queda `BUG-29-raíz`): ¿«Revisión automática de cada
   mejora antes de publicarla» se marca hecha ahora que la puerta es la suite local, o se reescribe?
 - Fila «Conos, barreras y más (opcional)» del README del producto (detección de vocabulario
   abierto, opcional por configuración): la página la calla (`no_se_dice`). ¿Se dice?
+- Rama varada `claude/loop5-2026-12-11` (sin PR): trae prerender, fuentes autoalojadas, cabecera
+  con foco y separador de miles; los ítems 1 y 2 de la hoja de ruta la esperan. ¿Se rescata (con
+  renumeración) o se cierra?
 - Material del repo privado (Brunell_Node): capturas de la app, versión y enlace a Releases,
   «Cerrado hace poco» del ROADMAP y guías de instalación. La hoja de ruta los tiene «En espera»
   (ítems 4, 5, 10 y 15) porque esta web es pública y sólo dice lo que «## Qué hace» presenta.
@@ -414,5 +416,30 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
   llega a 12 porque no hay más con evidencia; medido y ya en regla: orden de encabezados, foco
   visible, `lang` de ES/EN, escenas que paran fuera de pantalla, cinta quieta con menos
   movimiento.
+- **Revisión independiente de las iteraciones 12 a 16** (un subagente revisor con la vara de
+  `engineering-code-review`, sin mis conclusiones): 1 bloquea, 2 importantes y 5 menores; todos
+  arreglados aquí.
+  - **Bloquea, fig2:** «5 tipos de reporte» (iteración 13) era falso: el producto ofrece 10
+    (`_GENERADORES_DE_REPORTE` de `src/web/routes/reports.py`: nueve más `custom`); la fila
+    «Reportes» nombra cinco, pero no da la cifra. Ahora fig2 es «2 idiomas en la app, se cambia
+    sin recargar» (fila «Bilingüe»: «UI en español e inglés, sin recargar»), una cifra que la
+    fila sí dice. Lección: una cifra necesita una fila que la dé, no una que enumere.
+  - **Importante, contraste:** `textosBajoContraste` saltaba todo texto con un degradé en algún
+    ancestro (157 de 187 a 1280 px). Ahora compone las capas de fondo hasta una opaca y mide el
+    peor color de cada degradé; salta sólo imágenes y el texto pintado con degradé. Mide 168
+    textos en escritorio y 185 en el celular, 0 saltados. Encontró las etiquetas de los KPI de la
+    maqueta (blanco al 92 % sobre `--brand-btn`, 4,19:1): opacidad 1.
+  - **Importante, regla de elección:** las iteraciones 14 y 16 saltaron los ítems 1 y 2 porque
+    están en loop5, pero la herramienta no lo sabía y la Routine los habría rehecho. Ahora son
+    «En espera de Benjamin» con ese motivo, y la rama varada es una pregunta en Pendiente de
+    Benjamin. Para no bajar de 8 pendientes, la 404 sin JavaScript en rutas profundas pasa de
+    Calidad a la hoja (ítem 22).
+  - **Menores:** `textosCortados` mira también el recorte de los ancestros (un pie de 60 px con
+    `overflow: hidden` ahora falla); `--now` falla si una etapa no tiene fase en el JSON en vez de
+    cambiar el divisor; la guarda Open Graph comprueba que el tipo calce con la extensión, ignora
+    `?v=` y falla con metas repetidas, con casos nuevos (twitter ≠ og, medida en la meta, > 300 KB,
+    `?v=2`); fuera `og:locale:alternate` (sin JS no hay inglés en esa URL); líneas viejas de
+    MEJORAS.md al día. Queda como regla documentada que «Hoy» mira la primera etapa sin
+    completar aunque la Fase 1 también esté en curso.
 - **Siguiente:** iteración 17, FIDELIDAD: los ítems de las etapas de `#roadmap` contra el producto
   («Modo de demostración y guía en inglés», marcado hecho, nombra lo que el PR #3 quitó).

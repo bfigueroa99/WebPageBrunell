@@ -166,21 +166,38 @@ const contrasteMinimo = (page, sel) => page.evaluate((s) => {
   return ratios.length ? Math.min(...ratios) : null;
 }, sel);
 /** Textos visibles de `#contenido` bajo el contraste de WCAG 1.4.3 (4,5:1; 3:1 si es grande: ≥ 24 px,
-    o ≥ 18,66 px en negrita). Cuenta la opacidad de los ancestros y mezcla con el primer fondo opaco;
-    salta lo que está en aria-hidden y lo que tiene una imagen o un degradé detrás (las escenas y
-    los botones: eso lo miden `fondoP95` y el paso del titular). */
+    o ≥ 18,66 px en negrita). Cuenta la opacidad de los ancestros y compone las capas de fondo hacia
+    arriba hasta una opaca: un degradé aporta cada uno de sus colores y se mide el peor caso. Salta
+    lo que está en aria-hidden, el texto pintado con degradé (`background-clip: text`) y lo que
+    tiene una imagen detrás (escenas): eso lo miden `fondoP95` y el paso del titular. */
 const textosBajoContraste = (page) => page.evaluate(() => {
   const rgba = (c) => { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m[3] ?? 1 }; };
   const lum = ({ r, g, b }) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
     .reduce((acc, v, i) => acc + v * [0.2126, 0.7152, 0.0722][i], 0);
-  const fondo = (el) => {
-    for (let e = el; e && e !== document.body; e = e.parentElement) {
+  const sobre = (f, b) => ({ r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a), a: 1 });
+  /** Colores posibles detrás de `el` (o null si hay una imagen): capas hasta la primera opaca. */
+  const fondos = (el) => {
+    const capas = [];
+    let base = null;
+    for (let e = el; e && !base; e = e.parentElement) {
       const s = getComputedStyle(e);
-      if (s.backgroundImage !== 'none') return null;
-      const c = rgba(s.backgroundColor);
-      if (c.a === 1) return c;
+      const color = rgba(e === document.documentElement ? 'rgb(0,0,0)' : s.backgroundColor);
+      if (s.backgroundImage.includes('url(')) return null;
+      if (s.backgroundImage !== 'none' && !(e === el && /text/.test(s.backgroundClip + s.webkitBackgroundClip))) {
+        const stops = (s.backgroundImage.match(/rgba?\([^)]*\)/g) || []).map(rgba);
+        if (stops.length) capas.push(stops);
+      }
+      if (color.a === 1) base = color;
+      else if (color.a > 0) capas.push([color]);
+      if (e === document.body && !base) base = color.a === 1 ? color : rgba('rgb(0,0,0)');
     }
-    return rgba(getComputedStyle(document.body).backgroundColor);
+    let cands = [base];
+    for (const capa of capas.reverse()) {
+      const sig = new Map();
+      for (const c of cands) for (const st of capa) { const x = sobre(st, c); sig.set(`${Math.round(x.r)},${Math.round(x.g)},${Math.round(x.b)}`, x); }
+      cands = [...sig.values()].slice(0, 64);
+    }
+    return cands;
   };
   const malos = [];
   const vistos = new Set();
@@ -191,33 +208,48 @@ const textosBajoContraste = (page) => page.evaluate(() => {
     vistos.add(el);
     const s = getComputedStyle(el);
     if (el.closest('[aria-hidden="true"]') || s.visibility === 'hidden' || !el.getClientRects().length) continue;
+    if (/text/.test(s.backgroundClip + s.webkitBackgroundClip)) continue;
     let op = 1;
     for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity;
     if (op < 0.05) continue;
-    const bg = fondo(el);
-    if (!bg) continue;
-    const f = rgba(s.color), a = f.a * op;
-    const m = { r: f.r * a + bg.r * (1 - a), g: f.g * a + bg.g * (1 - a), b: f.b * a + bg.b * (1 - a) };
-    const [l1, l2] = [lum(m), lum(bg)].sort((x, y) => y - x);
-    const r = (l1 + 0.05) / (l2 + 0.05);
+    const bgs = fondos(el);
+    if (!bgs) continue;
+    const f = rgba(s.color);
+    const r = Math.min(...bgs.map((bg) => {
+      const [l1, l2] = [lum(sobre({ ...f, a: f.a * op }, bg)), lum(bg)].sort((x, y) => y - x);
+      return (l1 + 0.05) / (l2 + 0.05);
+    }));
     const px = parseFloat(s.fontSize);
     const minimo = px >= 24 || (px >= 18.66 && +s.fontWeight >= 700) ? 3 : 4.5;
     if (r < minimo) malos.push(`«${w.currentNode.textContent.trim().slice(0, 30)}» ${r.toFixed(2)}:1 a ${px} px (mín. ${minimo})`);
   }
   return malos;
 });
-/** Textos cortados: un elemento con texto propio cuyo contenido no cabe y que lo recorta
-    (overflow hidden/clip o «…»). No cuenta lo plegado a propósito (alto o ancho 0, como las
-    descripciones de las pestañas cerradas) ni `.sr-only`. */
+/** Textos cortados: un elemento con texto propio que no cabe y se recorta, en su propia caja
+    (overflow hidden/clip o «…») o en la de un ancestro con overflow hidden/clip que lo deja
+    asomar sólo en parte. No cuenta lo plegado a propósito (alto o ancho 0, como las pestañas de
+    incidentes cerradas), `.sr-only` ni lo que está en aria-hidden (la cinta que se desplaza). */
 const textosCortados = (page) => page.evaluate(() => Array.from(document.querySelectorAll('#contenido *, .header *, .footer *')).flatMap((el) => {
   if (!Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim())) return [];
   if (el.closest('[aria-hidden="true"], .sr-only') || !el.getClientRects().length || !el.clientHeight || !el.clientWidth) return [];
   const s = getComputedStyle(el);
   if (s.visibility === 'hidden') return [];
   const recorta = (o) => o === 'hidden' || o === 'clip';
+  const texto = `«${el.textContent.trim().slice(0, 28)}»`;
   const x = el.scrollWidth > el.clientWidth + 1 && (recorta(s.overflowX) || s.textOverflow === 'ellipsis');
   const y = el.scrollHeight > el.clientHeight + 1 && recorta(s.overflowY);
-  return x || y ? [`«${el.textContent.trim().slice(0, 28)}» ${el.scrollWidth}×${el.scrollHeight} en ${el.clientWidth}×${el.clientHeight}`] : [];
+  if (x || y) return [`${texto} ${el.scrollWidth}×${el.scrollHeight} en ${el.clientWidth}×${el.clientHeight}`];
+  const r = el.getBoundingClientRect();
+  for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+    const sa = getComputedStyle(a);
+    if (!recorta(sa.overflowX) && !recorta(sa.overflowY)) continue;
+    const c = a.getBoundingClientRect();
+    if (!c.width || !c.height) return [];
+    const fueraX = recorta(sa.overflowX) && (r.left < c.left - 1 || r.right > c.right + 1);
+    const fueraY = recorta(sa.overflowY) && (r.top < c.top - 1 || r.bottom > c.bottom + 1);
+    if (fueraX || fueraY) return [`${texto} queda fuera de .${String(a.className).split(' ')[0]} (${Math.round(r.width)}×${Math.round(r.height)} en ${Math.round(c.width)}×${Math.round(c.height)})`];
+  }
+  return [];
 }));
 /** Baja la página de a una pantalla para que se revele todo lo que tiene data-reveal y vuelve a
     la posición de antes (la cabecera se oculta al bajar y los pasos siguientes la usan). */

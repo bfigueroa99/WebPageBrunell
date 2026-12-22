@@ -78,7 +78,7 @@ function entradas(texto) {
 
 /** Ítems de la hoja de ruta: `N. **Título** · Eje. …`, `N. ~~**Título**~~ hecho en #k · Eje.` o
     `N. **Título** · Eje. En espera de Benjamin: <motivo>.` (no se elige ni cuenta como pendiente
-    hasta que él decida; el motivo va también a «Pendiente de Benjamin»). */
+    hasta que él decida; la pregunta se anota a mano en «Pendiente de Benjamin»). */
 function hoja(texto) {
   const items = [];
   for (const l of texto.split('\n')) {

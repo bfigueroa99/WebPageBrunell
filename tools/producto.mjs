@@ -303,9 +303,11 @@ function evaluar(j, html, i18n, aplicar) {
   // de sus objetivos hechos (100 % si todas lo están).
   {
     const m = /<div class="timeline" style="--now: (\d+)%">/.exec(html);
-    const orden = [...html.matchAll(/<article\b[^>]*\bclass="stage\b[^"]*"[^>]*\bdata-fase="(\d+)"/g)].map((x) => x[1]).filter((k) => j.fases[k]);
+    const orden = [...html.matchAll(/<article\b[^>]*\bclass="stage\b[^"]*"[^>]*\bdata-fase="(\d+)"/g)].map((x) => x[1]);
+    const sinFase = orden.filter((k) => !j.fases[k]);
     if (!m) mal('hoy: no hay <div class="timeline" style="--now: N%"> en index.html');
     else if (!orden.length) mal('hoy: no hay <article class="stage" data-fase> en index.html');
+    else if (sinFase.length) mal(`hoy: data-fase=${sinFase.join(', ')} sin fase en docs/producto.json (el riel se reparte entre las ${orden.length} etapas)`);
     else {
       const i = orden.findIndex((k) => j.fases[k].hechos < j.fases[k].total);
       const esperado = i < 0 ? 100 : Math.round((100 * (i + j.fases[orden[i]].hechos / j.fases[orden[i]].total)) / orden.length);

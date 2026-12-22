@@ -13,7 +13,7 @@
    ids ni hosts externos en una página que promete que nada sale a internet. */
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
@@ -155,11 +155,13 @@ function revisarOpenGraph(archivo) {
   if (!img.content.startsWith(url.content)) return falla(archivo, img.linea, `og:image="${img.content}" no cuelga de og:url (${url.content}): los rastreadores no resuelven rutas relativas`);
   if (de('twitter:image').content !== img.content) falla(archivo, de('twitter:image').linea, 'twitter:image distinta de og:image');
   if (de('og:image:width').content !== String(OG_ANCHO) || de('og:image:height').content !== String(OG_ALTO)) falla(archivo, de('og:image:width').linea, `og:image:width/height deben ser ${OG_ANCHO}/${OG_ALTO}`);
-  const local = join(raiz, decodeURIComponent(img.content.slice(url.content.length)));
+  const local = join(raiz, decodeURIComponent(img.content.slice(url.content.length).replace(/[?#].*$/, '')));
   if (!existsSync(local)) return falla(archivo, img.linea, `og:image apunta a ${rel(local)}, que no existe (node tools/og.mjs)`);
   const buf = readFileSync(local);
   const med = medidasImagen(buf);
   if (!med) return falla(archivo, img.linea, `${rel(local)} no es PNG ni JPEG`);
+  const ext = extname(local).toLowerCase();
+  if ((ext === '.png') !== (med.tipo === 'png') || (['.jpg', '.jpeg'].includes(ext)) !== (med.tipo === 'jpeg')) falla(archivo, img.linea, `${rel(local)} es ${med.tipo.toUpperCase()} con extensión ${ext}`);
   if (med.ancho !== OG_ANCHO || med.alto !== OG_ALTO) falla(archivo, img.linea, `${rel(local)} mide ${med.ancho}×${med.alto}, no ${OG_ANCHO}×${OG_ALTO}`);
   if (buf.length > OG_MAX_KB * 1024) falla(archivo, img.linea, `${rel(local)} pesa ${Math.round(buf.length / 1024)} KB (máximo ${OG_MAX_KB})`);
 }
@@ -203,7 +205,9 @@ function revisarHtml(ruta) {
     if (nombre === 'img' && attrs.alt == null) falla(archivo, l, '<img> sin alt');
     if (nombre === 'meta' && (attrs.property || attrs.name)) {
       if (!metasPorArchivo.has(archivo)) metasPorArchivo.set(archivo, new Map());
-      metasPorArchivo.get(archivo).set(attrs.property || attrs.name, { content: attrs.content ?? '', linea: l });
+      const k = attrs.property || attrs.name;
+      if (metasPorArchivo.get(archivo).has(k)) falla(archivo, l, `<meta ${attrs.property ? 'property' : 'name'}="${k}"> repetida (ya está en la línea ${metasPorArchivo.get(archivo).get(k).linea})`);
+      else metasPorArchivo.get(archivo).set(k, { content: attrs.content ?? '', linea: l });
     }
 
     if (attrs.src != null) {
