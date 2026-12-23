@@ -140,8 +140,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 44. **¿Y si una cámara falla o la tapan?** · Contenido. Pregunta nueva: avisa si se cae, si le tapan el lente
     o si la imagen se congela o se desenfoca, y propone la causa probable. Evidencia:
     `src/ai/salud_imagen.py` y `src/core/causa_camara.py`.
-45. **La demo a la vista con el celular acostado** · Conversión. A 667×375 el botón de la portada queda bajo el
-    pliegue. Comprobar: paso del smoke a esa medida, en los dos idiomas.
+45. ~~**La demo a la vista con el celular acostado**~~ hecho en #66 · Conversión.
 46. **La evidencia que no se borra** · Contenido. En «Comparte sin exponer» o en la pregunta de los videos: marcar
     un registro para conservarlo aunque venza el plazo. Evidencia: `legal-hold` en
     `src/web/routes/analytics.py` (`MARKET-33`).
@@ -154,6 +153,10 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
     capacidades a la respuesta que los amplía. Comprobar: `check` y un paso que abra la pregunta.
 50. **Copiar el enlace de una respuesta** · Conversión. Un botón en cada pregunta abierta que copia su dirección,
     con aviso para lector de pantalla y en el idioma visible. Comprobar: smoke.
+51. **La página cuando el equipo prefiere más contraste** · Accesibilidad. `prefers-contrast: more`: bordes y textos
+    secundarios más claros, sin tocar el resto. Comprobar: contraste ≥ 7:1 en el smoke.
+52. **Quién miró qué** · Contenido. La app registra los accesos a personas y búsquedas (`auditar_acceso`); la página
+    habla de permisos y no del registro. Evidencia: `src/web/routes/search.py` (`SEC-152`).
 
 ## Calidad: pendientes
 
@@ -250,20 +253,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 60 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 61 · FIDELIDAD · Fidelidad
-
-- **Producto sin commits nuevos** (`e1d7f97b6a23`). Se contrastó lo que la página dibuja o marca, no sólo lo que
-  dice: el JSON-LD, la maqueta y la zona nueva de la 60.
-- **El JSON-LD decía «visor»** (la palabra del README) y la página «Usuario», que es la de la app. Ahora coinciden y
-  `check` lo exige.
-- **Confirmado sin cambios:** el enlace de un clip vence a los 60 minutos (`SHARE_EXPIRES_MINUTES`), las zonas de
-  conteo miden entradas, salidas y ocupación (`src/ai/counter.py`), y los números de la maqueta cuadran entre sí.
-- Skill de turno: `schema-markup` (su regla de que el marcado diga lo mismo que la página visible encontró el rol con otro nombre).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #57
-- **Siguiente:** 62 EXPANSIÓN.
+Las iteraciones 1 a 61 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 62 · EXPANSION · Conversión
 
@@ -371,3 +361,17 @@ Las iteraciones 1 a 60 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #65
 - **Siguiente:** 70 EXPANSION: encontrar un momento sin mirar horas.
+
+### 2026-12-23 · Iteración 70 · EXPANSION · Conversión
+
+- **Con el celular acostado** la portada mostraba sólo el titular: el botón de la demo quedaba 170 px bajo el pliegue.
+  Ahora titular, frase y botones caben en la primera pantalla.
+- **Cómo:** en ventanas apaisadas de hasta 480 px de alto se van los marcos de cámara (son decorado) y el titular baja de
+  tamaño. El texto es el mismo.
+- **Guarda:** cuatro tamaños apaisados, de 640×360 a 932×430, en los dos idiomas: el botón entero a la vista, la cabecera
+  sin tapar nada y la pausa sin caer sobre el botón.
+- **Hoja de ruta:** dos ítems nuevos (más contraste y registro de accesos).
+- Skill de turno: `on-page-seo` (se revisó que al achicar la portada el título principal, su texto y su orden quedaran iguales para quien busca).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #66
+- **Siguiente:** 71 CALIDAD.

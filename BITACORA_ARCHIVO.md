@@ -1057,3 +1057,16 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #56
 - **Siguiente:** 61 FIDELIDAD.
+
+### 2026-12-23 · Iteración 61 · FIDELIDAD · Fidelidad
+
+- **Producto sin commits nuevos** (`e1d7f97b6a23`). Se contrastó lo que la página dibuja o marca, no sólo lo que
+  dice: el JSON-LD, la maqueta y la zona nueva de la 60.
+- **El JSON-LD decía «visor»** (la palabra del README) y la página «Usuario», que es la de la app. Ahora coinciden y
+  `check` lo exige.
+- **Confirmado sin cambios:** el enlace de un clip vence a los 60 minutos (`SHARE_EXPIRES_MINUTES`), las zonas de
+  conteo miden entradas, salidas y ocupación (`src/ai/counter.py`), y los números de la maqueta cuadran entre sí.
+- Skill de turno: `schema-markup` (su regla de que el marcado diga lo mismo que la página visible encontró el rol con otro nombre).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #57
+- **Siguiente:** 62 EXPANSIÓN.

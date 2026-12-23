@@ -843,6 +843,26 @@ escenario('Portada en ventanas bajas', async (abrir) => {
       if (choques.length) throw new Error(choques.join(' · '));
     });
   }
+  for (const [width, height] of [[640, 360], [667, 375], [844, 390], [932, 430]]) {
+    await step(page, `acostado ${width}×${height}, es y en: la demo se ve sin bajar`, async () => {
+      await page.setViewportSize({ width, height });
+      const malos = [];
+      for (const lang of ['es', 'en']) {
+        await page.evaluate((l) => { scrollTo({ top: 0, behavior: 'instant' }); document.querySelector(`.header [data-lang="${l}"]`).click(); }, lang);
+        await page.waitForFunction((l) => document.documentElement.lang === l && !document.documentElement.classList.contains('lang-fade'), lang);
+        malos.push(...await page.evaluate(() => {
+          const caja = (s) => document.querySelector(s).getBoundingClientRect();
+          const cabecera = caja('.header').bottom, demo = caja('.hero__ctas .btn--primary'), antetitulo = caja('.hero .eyebrow');
+          const m = [];
+          if (demo.bottom > innerHeight) m.push(`el botón termina ${Math.round(demo.bottom - innerHeight)} px bajo el pliegue`);
+          if (antetitulo.top < cabecera) m.push('la cabecera tapa el texto');
+          if (caja('.hero .pausa').top < demo.bottom) m.push('la pausa cae sobre el botón');
+          return m.map((x) => `${document.documentElement.lang}: ${x}`);
+        }));
+      }
+      if (malos.length) throw new Error(malos.join(' · '));
+    });
+  }
   await page.context().close();
 });
 
