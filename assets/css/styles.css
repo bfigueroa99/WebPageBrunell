@@ -1062,6 +1062,9 @@ main, .footer { transition: opacity 0.2s ease; }
 }
 .faq summary:hover { color: var(--signal-text); }
 .faq details[open] summary::after { transform: rotate(135deg); border-color: var(--signal); }
+/* El ancla va en la respuesta: un enlace a algo dentro de un <details> cerrado lo abre solo, también
+   sin JavaScript. El margen deja su pregunta a la vista. */
+.faq__answer { scroll-margin-top: 150px; }
 .faq__answer p { max-width: 64ch; padding: 0 60px 30px 0; color: var(--fg-2); font-size: 17px; }
 .faq details[open] .faq__answer { animation: answer 0.55s var(--ease); }
 @keyframes answer { from { opacity: 0; transform: translateY(-8px); } }

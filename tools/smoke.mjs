@@ -674,6 +674,36 @@ escenario('Celular 320×640, ?lang=es, reflujo y texto espaciado (WCAG 1.4.10 y 
   await page.context().close();
 });
 
+for (const javaScriptEnabled of [true, false]) {
+  const como = javaScriptEnabled ? 'con JavaScript' : 'sin JavaScript';
+  escenario(`Enlace a una pregunta, ${como}`, async (abrir) => {
+    const page = await abrir({ ...celular, javaScriptEnabled });
+    await step(page, `pregunta, ${como}: el enlace llega con ella abierta y a la vista`, async () => {
+      await page.goto(`${base}/?lang=en#pregunta-imagenes`);
+      await page.waitForLoadState('load');
+      if (javaScriptEnabled) await esperaIntro(page);
+      await page.waitForTimeout(1200);
+      const r = await page.evaluate(() => {
+        const d = document.querySelector('#pregunta-imagenes').closest('details'), q = d.querySelector('summary').getBoundingClientRect(), a = d.querySelector('p').getBoundingClientRect();
+        const bajo = document.querySelector('.header').getBoundingClientRect().bottom;
+        return { abierta: d.open, otras: document.querySelectorAll('.faq details[open]').length, visible: q.top >= bajo - 1 && a.bottom <= innerHeight, q: q.top, a: a.bottom, op: getComputedStyle(d).opacity };
+      });
+      if (!r.abierta || r.otras !== 1) throw new Error(`abierta ${r.abierta}, abiertas ${r.otras}`);
+      if (!r.visible || r.op !== '1') throw new Error(`la pregunta va de ${Math.round(r.q)} a ${Math.round(r.a)} px, opacidad ${r.op}`);
+    });
+    if (javaScriptEnabled) {
+      await step(page, 'pregunta: la dirección sigue a la que se abre y se limpia al cerrarla', async () => {
+        const quinta = page.locator('.faq summary').nth(4);
+        await quinta.click();
+        await page.waitForFunction(() => location.hash === '#pregunta-avisos', null, { timeout: 2000 });
+        await quinta.click();
+        await page.waitForFunction(() => !location.hash && location.search === '?lang=en', null, { timeout: 2000 });
+      });
+    }
+    await page.context().close();
+  });
+}
+
 escenario('Portada en ventanas bajas', async (abrir) => {
   const page = await abrir({ viewport: { width: 1280, height: 640 } });
   await page.goto(`${base}/`);

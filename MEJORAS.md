@@ -118,9 +118,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 24. ~~**CSP sin estilos en línea**~~ hecho en #28 · Rendimiento y privacidad.
 25. ~~**Controles de 44 px en el celular**~~ hecho en #30 · Accesibilidad.
 26. ~~**Qué significa cada incidente, en el celular**~~ hecho en #32 · Contenido.
-27. **Cada pregunta con su enlace** · Descubribilidad. Un `id` por pregunta y, al llegar con ese ancla,
-    la pregunta abierta. Comprobar: el smoke entra por `#pregunta-internet`. Evidencia: hoy sólo
-    existe `#preguntas`.
+27. ~~**Cada pregunta con su enlace**~~ hecho en #34 · Descubribilidad.
 28. **Colores forzados (alto contraste de Windows)** · Accesibilidad. Botones, pestañas, estados y
     barras se distinguen con `forced-colors: active`. Comprobar: escenario del smoke. Evidencia:
     0 reglas `forced-colors`; el titular con degradé usa `color: transparent`.
@@ -142,6 +140,26 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 34. **Ícono para el teléfono y los buscadores** · Descubribilidad. PNG de 180 y 192 px desde
     `favicon.svg`. Comprobar: `tools/check.mjs` exige las medidas. Evidencia: sólo hay SVG, que iOS
     no usa.
+35. **La navegación dice dónde estás** · Accesibilidad. El enlace de la sección a la vista lleva
+    `aria-current` y se distingue, en la cabecera y en el menú del celular. Comprobar: paso del
+    smoke que recorre las cinco secciones. Evidencia: hoy ningún enlace cambia al bajar.
+36. **¿Cuánto tiempo se guardan los videos?** · Contenido. Pregunta nueva: 30 días de fábrica y un tope
+    de disco, los dos ajustables. Evidencia: `clip_retention_days` y `enforce_clip_disk_cap` en
+    `src/core/config.py`.
+37. **Dibuja tu propia zona** · Contenido. En «Cómo funciona», una escena donde quien visita arrastra
+    una zona y ve cuántas personas entran y salen. Con teclado y sin JavaScript queda la imagen fija.
+    Evidencia: fila «Zonas» de «Qué hace».
+38. **Las escenas gastan sólo lo que se ve** · Rendimiento y privacidad. Medir el costo por cuadro en un
+    teléfono lento (CPU ×6) y bajar resolución o cadencia si pasa de 8 ms; con «Ahorro de datos» o
+    poca batería, una imagen quieta. Comprobar: medición en el smoke.
+39. **La demo a mano a mitad de camino** · Conversión. Tras los dashboards y tras las preguntas, el mismo
+    botón de demo con una línea de contexto. Comprobar: smoke. Evidencia: en escritorio, entre la
+    portada y el final sólo está el de la cabecera.
+40. **¿Cada persona elige qué avisos recibe?** · Contenido. Pregunta nueva: por tipo, cámara, días y
+    horas. Evidencia: `src/core/preferencias_aviso.py` (`MARKET-86`).
+41. **La vista previa del enlace en inglés** · Idiomas. `og:locale:alternate` y una segunda imagen
+    1200×630 en inglés para quien comparte `?lang=en`, hasta donde una página estática lo permita.
+    Evidencia: `tools/og.mjs` sólo hace la española.
 
 ## Calidad: pendientes
 
@@ -247,22 +265,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 28 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 29 · FIDELIDAD · Fidelidad
-
-- **Once vistas:** la app sumó «Zonas» (fotos y video por zona) y la página decía diez, «todas en vivo»,
-  que no vale para reportes ni administración. Ahora: «11 vistas en una sola app», con «Zonas».
-- **El clip:** el paso 3 lo prometía también para un altercado, y `clip_recorder.py` sólo graba los
-  incidentes de merodeo, movimiento súbito, posible caída y detección. Corregido en es y en.
-- **Regla nueva:** `--medir` guarda las pestañas de la app y `--check` compara la lista y el número.
-- **Más frases con fuente:** 19 claves nuevas en `docs/afirmaciones.json` (portada, pasos, panel,
-  reportes y privacidad), todas con su fila.
-- **Diff del producto** 686deb06156c..3423da07449c: `SEC-260`, nada que cambie una frase.
-- Skill de turno: `accessibility-engineering` (las píldoras que parecen botones y no lo son: anotadas en Calidad).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #25
-- **Siguiente:** iteración 30, EXPANSIÓN: primer pendiente de la hoja de otro eje.
+Las iteraciones 1 a 29 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 30 · EXPANSION · Accesibilidad
 
@@ -367,3 +370,14 @@ Las iteraciones 1 a 28 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #33
 - **Siguiente:** 38 EXPANSIÓN, primer pendiente de la Hoja.
+
+### 2026-12-23 · Iteración 38 · EXPANSION · Descubribilidad
+
+- **Las ocho preguntas tienen ancla** (`#pregunta-internet`, `#pregunta-imagenes`…): quien recibe el enlace
+  llega con esa pregunta abierta y a la vista, también sin JavaScript.
+- **La dirección sigue a la pregunta que se abre**, para copiarla, y se limpia al cerrarla.
+- **Prueba:** el smoke entra por `#pregunta-imagenes` con y sin JavaScript, y abre y cierra otra.
+- Skill de turno: `accessibility-engineering` (HTML nativo antes que ARIA: el ancla en la respuesta hace que el navegador abra el `<details>` por su cuenta).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #34
+- **Siguiente:** 39 CALIDAD, primer pendiente de la lista.
