@@ -253,19 +253,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 55 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 56 · EXPANSION · Contenido
-
-- **Pregunta nueva, es y en,** junto a la de las imágenes: 30 días de fábrica, un tope de disco que borra primero lo
-  más antiguo, y los dos ajustables.
-- **Dice también lo que no hace:** la grabación continua viene apagada y se activa por cámara
-  (`continuous_recording_enabled`). Quien compara con un grabador de siempre lo da por hecho.
-- **Fuente vigilada:** la seña es `clip_retention_days: int = 30`; si el producto cambia el plazo, `--check` lo dice.
-- Skill de turno: `on-page-seo` (la respuesta parte por el dato que se busca, los 30 días, en la primera frase).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #52
-- **Siguiente:** 57 FIDELIDAD.
+Las iteraciones 1 a 56 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 57 · FIDELIDAD · Fidelidad
 
@@ -375,3 +363,16 @@ Las iteraciones 1 a 55 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #60
 - **Siguiente:** 65 FIDELIDAD.
+
+### 2026-12-23 · Iteración 65 · FIDELIDAD · Fidelidad
+
+- **Producto sin commits nuevos** (`e1d7f97b6a23`): se siguió cada canal de aviso hasta la persona que lo recibe.
+- **La pregunta de la 64 dejaba algo afuera:** el correo y el navegador son por suscripción
+  (`IncidentEmailSubscription`), y se leía como si llegaran solos. Ahora empieza por «Cada quien activa los suyos».
+- **Más vigilancia:** esa pregunta y la de las imágenes citan `src/core/incident_email.py`; si el producto dejara de
+  tapar a las demás personas (`redact_boxes`), `--check` pide releer la frase.
+- **Confirmado:** las filas de la maqueta (programados, por turno, por correo) existen tal cual en la app.
+- Skill de turno: `technical-seo` (su lista de rastreo no pide nada nuevo: sin robots.txt no hay restricciones, y la página tiene una sola URL).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #61
+- **Siguiente:** 66 EXPANSIÓN.
