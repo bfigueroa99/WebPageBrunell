@@ -886,3 +886,16 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #43
 - **Siguiente:** 48 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 48 · EXPANSION · Accesibilidad
+
+- **Quien agranda la letra en su navegador ahora la ve grande aquí.** Los tamaños de lectura pasan de `px` a
+  `rem`; antes la página ignoraba esa preferencia. Los titulares, que ya son grandes, quedan igual.
+- La cabecera, de alto fijo, crece hasta donde cabe para no cortarse.
+- A tamaño normal nada cambia de medida.
+- **Prueba:** dos escenarios nuevos (celular y escritorio, es y en) con la letra al doble: el texto crece, nada
+  se corta, ningún botón se desborda. Con el CSS anterior fallan por no crecer.
+- Skill de turno: `accessibility-engineering` (medido con el tamaño base al doble, no con zoom, que es lo que cambia quien pide letra grande).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #44
+- **Siguiente:** 49 FIDELIDAD.

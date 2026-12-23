@@ -190,7 +190,7 @@ Lo que necesita a un humano. El loop no lo hace: lo anota acá y en su informe.
 - Promover `dev` a `master` cuando quieras publicar: el loop integra en `dev` (tu decisión del
   2026-12-22) y `master` es la web publicada; nadie más la mueve.
 - «Automatically delete head branches» en el repo (`delete_branch_on_merge:false`).
-- «85 % del plan actual» (antes 87 %) es el % del backlog y baja mientras se siembran ítems (91 → 87 con 460
+- «89 % del plan actual» (fue 87 y 85 %) es el % del backlog y baja mientras se siembran ítems (91 → 87 con 460
   cierres más): ¿rotular «del backlog» o quitarlo?
 - Etapas de `#roadmap` (iteración 17): «Revisión automática de cada mejora antes de publicarla»
   quedó hecha (`REACH-1-bloqueador` cerró por su decisión de CI local); «Instalación en un solo
@@ -261,20 +261,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 47 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 48 · EXPANSION · Accesibilidad
-
-- **Quien agranda la letra en su navegador ahora la ve grande aquí.** Los tamaños de lectura pasan de `px` a
-  `rem`; antes la página ignoraba esa preferencia. Los titulares, que ya son grandes, quedan igual.
-- La cabecera, de alto fijo, crece hasta donde cabe para no cortarse.
-- A tamaño normal nada cambia de medida.
-- **Prueba:** dos escenarios nuevos (celular y escritorio, es y en) con la letra al doble: el texto crece, nada
-  se corta, ningún botón se desborda. Con el CSS anterior fallan por no crecer.
-- Skill de turno: `accessibility-engineering` (medido con el tamaño base al doble, no con zoom, que es lo que cambia quien pide letra grande).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #44
-- **Siguiente:** 49 FIDELIDAD.
+Las iteraciones 1 a 48 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 49 · FIDELIDAD · Fidelidad
 
@@ -376,3 +363,18 @@ Las iteraciones 1 a 47 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #52
 - **Siguiente:** 57 FIDELIDAD.
+
+### 2026-12-23 · Iteración 57 · FIDELIDAD · Fidelidad
+
+- **Producto sin commits nuevos** (`e1d7f97b6a23`): se leyó la página entera en pares, es y en, contra sí misma.
+- **La portada se contradecía con las preguntas:** decía «ninguna imagen viaja a la nube», y «¿Dónde quedan
+  guardadas las imágenes?» cuenta que el correo de un incidente lleva su foto si lo activas. Ahora la portada, la
+  descripción y el JSON-LD dicen «sin que tú lo decidas», como la fila del README («por defecto»).
+- **Imagen para compartir** regenerada con la frase nueva (`node tools/og.mjs`).
+- **Guarda:** `no_se_promete` rechaza la frase absoluta en los dos idiomas.
+- **Fuego y humo** siguen bien en «En el horizonte»: el producto los detecta, pero le falta calibrarlos con fuego real
+  (`MARKET-63`, abierto).
+- Skill de turno: `content-translation` (se leyeron las frases en pares, español e inglés, para ver si dicen lo mismo y si se contradicen entre sí).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #53
+- **Siguiente:** 58 EXPANSIÓN.
