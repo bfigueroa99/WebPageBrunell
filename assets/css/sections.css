@@ -336,6 +336,7 @@
 .reports__types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .rtype {
   display: grid;
+  align-content: start;
   gap: 6px;
   padding: 18px;
   border-radius: 16px;
@@ -344,6 +345,12 @@
 }
 .rtype b { font-size: 1rem; font-weight: 500; letter-spacing: -0.01em; }
 .rtype span { font-size: 0.875rem; color: var(--fg-2); line-height: 1.45; }
+/* Diez tipos hacen una columna larga: en el escritorio el texto acompaña; en el celular son una lista, no diez tarjetas. */
+@media screen and (min-width: 901px) and (min-height: 640px) { .reports__copy { position: sticky; top: 112px; } }
+@media (max-width: 600px) {
+  .reports .reports__types { gap: 0; }
+  .reports .rtype { padding: 14px 0; border-width: 1px 0 0; border-radius: 0; background: none; }
+}
 .reports__ways { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 4px; }
 .reports__ways li { display: inline-flex; align-items: center; gap: 9px; font-size: 0.875rem; color: var(--fg); }
 .reports__ways li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--brand-1); }
