@@ -465,5 +465,5 @@ Las iteraciones 1 a 16 están en `BITACORA_ARCHIVO.md`.
 - **Prueba:** `tools/smoke.test.mjs`, con un sitio roto: el fallo sale bajo su título y la salida es 1.
 - Skill de turno: `plain-language` (los mensajes del corredor dicen qué falta y qué hay).
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
-- PR: pendiente
+- PR: #19
 - **Siguiente:** iteración 24, EXPANSIÓN: primer pendiente de la hoja de otro eje.
