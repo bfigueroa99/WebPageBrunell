@@ -55,7 +55,7 @@ function productoFalso(base) {
   mkdirSync(join(src, 'docs'), { recursive: true });
   mkdirSync(join(src, 'scripts'));
   writeFileSync(join(src, 'README.md'), README);
-  writeFileSync(join(src, 'docs', 'PRODUCT_LOOP.md'), '# loop\n');
+  writeFileSync(join(src, 'docs', 'PRODUCT_LOOP.md'), `# loop\n${Object.values(AFIRMACIONES.horizonte).map((id) => `- [ ] **${id}** (Medio) x\n`).join('')}`);
   writeFileSync(join(src, 'docs', 'PRODUCT_LOOP_ARCHIVE.md'), '# archivo\n');
   writeFileSync(join(src, 'docs', 'ROADMAP.md'), '# roadmap\n');
   // Las rutas que citan las afirmaciones reales («codigo»), para que existan en origin/dev.
@@ -265,6 +265,11 @@ test('--medir guarda las filas de «## Qué hace»; --check exige fuente para ca
     assert.match(r.out, /^✗ afirmación faq7\.a en docs\/afirmaciones\.json ya no está en la página$/m);
 
     writeFileSync(html, original);
+    // Lo que la página promete a futuro y el producto ya cerró.
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, horizonte: { ...j.horizonte, 'MARKET-5': false } }));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ horizonte horizon\.1 \(index\.html:\d+\): MARKET-5 ya cerró en el producto/m);
     // Ítems de las etapas: un ID que cierra, uno que se reabre y un ítem sin ID.
     writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, fases: { ...j.fases,
       0: { ...j.fases[0], quedan: ['A-1', 'REACH-1-bloqueador'] }, 1: { ...j.fases[1], quedan: ['PERF-12'] } } }));

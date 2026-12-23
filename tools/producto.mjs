@@ -169,6 +169,7 @@ function formatearJson(j) {
     '  ],',
     `  "codigo": ${compacto(j.codigo || {})},`,
     `  "vistas": ${compacto(j.vistas || [])},`,
+    `  "horizonte": ${compacto(j.horizonte || {})},`,
     `  "tipos_evento": ${compacto(j.tipos_evento || [])},`,
     `  "manual": ${compacto(j.manual)}`,
     '}',
@@ -204,6 +205,14 @@ const RUTA_VISTAS = 'static/index.html';
 function vistasApp(dir) {
   const html = git(dir, 'show', `origin/dev:${RUTA_VISTAS}`).stdout || '';
   return [...html.matchAll(/<button\b[^>]*\bclass="tab-btn\b[^>]*\bonclick="(?:showTab\('([a-z-]+)'\)|goToAdmin\(\))"/g)].map((m) => m[1] || 'admin');
+}
+
+/** Si el ítem de cada promesa «En el horizonte» sigue abierto (`- [ ] **ID**`) en el backlog del producto. */
+function horizonteAbierto(backlog) {
+  let h = {};
+  try { h = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8')).horizonte || {}; } catch { /* sin horizonte */ }
+  const abiertos = new Set([...backlog.matchAll(/^- \[ \] \*\*([A-Z]+-\d+)\*\*/gm)].map((m) => m[1]));
+  return Object.fromEntries(Object.values(h).map((id) => [id, abiertos.has(id)]));
 }
 
 /** Títulos en negrita de la tabla bajo «## Qué hace» del README: `| **Zonas** | … |` → «Zonas». */
@@ -272,6 +281,7 @@ function medir() {
       que_hace: queHace,
       codigo: codigoCitado(dir),
       vistas,
+      horizonte: horizonteAbierto(readFileSync(join(exp, 'docs', 'PRODUCT_LOOP.md'), 'utf8')),
       tipos_evento: tipos,
       manual: MANUAL,
     };
@@ -448,8 +458,8 @@ function evaluarAfirmaciones(j, html) {
   let fallas = 0;
   const mal = (m) => { fallas++; lineas.push(`✗ ${m}`); };
   if (!existsSync(RUTA_AFIRMACIONES)) { mal('falta docs/afirmaciones.json'); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
-  let a, noSeDice, incidentes, vistas;
-  try { ({ afirmaciones: a, incidentes = {}, vistas = {}, no_se_dice: noSeDice = {} } = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8'))); } catch (e) { mal(`docs/afirmaciones.json ilegible: ${e.message}`); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
+  let a, noSeDice, incidentes, vistas, horizonte;
+  try { ({ afirmaciones: a, incidentes = {}, vistas = {}, horizonte = {}, no_se_dice: noSeDice = {} } = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8'))); } catch (e) { mal(`docs/afirmaciones.json ilegible: ${e.message}`); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
   if (!a || typeof a !== 'object') { mal('docs/afirmaciones.json sin el objeto "afirmaciones"'); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
   const filas = new Set(j.que_hace);
   const enPagina = clavesAfirmacion(html);
@@ -476,6 +486,14 @@ function evaluarAfirmaciones(j, html) {
   const enVistas = [...html.matchAll(/data-i18n="(views\.\d+)"/g)].map((m) => m[1]);
   for (const k of enVistas) if (!(j.vistas || []).includes(vistas[k])) mal(`vista ${k} (index.html:${linea(html, html.indexOf(`data-i18n="${k}"`))}): ${vistas[k] ? `la app ya no tiene «${vistas[k]}» (${RUTA_VISTAS})` : 'sin su pestaña en "vistas" de docs/afirmaciones.json'}`);
   for (const v of j.vistas || []) if (!enVistas.some((k) => vistas[k] === v)) mal(`la vista «${v}» de la app no está en la página`);
+  const enHorizonte = [...html.matchAll(/data-i18n="(horizon\.\d+)"/g)].map((m) => m[1]);
+  for (const k of enHorizonte) {
+    const id = horizonte[k], donde = `horizonte ${k} (index.html:${linea(html, html.indexOf(`data-i18n="${k}"`))})`;
+    if (!id) mal(`${donde} sin su ítem en "horizonte" de docs/afirmaciones.json`);
+    else if (!(id in (j.horizonte || {}))) mal(`${donde}: ${id} sin medir: corré --medir`);
+    else if (!j.horizonte[id]) mal(`${donde}: ${id} ya cerró en el producto, no es horizonte: presentarlo o quitarlo`);
+  }
+  for (const k of Object.keys(horizonte)) if (!enHorizonte.includes(k)) mal(`horizonte ${k} de docs/afirmaciones.json ya no está en la página`);
   const rotulo = /data-i18n="views\.label"[^>]*>(\d+)/.exec(html);
   if (enVistas.length && (!rotulo || +rotulo[1] !== (j.vistas || []).length)) mal(`views.label dice ${rotulo ? rotulo[1] : '(sin número)'} vistas y la app tiene ${(j.vistas || []).length}`);
   // Al revés: lo que el producto hace y la página calla tiene que ser una decisión anotada.

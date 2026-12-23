@@ -619,3 +619,17 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
 - PR: #23
 - **Siguiente:** iteración 28, EXPANSIÓN: primer pendiente de la hoja de otro eje.
+
+### 2026-12-23 · Iteración 28 · EXPANSION · Rendimiento y privacidad
+
+- **Intro corta:** de 2,1 a 0,9 s, y el titular ya está en su sitio cuando sube la cortina, en vez de
+  empezar a moverse después. LCP de 4048 y 3952 ms a menos de 200; el titular queda a la vista a los
+  1,5 s (antes 2,8). CLS 0.
+- **Sin destello:** la intro se decide en el script del `<head>`; antes se veía un cuadro de la página y
+  recién después la cubría. La cortina la corre el CSS, así que se retira aunque `main.js` no llegue.
+- **Prueba:** el smoke mide LCP, CLS y cuándo la cortina deja ver el titular (el LCP no mira si algo lo
+  tapa), en escritorio y celular, y carga sin `main.js`. Los cuatro pasos fallan con lo de antes.
+- Skill de turno: `ux-copy` (la intro decía «nodo», que un visitante no conoce: ahora «Encendiendo el equipo»).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #24
+- **Siguiente:** iteración 29, FIDELIDAD: diff del producto desde 3423da07449c.
