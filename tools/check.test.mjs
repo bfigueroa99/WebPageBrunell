@@ -15,7 +15,7 @@ const herramienta = join(raiz, 'tools', 'check.mjs');
 async function conCopia(fn) {
   const dir = mkdtempSync(join(os.tmpdir(), 'check-'));
   try {
-    for (const f of ['index.html', 'assets']) cpSync(join(raiz, f), join(dir, f), { recursive: true });
+    for (const f of ['index.html', 'en', 'assets']) cpSync(join(raiz, f), join(dir, f), { recursive: true });
     await fn(dir);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -35,7 +35,7 @@ test('el sitio real pasa sin ningún host externo', async () => {
   await conCopia((dir) => {
     const { rc, out } = correr(dir);
     assert.equal(rc, 0, out);
-    assert.match(out, /^OK · 1 html · \d+ claves usadas \+ \d+ por JS · en: \d+ · 0 huérfanas · 0 anclas rotas · 0 ids duplicados · hosts externos: 0$/m);
+    assert.match(out, /^OK · 2 html · \d+ claves usadas \+ \d+ por JS · en: \d+ · 0 huérfanas · 0 anclas rotas · 0 ids duplicados · hosts externos: 0$/m);
     assert.doesNotMatch(out, /^FALLA/m);
   });
 });
@@ -241,6 +241,22 @@ test('títulos: un nivel saltado, un segundo h1', async () => {
     assert.equal(r.rc, 1);
     assert.match(r.out, /^FALLA index\.html:\d+ <h4> después de <h2>: se salta un nivel/m);
     assert.match(r.out, /^FALLA index\.html:\d+ segundo <h1>/m);
+  });
+});
+
+test('el enlace en inglés: imagen española, sin salto o sin la página', async () => {
+  await conCopia((dir) => {
+    const ruta = join(dir, 'en', 'index.html');
+    const original = readFileSync(ruta, 'utf8');
+    writeFileSync(ruta, original.replaceAll('og-en.jpg', 'og.jpg').replace('0; url=../?lang=en', '0; url=../'));
+    let r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA en\/index\.html:\d+ og:image es la española/m);
+    assert.match(r.out, /^FALLA en\/index\.html:1 no salta a/m);
+    rmSync(ruta);
+    r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA en\/index\.html:1 falta/m);
   });
 });
 

@@ -562,6 +562,10 @@ escenario('Escritorio 1280×800, ?lang=es', async (abrir) => {
         .catch(() => { throw new Error(`el botón de #${id} no llega al contacto`); });
     }
   });
+  await step(page, 'el enlace /en/ abre la página en inglés', async () => {
+    await page.goto(`${base}/en/`);
+    await page.waitForFunction(() => location.search === '?lang=en' && document.documentElement.lang === 'en', null, { timeout: 6000 });
+  });
   await page.context().close();
 });
 

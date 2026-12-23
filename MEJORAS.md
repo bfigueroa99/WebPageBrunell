@@ -132,9 +132,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 38. ~~**Las escenas gastan sólo lo que se ve**~~ hecho en #54 · Rendimiento y privacidad.
 39. ~~**La demo a mano a mitad de camino**~~ hecho en #58 · Conversión.
 40. ~~**¿Cada persona elige qué avisos recibe?**~~ hecho en #60 · Contenido.
-41. **La vista previa del enlace en inglés** · Idiomas. `og:locale:alternate` y una segunda imagen
-    1200×630 en inglés para quien comparte `?lang=en`, hasta donde una página estática lo permita.
-    Evidencia: `tools/og.mjs` sólo hace la española.
+41. ~~**La vista previa del enlace en inglés**~~ hecho en #62 · Idiomas.
 42. **Los reportes que faltan** · Contenido. La app ya hace resumen de turno, salud del sitio, cruces de línea
     y recorrido de camiones; la página muestra seis tipos y ninguno de esos. Evidencia:
     `reports.type.*` en `static/js/i18n.js` del producto.
@@ -229,6 +227,7 @@ node tools/smoke.mjs                    # la página en Chromium: escritorio, ce
 node tools/smoke.mjs --solo impresión   # sólo los escenarios con ese texto en el título
 node tools/smoke.mjs --capturas <dir>   # la página entera en tres PNG, para mirarla
 node tools/smoke.mjs --medir            # reescribe docs/linea_base.json (el smoke falla si algo empeora)
+node tools/og.mjs --lang en --salida assets/og-en.jpg   # la de en/, el enlace que se comparte en inglés
 node tools/og.mjs --iconos              # regenera assets/icono-180.png e icono-192.png desde favicon.svg
 node tools/og.mjs                       # regenera assets/og.jpg (1200×630) desde el hero; fuera de la puerta
 ```
@@ -253,22 +252,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 56 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 57 · FIDELIDAD · Fidelidad
-
-- **Producto sin commits nuevos** (`e1d7f97b6a23`): se leyó la página entera en pares, es y en, contra sí misma.
-- **La portada se contradecía con las preguntas:** decía «ninguna imagen viaja a la nube», y «¿Dónde quedan
-  guardadas las imágenes?» cuenta que el correo de un incidente lleva su foto si lo activas. Ahora la portada, la
-  descripción y el JSON-LD dicen «sin que tú lo decidas», como la fila del README («por defecto»).
-- **Imagen para compartir** regenerada con la frase nueva (`node tools/og.mjs`).
-- **Guarda:** `no_se_promete` rechaza la frase absoluta en los dos idiomas.
-- **Fuego y humo** siguen bien en «En el horizonte»: el producto los detecta, pero le falta calibrarlos con fuego real
-  (`MARKET-63`, abierto).
-- Skill de turno: `content-translation` (se leyeron las frases en pares, español e inglés, para ver si dicen lo mismo y si se contradicen entre sí).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #53
-- **Siguiente:** 58 EXPANSIÓN.
+Las iteraciones 1 a 57 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 58 · EXPANSION · Rendimiento y privacidad
 
@@ -376,3 +360,16 @@ Las iteraciones 1 a 56 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #61
 - **Siguiente:** 66 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 66 · EXPANSION · Idiomas
+
+- **El límite de una página estática:** WhatsApp, Slack o LinkedIn no ejecutan JavaScript, y `?lang=en` les muestra
+  siempre la tarjeta en español.
+- **Solución: `en/`,** un enlace corto con título, descripción e imagen en inglés (`assets/og-en.jpg`) que salta a
+  `?lang=en`. No se indexa. No reemplaza al prerender en inglés, que sigue esperando a Benjamin (ítem 1).
+- **`og:locale:alternate`** en las dos.
+- **Guardas:** `check` exige la página, su imagen propia y el salto; el smoke entra por `/en/`.
+- Skill de turno: `ux-copy` (el texto del enlace dice qué abre, «Open Brunell in English», por si el salto no funciona).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #62
+- **Siguiente:** 67 CALIDAD.
