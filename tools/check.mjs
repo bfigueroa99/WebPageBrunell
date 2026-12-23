@@ -331,9 +331,9 @@ function revisarHtml(ruta) {
         usadas.get(k).push({ archivo, linea: l, es: attrs[a] ?? null });
       }
     }
-    if (attrs['data-i18n-subject'] != null) {
-      claveAttr(attrs['data-i18n-subject']);
-      usadas.get(attrs['data-i18n-subject']).push({ archivo, linea: l, es: null });
+    for (const parte of ['data-i18n-subject', 'data-i18n-body']) if (attrs[parte] != null) {
+      claveAttr(attrs[parte]);
+      usadas.get(attrs[parte]).push({ archivo, linea: l, es: null });
     }
     let i18n = null;
     if (attrs['data-i18n'] != null) {

@@ -303,6 +303,7 @@ window.BrunellI18n = {
     'cta.title': 'See what your cameras<br>aren’t telling you.',
     'cta.button': 'Request a demo',
     'cta.subject': 'I’d like to learn more about Brunell',
+    'cta.body': 'Hello,\n\nI’d like to see a demo of Brunell.\n\nThe place I want to look after: \nHow many cameras I have: \nA good time to talk: \n\nThank you.',
 
     'footer.aria': 'Footer',
     'footer.legal': 'Brunell. Smart, local and private video monitoring.',
@@ -314,5 +315,6 @@ window.BrunellI18n = {
     'menu.open': 'Abrir menú',
     'menu.close': 'Cerrar menú',
     'cta.subject': 'Quiero conocer Brunell',
+    'cta.body': 'Hola:\n\nQuiero ver una demostración de Brunell.\n\nQué lugar quiero cuidar: \nCuántas cámaras tengo: \nCuándo me acomoda conversar: \n\nGracias.',
   },
 };

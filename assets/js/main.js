@@ -56,10 +56,11 @@
       if (m.text) m.el.textContent = pick(m.key, m.es);
       else m.el.setAttribute('content', pick(m.key, m.es));
     });
-    // Solo se traduce el asunto del correo: el destinatario queda como esté en el HTML.
+    // Del correo se traducen el asunto y el mensaje: el destinatario queda como esté en el HTML.
+    // Los saltos de línea de un mailto van como CRLF (RFC 6068).
     $$('[data-i18n-subject]').forEach((a) => {
-      const subject = tr(a.dataset.i18nSubject);
-      if (subject) a.setAttribute('href', a.getAttribute('href').replace(/([?&]subject=)[^&]*/, `$1${encodeURIComponent(subject)}`));
+      const pon = (href, campo, txt) => (txt ? href.replace(new RegExp(`([?&]${campo}=)[^&]*`), `$1${encodeURIComponent(txt.replace(/\n/g, '\r\n'))}`) : href);
+      a.setAttribute('href', pon(pon(a.getAttribute('href'), 'subject', tr(a.dataset.i18nSubject)), 'body', tr(a.dataset.i18nBody)));
     });
     $$('.lang [data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
     langHooks.forEach((fn) => fn(lang));
