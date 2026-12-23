@@ -105,15 +105,13 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 11. ~~**`smoke --medir` + `docs/linea_base.json`**~~ hecho en #12 · Accesibilidad.
 12. ~~**Hoja de estilos de impresión**~~ hecho en #12 · Accesibilidad.
 13. ~~**CSP cerrada**~~ hecho en #12 · Rendimiento y privacidad.
-14. **Portugués (pt-BR)** · Idiomas. Sólo cuando Brunell_Node lo hable (`static/js/i18n.js` de
-    `origin/dev`) o Benjamin lo pida; primero el mecanismo N-ario. Evidencia: el producto es es/en.
+14. **Portugués (pt-BR)** · Idiomas. En espera de Benjamin: el producto sólo habla es y en
+    (`static/js/i18n.js` de `origin/dev`, revisado el 2026-12-23); vuelve cuando lo hable o él lo pida.
 15. **Página «Empezar»** · Contenido. En espera de Benjamin: las guías de instalación son
     documentos internos del repo privado.
 16. ~~**Contraste de todo el texto en pantalla**~~ hecho en #12 · Accesibilidad.
 17. ~~**Reflujo a 320 px y texto espaciado**~~ hecho en #12 · Accesibilidad.
-18. **La página se lee sin JavaScript** · Accesibilidad. Paso del smoke con JS apagado: todo el
-    texto de `#contenido` visible y las cifras con su número. Comprobar: falla si algo queda en
-    opacidad 0. Evidencia: medido hoy, 0 de 71 textos ocultos, sin prueba que lo fije.
+18. **La página se lee sin JavaScript** · Accesibilidad. Paso del smoke con JS apagado.
 19. **Recorrido con teclado** · Accesibilidad. Paso del smoke que tabula toda la página: cada parada
     con indicador de foco visible, dentro de la pantalla y sin trampas. Evidencia: medido hoy, 60
     paradas con indicador, sin prueba que lo fije.
@@ -142,11 +140,39 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
     44 px a 390 px (enlaces del pie y de la cabecera, ES/EN, pestañas) llegan a 44 sin cambiar el
     diseño de escritorio; `docs/linea_base.json` baja a 0 con `smoke --medir`. Evidencia: la línea
     base de la iteración 20 (`controles_bajo_44px: 14`).
+26. **Qué significa cada incidente, en el celular** · Contenido. Bajo 900 px `.itab__desc` es
+    `display: none`: «Una persona cae y no se levanta» no se lee en ningún lado. Mostrar la del
+    incidente elegido bajo las pestañas. Comprobar: paso del smoke. Evidencia: `styles.css`.
+27. **Cada pregunta con su enlace** · Descubribilidad. Un `id` por pregunta y, al llegar con ese ancla,
+    la pregunta abierta. Comprobar: el smoke entra por `#pregunta-internet`. Evidencia: hoy sólo
+    existe `#preguntas`.
+28. **Colores forzados (alto contraste de Windows)** · Accesibilidad. Botones, pestañas, estados y
+    barras se distinguen con `forced-colors: active`. Comprobar: escenario del smoke. Evidencia:
+    0 reglas `forced-colors`; el titular con degradé usa `color: transparent`.
+29. **Preguntas en datos estructurados** · Descubribilidad. JSON-LD `FAQPage` igual al texto visible.
+    Comprobar: `tools/check.mjs` compara cada respuesta con el HTML. Evidencia: sólo hay
+    `SoftwareApplication`.
+30. **El correo de la demo ya viene escrito** · Conversión. `body` del `mailto:` con lo que hace falta
+    para responder (lugar, cuántas cámaras, horario), en es y en. Comprobar: smoke. Evidencia: hoy
+    lleva sólo el asunto.
+31. **El inglés se baja sólo cuando hace falta** · Rendimiento y privacidad. `i18n.js` (15 KB) se pide
+    también a quien lee en español. Comprobar: el smoke cuenta peticiones con `?lang=es`. Evidencia:
+    `<script defer>` fijo en `index.html`.
+32. **Texto al 200 %** · Accesibilidad. WCAG 1.4.4: con la letra del navegador al doble nada se corta.
+    Comprobar: paso del smoke. Evidencia: los tamaños van en `px`, que ignoran esa preferencia.
+33. **¿Se conecta con otros sistemas?** · Contenido. Pregunta nueva. Evidencia: fila «100% local /
+    air-gapped» («webhooks e integraciones son opt-in») y `FEAT-13`; la página sólo lo dice en la
+    hoja de ruta.
+34. **Ícono para el teléfono y los buscadores** · Descubribilidad. PNG de 180 y 192 px desde
+    `favicon.svg`. Comprobar: `tools/check.mjs` exige las medidas. Evidencia: sólo hay SVG, que iOS
+    no usa.
 
 ## Calidad: pendientes
 
 Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquiera. En orden.
 
+- El smoke tarda 51 s con los escenarios en fila: correrlos a la vez (cada uno ya abre su propio
+  contexto) y dar un filtro por nombre para trabajar en uno solo.
 - `runCounter` imprime los cerrados sin separador de miles (hoy «1630»; en inglés debería ser
   «1,630»). Lo arregla la rama loop5 (su iteración 5); si no entra, se hace aquí.
 - `loop --huerfanas` (ramas `loop/*` sin PR), `producto --diff` (diff del README del producto entre
@@ -159,6 +185,13 @@ Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquie
   la dé.
 - `fondoP95` mide con la escena congelada (menos movimiento); con animación puede ser peor.
 - Impresión: se pierden el relleno de las barras de etapa y «Hoy» de la línea de tiempo.
+- Si `main.js` no llega (red cortada, error), la clase `js` deja ocultos los textos con
+  `data-reveal`: la página tiene que mostrarse igual.
+- Celular: la hora de cada cámara del monitor se pisa con su nombre («CAM 01 · ENTRANCE 16:47:49»), y
+  la «g» de «Now they get it.» sale cortada por abajo.
+- Maqueta del panel: «Actividad de zonas · septiembre» quedó vieja (la hoja dice diciembre).
+- Menos movimiento: el manifiesto (230vh) y los tres pasos (320vh) siguen fijados al scroll y dejan
+  pantallas vacías.
 
 ## Pendiente de Benjamin
 
@@ -239,56 +272,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 15 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-22 · Iteración 16 · EXPANSION · Accesibilidad
-
-- **Reflujo a 320 px y texto espaciado** (hoja de ruta, ítem 17; WCAG 1.4.10 y 1.4.12): escenario
-  nuevo del smoke, celular de 320×640 en español con menos movimiento. Dos pasos: la página
-  recorrida entera no desborda; y con los valores de 1.4.12 inyectados (interlineado 1,5, párrafos
-  2 em, letras 0,12 em, palabras 0,16 em) sigue sin desbordar y ningún texto se corta.
-  `textosCortados()` busca elementos con texto propio que no caben y lo recortan (overflow
-  hidden/clip o «…»); no cuenta lo plegado a propósito (alto o ancho 0, como las pestañas de
-  incidentes cerradas) ni `.sr-only`.
-- **Medido antes, en es y en en, a 320 y 1280 px:** nada cortado ni desbordado; la página ya
-  cumplía. Lo nuevo es la guarda.
-- **Prueba:** sobre una copia con `.hero__lede` en una línea con «…» y un pie de 380 px a 320,
-  los dos pasos fallan («desborda 60 px» y «Brunell convierte las cámara» 1851×26 en 292×26).
-  El smoke pasa de 24 a 29 s.
-- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
-- PR: #12
-- **Hoja repuesta** (guarda 2: quedaban 7) con el 20 (ítems de las etapas con fuente) y el 21
-  (pausar la cinta y las escenas, WCAG 2.2.2), los dos con evidencia medida: 9 pendientes. No se
-  llega a 12 porque no hay más con evidencia; medido y ya en regla: orden de encabezados, foco
-  visible, `lang` de ES/EN, escenas que paran fuera de pantalla, cinta quieta con menos
-  movimiento.
-- **Revisión independiente de las iteraciones 12 a 16** (un subagente revisor con la vara de
-  `engineering-code-review`, sin mis conclusiones): 1 bloquea, 2 importantes y 5 menores; todos
-  arreglados aquí.
-  - **Bloquea, fig2:** «5 tipos de reporte» (iteración 13) era falso: el producto ofrece 10
-    (`_GENERADORES_DE_REPORTE` de `src/web/routes/reports.py`: nueve más `custom`); la fila
-    «Reportes» nombra cinco, pero no da la cifra. Ahora fig2 es «2 idiomas en la app, se cambia
-    sin recargar» (fila «Bilingüe»: «UI en español e inglés, sin recargar»), una cifra que la
-    fila sí dice. Lección: una cifra necesita una fila que la dé, no una que enumere.
-  - **Importante, contraste:** `textosBajoContraste` saltaba todo texto con un degradé en algún
-    ancestro (157 de 187 a 1280 px). Ahora compone las capas de fondo hasta una opaca y mide el
-    peor color de cada degradé; salta sólo imágenes y el texto pintado con degradé. Mide 168
-    textos en escritorio y 185 en el celular, 0 saltados. Encontró las etiquetas de los KPI de la
-    maqueta (blanco al 92 % sobre `--brand-btn`, 4,19:1): opacidad 1.
-  - **Importante, regla de elección:** las iteraciones 14 y 16 saltaron los ítems 1 y 2 porque
-    están en loop5, pero la herramienta no lo sabía y la Routine los habría rehecho. Ahora son
-    «En espera de Benjamin» con ese motivo, y la rama varada es una pregunta en Pendiente de
-    Benjamin. Para no bajar de 8 pendientes, la 404 sin JavaScript en rutas profundas pasa de
-    Calidad a la hoja (ítem 22).
-  - **Menores:** `textosCortados` mira también el recorte de los ancestros (un pie de 60 px con
-    `overflow: hidden` ahora falla); `--now` falla si una etapa no tiene fase en el JSON en vez de
-    cambiar el divisor; la guarda Open Graph comprueba que el tipo calce con la extensión, ignora
-    `?v=` y falla con metas repetidas, con casos nuevos (twitter ≠ og, medida en la meta, > 300 KB,
-    `?v=2`); fuera `og:locale:alternate` (sin JS no hay inglés en esa URL); líneas viejas de
-    MEJORAS.md al día. Queda como regla documentada que «Hoy» mira la primera etapa sin
-    completar aunque la Fase 1 también esté en curso.
-- **Siguiente:** iteración 17, FIDELIDAD: los ítems de las etapas de `#roadmap` contra el producto
-  («Modo de demostración y guía en inglés», marcado hecho, nombra lo que el PR #3 quitó).
+Las iteraciones 1 a 16 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-22 · Iteración 17 · FIDELIDAD · Fidelidad
 
@@ -454,3 +438,20 @@ Las iteraciones 1 a 15 están en `BITACORA_ARCHIVO.md`.
   lo que se fusione en master. En la hoja quedan, con evidencia: LCP de ~4 s (23), controles de
   44 px en el celular (25), pausar la cinta y las escenas (21), sin JavaScript (18), teclado
   (19), la 404 en rutas profundas (22) y la CSP sin estilos en línea (24).
+
+### 2026-12-23 · Iteración 22 · EXPANSION · Accesibilidad
+
+- **La página sin JavaScript** (hoja, ítem 18). La hoja decía «0 de 71 textos ocultos»: no era cierto. Con
+  scripts apagados, a 390 px, había 68 textos sin ver: los pasos 2 y 3 de «Cómo funciona», la
+  descripción de los cuatro incidentes y tres vistas de la maqueta; además, botones que no hacían nada.
+- **Arreglo:** reglas `html:not(.js)` en `sections.css`. Lo fijado al scroll vuelve al flujo, pasos e
+  incidentes se leen enteros, y salen las escenas vacías, la maqueta con pestañas, el idioma y el menú.
+- **Prueba:** escenario nuevo del smoke con `javaScriptEnabled: false`; sin las reglas falla con los 68.
+- **Portugués** (ítem 14) pasa a «En espera»: el producto sólo habla es y en, y el loop lo elegía
+  siempre primero. El #6 queda frenado (falta el correo de destino).
+- **Hoja repuesta** a 15 con evidencia, y cinco pendientes nuevos en Calidad.
+- **Cifras:** 85 → 89 %, 1630 → 1740 cerrados (origin/dev 686deb06156c).
+- Skill de turno: `technical-seo` (rastreo e indexación: qué recibe quien no ejecuta scripts).
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: pendiente
+- **Siguiente:** iteración 23, CALIDAD: el smoke con los escenarios a la vez.

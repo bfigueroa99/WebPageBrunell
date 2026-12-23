@@ -625,3 +625,30 @@
 @media (prefers-reduced-motion: reduce) {
   .trail__stops::after { animation: none; }
 }
+
+/* ---------- Sin JavaScript ---------- */
+/* El script del <head> pone la clase `js`: sin ella, nada espera un scroll ni un clic. Lo fijado
+   vuelve al flujo, los tres pasos y los cuatro incidentes se leen enteros, y se va lo que sólo
+   sirve con scripts (escenas vacías, maqueta con pestañas, selector de idioma, menú). Lo mide el
+   smoke con JavaScript apagado. */
+@media screen {
+  html:not(.js) :is(.intro, .progress, .cursor, .accesos, .menu-toggle, .lang, .hud, .story__counter, .story__rail, .story__stage, .incidents__screen, .dash, .card__visual--canvas) { display: none; }
+  html:not(.js) .manifesto { height: auto; padding: clamp(80px, 12vh, 140px) 0; }
+  html:not(.js) .manifesto__sticky { position: static; height: auto; }
+  html:not(.js) .story__track { height: auto; }
+  html:not(.js) .story__sticky { position: static; height: auto; display: block; padding-top: 0; }
+  html:not(.js) .story__steps { display: grid; gap: 48px; min-height: 0; }
+  html:not(.js) .step { position: static; opacity: 1; transform: none; filter: none; }
+  html:not(.js) .incidents__body { grid-template-columns: minmax(0, 1fr); }
+  html:not(.js) .incidents__tabs { display: grid; }
+  html:not(.js) .itab { flex: auto; grid-template-columns: auto 1fr; border-radius: 18px; color: var(--fg); pointer-events: none; }
+  html:not(.js) .itab__desc { display: block; max-height: none; opacity: 1; overflow: visible; }
+  html:not(.js) .itab__bar { display: none; }
+  html:not(.js) .mini-bars i { transform: none; }
+}
+@media screen and (max-width: 900px) {
+  /* Sin el botón del menú, los enlaces van en la propia cabecera, que deja de estar fija. */
+  html:not(.js) .header { position: absolute; }
+  html:not(.js) .nav { display: none; }
+  html:not(.js) .header__cta { display: inline-flex; margin-left: auto; }
+}
