@@ -763,3 +763,18 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #34
 - **Siguiente:** 39 CALIDAD, primer pendiente de la lista.
+
+### 2026-12-23 · Iteración 39 · CALIDAD · Calidad
+
+- **Si `main.js` no llega o se corta a medias, la página se muestra entera.** Antes, los textos que
+  aparecen al bajar quedaban invisibles para siempre. El script del `<head>` mira al terminar la carga si
+  `main.js` llegó al final (`data-listo`) y, si no, la deja como sin JavaScript, con `lang` correcto.
+- **La ficha para buscadores cita sus fuentes:** cada línea de `featureList` nombra su fila de «Qué hace»
+  en `docs/afirmaciones.json` (`ficha`) y `producto.mjs --check` falla si falta, sobra o la fila cae.
+- **Prueba:** el escenario «sin JavaScript» corre ahora también sin `main.js` y con `main.js` cortado; y
+  la prueba de `producto` cambia una línea de la ficha.
+- `tools/publicado.mjs` sigue primero en la lista y no se toma: Pages todavía no está activo.
+- Skill de turno: `design-critique` (el estado de falla también es un diseño: sin `main.js` la jerarquía queda la misma, sin huecos).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #35
+- **Siguiente:** 40 EXPANSIÓN.
