@@ -483,6 +483,21 @@ escenario('Escritorio 1280×800, ?lang=es', async (abrir) => {
     await volver();
     if (malos.length) throw new Error(malos.join(' · '));
   });
+  const correo = () => page.evaluate(() => {
+    const a = document.querySelector('[data-i18n-body]'), u = new URL(a.href);
+    const l = document.documentElement.lang, d = window.BrunellI18n[l];
+    return { html: a.getAttribute('href'), asunto: u.searchParams.get('subject') === d['cta.subject'], mensaje: u.searchParams.get('body') === d['cta.body'].replace(/\n/g, '\r\n'), largo: a.href.length };
+  });
+  const correoBien = async (l) => {
+    const r = await correo();
+    if (!r.asunto || !r.mensaje) throw new Error(`el correo de la demo no está en ${l}: ${r.html}`);
+    if (r.largo > 1800) throw new Error(`el enlace del correo mide ${r.largo}: algunos programas lo cortan cerca de 2000`);
+  };
+  const correoOriginal = (/href="(mailto:[^"]+)"/.exec(readFileSync(join(raiz, 'index.html'), 'utf8')) || [])[1]?.replaceAll('&amp;', '&');
+  await step(page, 'escritorio es: el correo de la demo ya viene escrito, igual sin JavaScript', async () => {
+    await correoBien('español');
+    if (decodeURIComponent((await correo()).html) !== decodeURIComponent(correoOriginal)) throw new Error('el mensaje de index.html no es el de i18n.js');
+  });
   await step(page, 'escritorio es: cambio a inglés', async () => {
     await page.locator('.header .lang [data-lang="en"]').click();
     await page.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 5000 });
@@ -497,6 +512,7 @@ escenario('Escritorio 1280×800, ?lang=es', async (abrir) => {
     if (!r.url.includes('lang=en')) throw new Error(`la URL no lleva lang=en: ${r.url}`);
     if (r.guardado !== 'en') throw new Error(`localStorage bn-lang = ${r.guardado}`);
     if (!r.href.includes('I%E2%80%99d%20like')) throw new Error(`el asunto del correo no se tradujo: ${r.href}`);
+    await correoBien('inglés');
   });
   await step(page, 'escritorio en: el nombre accesible empieza por el texto visible', async () => {
     const malos = await nombresQueNoCalzan(page);
@@ -691,7 +707,13 @@ for (const javaScriptEnabled of [true, false]) {
       await page.goto(`${base}/?lang=en#pregunta-imagenes`);
       await page.waitForLoadState('load');
       if (javaScriptEnabled) await esperaIntro(page);
-      await page.waitForTimeout(1200);
+      // El salto al ancla es suave y, con la máquina cargada, tarda: se espera a que la página se quede quieta.
+      for (let antes = -1, i = 0; i < 25; i++) {
+        await page.waitForTimeout(250);
+        const y = await page.evaluate(() => scrollY);
+        if (y > 0 && y === antes) break;
+        antes = y;
+      }
       const r = await page.evaluate(() => {
         const d = document.querySelector('#pregunta-imagenes').closest('details'), q = d.querySelector('summary').getBoundingClientRect(), a = d.querySelector('p').getBoundingClientRect();
         const bajo = document.querySelector('.header').getBoundingClientRect().bottom;

@@ -121,9 +121,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 27. ~~**Cada pregunta con su enlace**~~ hecho en #34 · Descubribilidad.
 28. ~~**Colores forzados (alto contraste de Windows)**~~ hecho en #36 · Accesibilidad.
 29. ~~**Ficha de datos estructurados al día**~~ hecho en #38 · Descubribilidad.
-30. **El correo de la demo ya viene escrito** · Conversión. `body` del `mailto:` con lo que hace falta
-    para responder (lugar, cuántas cámaras, horario), en es y en. Comprobar: smoke. Evidencia: hoy
-    lleva sólo el asunto.
+30. ~~**El correo de la demo ya viene escrito**~~ hecho en #40 · Conversión.
 31. **El inglés se baja sólo cuando hace falta** · Rendimiento y privacidad. `i18n.js` (15 KB) se pide
     también a quien lee en español. Comprobar: el smoke cuenta peticiones con `?lang=es`. Evidencia:
     `<script defer>` fijo en `index.html`.
@@ -253,20 +251,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 34 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 35 · CALIDAD · Calidad
-
-- **La portada crece** en vez de meterse bajo la cabecera y el rótulo de la cámara. Pasaba en iPhone SE,
-  360×640 y también en un portátil de 640 px de alto. En teléfonos bajos el rótulo se esconde.
-- **«Now they get it.»** ya no sale con la «g» cortada: el recorte era de una animación que ya no existe.
-- **Prueba:** paso nuevo del smoke en seis tamaños y dos idiomas; con el CSS anterior fallan cinco.
-- **Línea base** fijada con `--forzar`: 14 controles chicos pasan a 0 (la 34 no alcanzó a escribirlo); los
-  bytes suben 2 % por lo sumado entre la 22 y la 34.
-- Skill de turno: `frontend-design` (mirar la portada como lo primero que se ve, en cada tamaño: así apareció que en 1280×640 también chocaba).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #31
-- **Siguiente:** 36 EXPANSIÓN, primer pendiente de la Hoja.
+Las iteraciones 1 a 35 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 36 · EXPANSION · Contenido
 
@@ -375,3 +360,15 @@ Las iteraciones 1 a 34 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #39
 - **Siguiente:** 44 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 44 · EXPANSION · Conversión
+
+- **«Solicitar una demo» abre un correo con el mensaje listo**, en español o en inglés según la página: sólo
+  falta completar qué lugar es, cuántas cámaras hay y cuándo conversar. Sin JavaScript sale en español.
+- El destinatario sigue vacío a la espera de Benjamin (issue #6): el mensaje no lo toca.
+- **Prueba:** el smoke compara asunto y mensaje en los dos idiomas, que el texto de `index.html` sea el de
+  `i18n.js` y que el enlace no pase de 1800 caracteres.
+- Skill de turno: `make-interfaces-feel-better` (quitar trabajo a quien toca el botón vale más que otro efecto).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #40
+- **Siguiente:** 45 FIDELIDAD.

@@ -713,3 +713,16 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #30
 - **Siguiente:** 35 CALIDAD: la portada en teléfonos bajos.
+
+### 2026-12-23 · Iteración 35 · CALIDAD · Calidad
+
+- **La portada crece** en vez de meterse bajo la cabecera y el rótulo de la cámara. Pasaba en iPhone SE,
+  360×640 y también en un portátil de 640 px de alto. En teléfonos bajos el rótulo se esconde.
+- **«Now they get it.»** ya no sale con la «g» cortada: el recorte era de una animación que ya no existe.
+- **Prueba:** paso nuevo del smoke en seis tamaños y dos idiomas; con el CSS anterior fallan cinco.
+- **Línea base** fijada con `--forzar`: 14 controles chicos pasan a 0 (la 34 no alcanzó a escribirlo); los
+  bytes suben 2 % por lo sumado entre la 22 y la 34.
+- Skill de turno: `frontend-design` (mirar la portada como lo primero que se ve, en cada tamaño: así apareció que en 1280×640 también chocaba).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #31
+- **Siguiente:** 36 EXPANSIÓN, primer pendiente de la Hoja.
