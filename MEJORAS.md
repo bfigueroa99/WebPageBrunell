@@ -119,9 +119,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 25. ~~**Controles de 44 px en el celular**~~ hecho en #30 · Accesibilidad.
 26. ~~**Qué significa cada incidente, en el celular**~~ hecho en #32 · Contenido.
 27. ~~**Cada pregunta con su enlace**~~ hecho en #34 · Descubribilidad.
-28. **Colores forzados (alto contraste de Windows)** · Accesibilidad. Botones, pestañas, estados y
-    barras se distinguen con `forced-colors: active`. Comprobar: escenario del smoke. Evidencia:
-    0 reglas `forced-colors`; el titular con degradé usa `color: transparent`.
+28. ~~**Colores forzados (alto contraste de Windows)**~~ hecho en #36 · Accesibilidad.
 29. **Ficha de datos estructurados al día** · Descubribilidad. El JSON-LD `SoftwareApplication` gana
     `url`, `image` y `operatingSystem` (sólo lo que esté en el README del producto) y una guarda que
     compare `description` con la meta. Sin `FAQPage`: Google dejó de mostrarlo el 2026-05-07.
@@ -263,19 +261,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 30 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 31 · CALIDAD · Calidad
-
-- `loop --huerfanas`: ramas `loop/*` de origin que nunca tuvieron PR (hoy, 0 de 9).
-- `producto --diff`: README y ROADMAP del producto desde la última FIDELIDAD. El punto de partida es
-  `revisado_hasta` en `docs/afirmaciones.json`: el `commit_dev` de antes se refrescaba en cada
-  iteración y se habría saltado lo que cambió entre dos FIDELIDAD. `--marcar` la cierra.
-- `smoke --capturas <dir>`: la página entera en tres PNG (escritorio, celular, inglés).
-- Skill de turno: `controles-tapados` (la sonda, con la intro ya ida, no encontró ningún control tapado en 1440, 768, 390 ni 320 px).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #27
-- **Siguiente:** 32 EXPANSIÓN, primer pendiente de la Hoja.
+Las iteraciones 1 a 31 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 32 · EXPANSION · Rendimiento y privacidad
 
@@ -381,3 +367,16 @@ Las iteraciones 1 a 30 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #35
 - **Siguiente:** 40 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 40 · EXPANSION · Accesibilidad
+
+- **Con el alto contraste de Windows ya se distingue todo.** La pestaña y el idioma elegidos usan el color
+  de selección del sistema; los botones, un borde; las barras, su marco y cuánto llevan; la etapa hecha,
+  su punto lleno. Antes nada de eso se veía, porque iba sólo en el fondo.
+- **El titular se lee entero:** el sistema pone una placa tras cada línea y una tapaba los rabos de la
+  anterior. Sin escena detrás, tampoco la necesita.
+- **Prueba:** escenario nuevo con `forcedColors: 'active'`; con el CSS anterior falla en todo lo de arriba.
+- Skill de turno: `broken-links` (revisó anclas y rutas citadas también en los `.md` del repo).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #36
+- **Siguiente:** 41 FIDELIDAD.
