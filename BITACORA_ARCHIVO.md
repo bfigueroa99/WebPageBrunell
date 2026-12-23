@@ -752,3 +752,14 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #33
 - **Siguiente:** 38 EXPANSIÓN, primer pendiente de la Hoja.
+
+### 2026-12-23 · Iteración 38 · EXPANSION · Descubribilidad
+
+- **Las ocho preguntas tienen ancla** (`#pregunta-internet`, `#pregunta-imagenes`…): quien recibe el enlace
+  llega con esa pregunta abierta y a la vista, también sin JavaScript.
+- **La dirección sigue a la pregunta que se abre**, para copiarla, y se limpia al cerrarla.
+- **Prueba:** el smoke entra por `#pregunta-imagenes` con y sin JavaScript, y abre y cierra otra.
+- Skill de turno: `accessibility-engineering` (HTML nativo antes que ARIA: el ancla en la respuesta hace que el navegador abra el `<details>` por su cuenta).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #34
+- **Siguiente:** 39 CALIDAD, primer pendiente de la lista.

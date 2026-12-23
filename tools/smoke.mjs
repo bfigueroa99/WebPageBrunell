@@ -796,6 +796,11 @@ escenario('Escritorio 1280×800, colores forzados', async (abrir) => {
     });
     if (mal.length) throw new Error(mal.join(' · '));
   });
+  await step(page, 'enumeraciones: lo que no se toca no parece un botón', async () => {
+    const con = await page.evaluate(() => [...document.querySelectorAll('.views li, .reports__ways li')].filter((e) => parseFloat(getComputedStyle(e).borderTopWidth)).map((e) => e.textContent));
+    if (con.length) throw new Error(con.join(' · '));
+    if (await page.locator('.views li').count() !== 11) throw new Error('la lista de vistas no tiene 11');
+  });
   await page.context().close();
 });
 
@@ -1050,6 +1055,14 @@ for (const [como, opciones] of [['escritorio', escritorio], ['celular', celular]
       if (m.destello) throw new Error(`la página se ve un cuadro antes de que la intro la cubra (${datos})`);
       if (!m.lcp || !m.titular || m.lcp > 2500 || m.titular > 2500 || m.cls >= 0.1) throw new Error(datos);
       page.anotar(`    ${datos}`);
+    });
+    await step(page, `carga ${como}: con la escena en marcha el titular se sigue leyendo`, async () => {
+      // La luz y las personas se mueven detrás: se mide en varios momentos y vale el peor.
+      let peor = 0;
+      for (let i = 0; i < 5; i++) { peor = Math.max(peor, await fondoP95(page, '.hero__title')); await page.waitForTimeout(350); }
+      const acento = (0.30 + 0.05) / (peor + 0.05);
+      page.anotar(`    acento ${acento.toFixed(2)}:1 en el peor de 5 momentos`);
+      if (acento < 3) throw new Error(`acento ${acento.toFixed(2)}:1 (luminancia p95 ${peor.toFixed(3)})`);
     });
     await step(page, `carga ${como}: sin main.js la intro se retira igual`, async () => {
       await page.route('**/main.js', (r) => r.fulfill({ contentType: 'text/javascript', body: '' }));
