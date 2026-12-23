@@ -818,3 +818,19 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #38
 - **Siguiente:** 43 CALIDAD.
+
+### 2026-12-23 · Iteración 43 · CALIDAD · Calidad
+
+- **Quien pide menos movimiento ya no cruza pantallas vacías.** El manifiesto y los tres pasos dejan de
+  quedar fijados al scroll: se leen enteros y seguidos, con el monitor en su estado final. En el celular la
+  sección baja de unas cuatro pantallas a menos de dos.
+- **Monitor en el celular:** la fecha de cada cámara baja al pie y ya no pisa su nombre.
+- **Papel:** las barras de etapa se imprimen con lo que llevan. «Hoy» no se imprime: el estado de cada etapa
+  ya lo dice su etiqueta.
+- **Maqueta:** el reporte dice «último mes», que no envejece, en vez de «septiembre».
+- Routine comparada con `docs/ROUTINE.md`: sigue apagada y con el prompt viejo, ya anotado para Benjamin.
+- **Prueba:** un paso nuevo del smoke para los tres pasos y otro control en la impresión.
+- Skill de turno: `accessibility` (menos movimiento no es la misma página congelada: el contenido que dependía del scroll se muestra entero).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #39
+- **Siguiente:** 44 EXPANSIÓN.

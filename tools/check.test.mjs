@@ -232,6 +232,21 @@ test('Open Graph: falta la imagen, ruta relativa, otra medida o un archivo que n
   });
 });
 
+test('íconos: falta el del teléfono, otra medida', async () => {
+  await conCopia((dir) => {
+    const ruta = join(dir, 'index.html');
+    const original = readFileSync(ruta, 'utf8');
+    writeFileSync(ruta, original.replace(/ *<link rel="apple-touch-icon".*\n/, ''));
+    let r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /falta <link rel="apple-touch-icon"> con un PNG de 180 px/);
+    writeFileSync(ruta, original.replace('href="assets/icono-192.png"', 'href="assets/icono-180.png"'));
+    r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /icono-180\.png tiene que ser un PNG de 192×192 .*mide 180×180/);
+  });
+});
+
 test('CSP: falta, va tarde, script en línea sin su hash, unsafe-inline o un host no permitido', async () => {
   await conCopia((dir) => {
     const ruta = join(dir, 'index.html');
