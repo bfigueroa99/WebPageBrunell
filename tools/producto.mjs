@@ -170,6 +170,7 @@ function formatearJson(j) {
     `  "codigo": ${compacto(j.codigo || {})},`,
     `  "vistas": ${compacto(j.vistas || [])},`,
     `  "horizonte": ${compacto(j.horizonte || {})},`,
+    `  "nombres": ${compacto(j.nombres || {})},`,
     `  "tipos_evento": ${compacto(j.tipos_evento || [])},`,
     `  "manual": ${compacto(j.manual)}`,
     '}',
@@ -210,6 +211,16 @@ const RUTA_VISTAS = 'static/index.html';
 function vistasApp(dir) {
   const html = git(dir, 'show', `origin/dev:${RUTA_VISTAS}`).stdout || '';
   return [...html.matchAll(/<button\b[^>]*\bclass="tab-btn\b[^>]*\bonclick="(?:showTab\('([a-z-]+)'\)|goToAdmin\(\))"/g)].map((m) => m[1] || 'admin');
+}
+
+/** Cómo llama la app, en español y en inglés, a lo que la página también nombra (`nombres`). El archivo trae
+    primero el bloque español y después el inglés. */
+const RUTA_NOMBRES = 'static/js/i18n.js';
+function nombresApp(dir) {
+  let n = {};
+  try { n = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8')).nombres || {}; } catch { /* sin nombres */ }
+  const js = git(dir, 'show', `origin/dev:${RUTA_NOMBRES}`).stdout || '';
+  return Object.fromEntries([...new Set(Object.values(n))].map((k) => [k, [...js.matchAll(new RegExp(`^\\s*'${k.replace(/\./g, '\\.')}': '([^']*)'`, 'gm'))].map((m) => m[1])]));
 }
 
 /** Si el ítem de cada promesa «En el horizonte» sigue abierto (`- [ ] **ID**`) en el backlog del producto. */
@@ -287,6 +298,7 @@ function medir() {
       codigo: codigoCitado(dir),
       vistas,
       horizonte: horizonteAbierto(readFileSync(join(exp, 'docs', 'PRODUCT_LOOP.md'), 'utf8')),
+      nombres: nombresApp(dir),
       tipos_evento: tipos,
       manual: MANUAL,
     };
@@ -463,8 +475,8 @@ function evaluarAfirmaciones(j, html) {
   let fallas = 0;
   const mal = (m) => { fallas++; lineas.push(`✗ ${m}`); };
   if (!existsSync(RUTA_AFIRMACIONES)) { mal('falta docs/afirmaciones.json'); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
-  let a, noSeDice, noSePromete, incidentes, vistas, horizonte, ficha, senas;
-  try { ({ afirmaciones: a, incidentes = {}, vistas = {}, horizonte = {}, ficha = {}, senas = {}, no_se_promete: noSePromete = [], no_se_dice: noSeDice = {} } = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8'))); } catch (e) { mal(`docs/afirmaciones.json ilegible: ${e.message}`); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
+  let a, noSeDice, noSePromete, incidentes, vistas, horizonte, ficha, senas, nombresPagina;
+  try { ({ afirmaciones: a, incidentes = {}, vistas = {}, horizonte = {}, ficha = {}, senas = {}, nombres: nombresPagina = {}, no_se_promete: noSePromete = [], no_se_dice: noSeDice = {} } = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8'))); } catch (e) { mal(`docs/afirmaciones.json ilegible: ${e.message}`); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
   if (!a || typeof a !== 'object') { mal('docs/afirmaciones.json sin el objeto "afirmaciones"'); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
   const filas = new Set(j.que_hace);
   const enPagina = clavesAfirmacion(html);
@@ -503,6 +515,13 @@ function evaluarAfirmaciones(j, html) {
   for (const k of Object.keys(horizonte)) if (!enHorizonte.includes(k)) mal(`horizonte ${k} de docs/afirmaciones.json ya no está en la página`);
   const rotulo = /data-i18n="views\.label"[^>]*>(\d+)/.exec(html);
   if (enVistas.length && (!rotulo || +rotulo[1] !== (j.vistas || []).length)) mal(`views.label dice ${rotulo ? rotulo[1] : '(sin número)'} vistas y la app tiene ${(j.vistas || []).length}`);
+  const i18nEn = existsSync(RUTA_I18N) ? readFileSync(RUTA_I18N, 'utf8') : '';
+  for (const [clave, k] of Object.entries(nombresPagina)) {
+    const [es, en] = (j.nombres || {})[k] || [];
+    if (!es || !en) { mal(`nombre ${clave}: la app no tiene ${k} en sus dos idiomas (${RUTA_NOMBRES}), o falta --medir`); continue; }
+    const aqui = [new RegExp(`data-i18n="${clave}"[^>]*>([^<]*)<`).exec(html)?.[1], new RegExp(`'${clave}': '([^']*)'`).exec(i18nEn)?.[1]];
+    [es, en].forEach((app, i) => { if ((aqui[i] || '').toLowerCase() !== app.toLowerCase()) mal(`nombre ${clave} (${i ? 'en' : 'es'}): la página dice «${aqui[i] ?? ''}» y la app «${app}»`); });
+  }
   // La ficha para buscadores (featureList del JSON-LD) promete lo mismo y no lleva data-i18n.
   const ld = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html);
   const enFicha = ld ? JSON.parse(ld[1]).featureList || [] : [];

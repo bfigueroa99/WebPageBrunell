@@ -42,7 +42,7 @@
       loiter: ['MERODEO', 'Alerta · Merodeo en zona restringida'],
       sudden: ['MOVIMIENTO SÚBITO', 'Alerta · Movimiento súbito'],
       fall: ['POSIBLE CAÍDA', 'Alerta · Posible caída'],
-      fight: ['ALTERCADO', 'Alerta · Altercado entre dos personas'],
+      fight: ['POSIBLE ALTERCADO', 'Alerta · Posible altercado entre dos personas'],
     },
     en: {
       person: 'PERSON', vehicle: 'VEHICLE', veh: 'VEH', playback: 'PLAYBACK', watching: 'Monitoring',
@@ -50,7 +50,7 @@
       loiter: ['LOITERING', 'Alert · Loitering in a restricted zone'],
       sudden: ['SUDDEN MOVEMENT', 'Alert · Sudden movement'],
       fall: ['POSSIBLE FALL', 'Alert · Possible fall'],
-      fight: ['ALTERCATION', 'Alert · Altercation between two people'],
+      fight: ['POSSIBLE ALTERCATION', 'Alert · Possible altercation between two people'],
     },
   };
   let lang = document.documentElement.lang === 'en' ? 'en' : 'es';

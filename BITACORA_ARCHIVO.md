@@ -778,3 +778,16 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #35
 - **Siguiente:** 40 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 40 · EXPANSION · Accesibilidad
+
+- **Con el alto contraste de Windows ya se distingue todo.** La pestaña y el idioma elegidos usan el color
+  de selección del sistema; los botones, un borde; las barras, su marco y cuánto llevan; la etapa hecha,
+  su punto lleno. Antes nada de eso se veía, porque iba sólo en el fondo.
+- **El titular se lee entero:** el sistema pone una placa tras cada línea y una tapaba los rabos de la
+  anterior. Sin escena detrás, tampoco la necesita.
+- **Prueba:** escenario nuevo con `forcedColors: 'active'`; con el CSS anterior falla en todo lo de arriba.
+- Skill de turno: `broken-links` (revisó anclas y rutas citadas también en los `.md` del repo).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #36
+- **Siguiente:** 41 FIDELIDAD.

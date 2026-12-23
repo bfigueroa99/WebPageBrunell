@@ -60,7 +60,9 @@ function productoFalso(base) {
   writeFileSync(join(src, 'docs', 'ROADMAP.md'), '# roadmap\n');
   // Las rutas que citan las afirmaciones reales («codigo»), para que existan en origin/dev.
   for (const r of CITADAS) { mkdirSync(join(src, dirname(r)), { recursive: true }); writeFileSync(join(src, r), `# código\n${AFIRMACIONES.senas[r].join('\n')}\n`); }
-  mkdirSync(join(src, 'static'), { recursive: true });
+  mkdirSync(join(src, 'static', 'js'), { recursive: true });
+  const nombres = Object.entries(JSON.parse(readFileSync(join(raiz, 'docs', 'producto.json'), 'utf8')).nombres);
+  writeFileSync(join(src, 'static/js/i18n.js'), [0, 1].map((i) => nombres.map(([k, v]) => `        '${k}': '${v[i]}',`).join('\n')).join('\n'));
   writeFileSync(join(src, 'static/index.html'), Object.values(AFIRMACIONES.vistas).map((v) => `<button class="tab-btn" ${v === 'admin' ? 'id="a" onclick="goToAdmin()"' : `onclick="showTab('${v}')"`} title="x">`).join('\n'));
   writeFileSync(join(src, 'src/core/alert_rules.py'), 'TIPOS_EVENTO_VALIDOS = (\n    "loitering", "sudden_movement",\n    # "crowd": ya nadie lo emite\n    "possible_fall", "altercation",\n)\n' + AFIRMACIONES.senas['src/core/alert_rules.py'].join('\n'));
   writeFileSync(join(src, 'scripts', 'loop_progress.sh'), `#!/usr/bin/env bash\n[ "$1" = --check ] || exit 1\ncat <<'EOF'\n${PANEL}\nEOF\nexit 0\n${IDS_FASES}\n`, { mode: 0o755 });
@@ -263,6 +265,15 @@ test('--medir guarda las filas de «## Qué hace»; --check exige fuente para ca
     assert.equal(r.rc, 1);
     assert.match(r.out, /^✗ afirmación faq99\.a \(index\.html:\d+\) sin fuente en docs\/afirmaciones\.json$/m);
     assert.match(r.out, /^✗ afirmación faq7\.a en docs\/afirmaciones\.json ya no está en la página$/m);
+
+    // La app le cambia el nombre a algo que la página también nombra.
+    writeFileSync(html, original);
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, nombres: { ...j.nombres, 'incidents.eventType.altercation': ['Pelea', 'Fight'] } }));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ nombre tab4\.name \(es\): la página dice «Posible altercado» y la app «Pelea»$/m);
+    assert.match(r.out, /^✗ nombre tab4\.name \(en\): la página dice «Possible altercation» y la app «Fight»$/m);
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify(j));
 
     // Un plazo que nadie midió, en cualquiera de los dos idiomas.
     writeFileSync(html, original.replace('Ves todo tu recinto', 'En minutos ves todo tu recinto'));

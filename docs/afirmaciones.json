@@ -1,5 +1,5 @@
 {
-  "revisado_hasta": "3423da07449c",
+  "revisado_hasta": "e1d7f97b6a23",
   "fuente": "Tabla «## Qué hace» del README.md de Brunell_Node en origin/dev; `node tools/producto.mjs --medir` guarda sus filas en docs/producto.json (que_hace) y `--check` falla si una afirmación de la página no está aquí o si su fila desaparece. «sin_fila» es una afirmación cierta en el código pero sin fila en el README: va a Pendiente de Benjamin. «codigo» es la ruta de origin/dev que respalda el detalle de la frase que la fila no dice (velocidad, búsqueda de cámaras, CSV, horarios…): --medir anota si existe y --check falla si desaparece.",
   "afirmaciones": {
     "incidents.lede": {
@@ -263,7 +263,7 @@
   "ficha_fuente": "`featureList` del JSON-LD de index.html, lo que leen los buscadores: cada línea cita su fila de «## Qué hace»; `--check` falla si falta, sobra o su fila desaparece.",
   "ficha": {
     "Detección en tiempo real sobre cámaras IP (RTSP)": "Detección en tiempo real",
-    "Incidentes de comportamiento: merodeo, movimiento súbito, posible caída y altercado": "Incidentes de comportamiento",
+    "Incidentes de comportamiento: merodeo, movimiento súbito, posible caída y posible altercado": "Incidentes de comportamiento",
     "Zonas de detección y de conteo": "Zonas",
     "Vista multicámara y mapa de calor": "Multi-cámara y mapa de calor",
     "Reportes a demanda, programados o por correo": "Reportes",
@@ -345,5 +345,25 @@
       "value=\"168\"",
       "value=\"720\""
     ]
+  },
+  "nombres_fuente": "Los nombres que la página comparte con la app, con su clave en static/js/i18n.js del producto: `--medir` guarda sus dos idiomas y `--check` falla si la página le pone otro (sin mirar mayúsculas). Los que la página cambia a propósito no van aquí: «Mapa de calor» (Calor), «Seguimiento» (Tracking), «Estado del equipo» (Recursos), «Administración» (Admin), «Flujo de tránsito» (Flujo de tráfico), «Resumen general» (Personalizado), «Multi-camera» (Multicam).",
+  "nombres": {
+    "tab1.name": "incidents.eventType.loitering",
+    "tab2.name": "incidents.eventType.sudden_movement",
+    "tab3.name": "incidents.eventType.possible_fall",
+    "tab4.name": "incidents.eventType.altercation",
+    "inc.1": "incidents.eventType.loitering",
+    "inc.2": "incidents.eventType.possible_fall",
+    "inc.3": "incidents.eventType.sudden_movement",
+    "rtype.1": "reports.type.detections.label",
+    "rtype.2": "reports.type.behavior.label",
+    "rtype.3": "reports.type.zones.label",
+    "rtype.5": "reports.type.occupancy.label",
+    "views.1": "nav.cameras",
+    "views.2": "nav.dashboard",
+    "views.3": "nav.detail",
+    "views.4": "nav.reports",
+    "views.5": "nav.incidents",
+    "views.11": "nav.zonas"
   }
 }
