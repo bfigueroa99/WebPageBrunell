@@ -121,11 +121,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
     `localStorage`, además de «reducir movimiento». Comprobar: paso del smoke que lo pulsa y ve la
     animación quieta. Evidencia: hoy sólo `prefers-reduced-motion` los detiene; no hay control en
     la página.
-22. **La 404 sin JavaScript en rutas profundas** · Descubribilidad. «Volver al inicio» lleva
-    `href="./"`, que sin JavaScript en `/WebPageBrunell/a/b/` apunta a otra ruta inexistente; la
-    rama github.io del cálculo de la raíz no tiene prueba. Primera entrega: el smoke abre
-    `/WebPageBrunell/a/b/` simulando github.io, con y sin JS, y sigue el enlace hasta el inicio.
-    Evidencia: `404.html` (iteración 6, anotado por el revisor).
+22. ~~**La 404 sin JavaScript en rutas profundas**~~ hecho en #20 · Descubribilidad.
 23. **El titular pinta antes (LCP < 2,5 s)** · Rendimiento y privacidad. La intro retiene el
     titular: el elemento más grande pinta a los ~4 s aun sin red. Primera entrega: el smoke mide LCP
     y CLS con `PerformanceObserver` y falla sobre 2,5 s o 0,1; la intro no oculta el `<h1>` (o se
@@ -467,3 +463,17 @@ Las iteraciones 1 a 16 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
 - PR: #19
 - **Siguiente:** iteración 24, EXPANSIÓN: primer pendiente de la hoja de otro eje.
+
+### 2026-12-23 · Iteración 24 · EXPANSION · Descubribilidad
+
+- **Inicio sin JavaScript:** en `/WebPageBrunell/a/b/` la marca y «Volver al inicio» llevaban a otra ruta
+  inexistente, porque su `href` era `./`. Ahora llevan la ruta de `og:url`, y `check.mjs` exige que sean la
+  misma: si cambia el dominio, la 404 no se queda atrás.
+- **Dos idiomas:** sin JavaScript sólo se leía en español y el selector ES/EN no hacía nada. Van los dos
+  textos y el selector no aparece.
+- **Prueba:** el smoke sirve la página como GitHub Pages (host `github.io` y carpeta del repo, resueltos
+  al servidor local) y sigue los dos enlaces, con y sin JavaScript. Con el `href` de antes, falla.
+- Skill de turno: `accessibility` (ningún control sin función: el selector de idioma se esconde si no hay JavaScript).
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: #20
+- **Siguiente:** iteración 25, FIDELIDAD: el diff narrativo del producto y «Aglomeración» en el panel de muestra.

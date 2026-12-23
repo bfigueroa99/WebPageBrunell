@@ -71,6 +71,17 @@ test('ancla sin destino', async () => {
   });
 });
 
+test('el inicio de 404.html sirve sin JavaScript en una ruta profunda', async () => {
+  await conCopia((dir) => {
+    cpSync(join(raiz, '404.html'), join(dir, '404.html'));
+    assert.equal(correr(dir).rc, 0);
+    editar(join(dir, '404.html'), 'href="/WebPageBrunell/" data-inicio', 'href="./" data-inicio');
+    const { rc, out } = correr(dir);
+    assert.equal(rc, 1);
+    assert.match(out, /FALLA 404\.html:\d+ el enlace al inicio es "\.\/" y sin JavaScript tiene que ser "\/WebPageBrunell\/"/);
+  });
+});
+
 test('un script de CDN es un host externo no permitido', async () => {
   await conCopia((dir) => {
     editar(join(dir, 'index.html'), '</head>', '<script src="https://cdn.example.com/x.js"></script></head>');

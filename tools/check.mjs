@@ -158,6 +158,15 @@ function medidasImagen(buf) {
   }
   return null;
 }
+/* 404.html se sirve en cualquier ruta, también /a/b/c, donde «./» no es el inicio. Su script pone la
+   ruta buena, pero sin JavaScript vale la del HTML: tiene que ser la del sitio publicado (og:url). */
+const iniciosPor404 = [];
+function revisarInicio404() {
+  const url = metasPorArchivo.get('index.html')?.get('og:url')?.content;
+  if (!url) return;   // ya lo dice revisarOpenGraph
+  const ruta = new URL(url).pathname;
+  for (const i of iniciosPor404) if (i.href !== ruta) falla(i.archivo, i.linea, `el enlace al inicio es "${i.href}" y sin JavaScript tiene que ser "${ruta}", la ruta de og:url`);
+}
 function revisarOpenGraph(archivo) {
   const metas = metasPorArchivo.get(archivo) || new Map();
   const de = (k) => metas.get(k);
@@ -283,7 +292,9 @@ function revisarHtml(ruta) {
     }
     if (attrs.href != null) {
       if (nombre === 'link') revisarHost(archivo, l, attrs.href, '<link href>');
-      revisarLocal(archivo, l, attrs.href, baseDir, 'href');
+      // El inicio de 404.html es la ruta publicada del sitio, no un archivo: lo mira revisarInicio404.
+      if (attrs['data-inicio'] != null) iniciosPor404.push({ archivo, href: attrs.href, linea: l });
+      else revisarLocal(archivo, l, attrs.href, baseDir, 'href');
     }
     if (attrs.srcset != null) {
       for (const parte of attrs.srcset.split(',')) {
@@ -329,6 +340,7 @@ function revisarHtml(ruta) {
 for (const h of htmls) revisarHtml(h);
 if (htmls.some((h) => rel(h) === 'index.html') && !jsonLdPorArchivo.get('index.html')) falla('index.html', 1, 'sin <script type="application/ld+json"> (datos estructurados)');
 if (htmls.some((h) => rel(h) === 'index.html')) revisarOpenGraph('index.html');
+revisarInicio404();
 
 /* ---------- 3b. Hosts externos en el CSS ---------- */
 

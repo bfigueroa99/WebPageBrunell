@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sGbajuYZnNptUbDk47P1GS9FuDr2+0sGe8FBa6j43lI=' 'sha256-JKcqCxvO9+yMS1fkOgHKqN0gRuY7h64nqGANS6sUkSE='; style-src-elem 'sha256-+S87TNvw1rmo/t2tP934C8rvimMiSFkygvP5ZoGAiGk='; style-src-attr 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Gxa34ajl2oExLHqp4yE5LBaJ5MHCNMoNYJ3p4AviSLE=' 'sha256-JKcqCxvO9+yMS1fkOgHKqN0gRuY7h64nqGANS6sUkSE='; style-src-elem 'sha256-Z4FLkII0TOqBrNZzwO7g05Bq+x4AgmIjA1T/Yjtps3s='; style-src-attr 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <title>Página no encontrada · Brunell</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#161616">
   <!-- GitHub Pages sirve este archivo en cualquier ruta que no existe, también en /a/b/c:
-       por eso no carga nada por ruta relativa (estilos e ícono van en línea). -->
+       por eso no carga nada por ruta relativa (estilos e ícono van en línea) y el inicio lleva la
+       ruta de og:url, que sirve sin JavaScript (tools/check.mjs exige que sean la misma). -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23596ecd'/%3E%3Ctext x='32' y='43' font-family='system-ui,sans-serif' font-size='32' font-weight='600' fill='%23fff' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E">
   <style>
     :root {
@@ -23,7 +24,16 @@
     body { min-height: 100svh; display: flex; flex-direction: column; background: var(--bg); color: var(--fg); font-family: var(--font); -webkit-font-smoothing: antialiased; }
     a { color: inherit; text-decoration: none; }
     :focus-visible { outline: 2px solid var(--signal-text); outline-offset: 3px; border-radius: 6px; }
-    html[lang="en"] [lang="es"]:not(button), html[lang="es"] [lang="en"]:not(button) { display: none; }
+    html.js[lang="en"] [lang="es"]:not(button), html.js[lang="es"] [lang="en"]:not(button) { display: none; }
+    /* Sin JavaScript nadie elige idioma: van los dos, y el selector, que no haría nada, se esconde. */
+    html:not(.js) .lang { display: none; }
+    html:not(.js) :is(h1, p:not(.eyebrow)) > [lang="en"] { display: block; }
+    html:not(.js) h1 > [lang="en"] { margin-top: 10px; font-size: 0.6em; color: var(--fg-2); }
+    html:not(.js) p:not(.eyebrow) > [lang="en"] { margin-top: 10px; }
+    html:not(.js) .eyebrow > [lang="en"]::before { content: " · "; }
+    html:not(.js) .btn { display: inline-grid; grid-template-columns: auto auto; gap: 0 14px; padding-block: 8px; }
+    html:not(.js) .btn > [lang="en"] { grid-row: 2; font-size: 14px; }
+    html:not(.js) .btn > [aria-hidden] { grid-area: 1 / 2 / 3; }
     .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px var(--pad); }
     .brand { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; font-size: 17px; }
     .brand__mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--brand-btn), var(--brand-2)); font-size: 15px; }
@@ -47,12 +57,13 @@
         l = /^es\b/i.test(n) ? 'es' : 'en';
       }
       d.lang = l;
+      d.classList.add('js');
     })();
   </script>
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="./" data-inicio aria-label="Brunell – ir al inicio">
+    <a class="brand" href="/WebPageBrunell/" data-inicio aria-label="Brunell – ir al inicio">
       <span class="brand__mark" aria-hidden="true">B</span><span>Brunell</span>
     </a>
     <div class="lang" role="group" aria-label="Idioma · Language">
@@ -65,7 +76,7 @@
     <p class="eyebrow">404 · <span lang="es">Sin señal</span><span lang="en">No signal</span></p>
     <h1><span lang="es">Esta página no existe.</span><span lang="en">This page doesn’t exist.</span></h1>
     <p><span lang="es">Puede que el enlace esté mal escrito o que la página se haya movido. Lo demás sigue en su lugar.</span><span lang="en">The link may be mistyped or the page may have moved. Everything else is still where it was.</span></p>
-    <a class="btn" href="./" data-inicio><span lang="es">Volver al inicio</span><span lang="en">Back to the home page</span> <span aria-hidden="true">→</span></a>
+    <a class="btn" href="/WebPageBrunell/" data-inicio><span lang="es">Volver al inicio</span><span lang="en">Back to the home page</span> <span aria-hidden="true">→</span></a>
   </main>
 
   <script>

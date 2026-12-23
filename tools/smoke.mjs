@@ -50,10 +50,15 @@ const MIME = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
+const HOST_PAGES = 'bfigueroa99.github.io', RUTA_PAGES = '/WebPageBrunell/';
+
 /** Servidor estático mínimo sobre la raíz del sitio. */
 function serve() {
   const server = http.createServer(async (req, res) => {
-    const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\])+/, '');
+    let ruta = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    // En github.io el sitio cuelga de /<repo>/: fuera de ahí no hay nada, como en Pages.
+    if (/\.github\.io(:|$)/.test(req.headers.host || '')) ruta = ruta.startsWith(RUTA_PAGES) ? ruta.slice(RUTA_PAGES.length - 1) : '/fuera-del-sitio';
+    const path = normalize(ruta).replace(/^([/\\])+/, '');
     let file = join(raiz, path || 'index.html');
     if (!file.startsWith(raiz + sep) && file !== raiz) return res.writeHead(403).end();
     if (file.endsWith(sep) || file === raiz) file = join(file, 'index.html');
@@ -119,7 +124,7 @@ async function abrir(contextOptions = {}, anotar = console.log) {
     const url = r.request().url();
     let host = '';
     try { host = new URL(url).hostname; } catch { /* sin host */ }
-    if (host === '127.0.0.1') return r.continue();
+    if (host === '127.0.0.1' || host === HOST_PAGES) return r.continue();   // HOST_PAGES va al servidor local
     page.errors.push(`la página pidió ${url}`);
     return r.abort();
   });
@@ -698,6 +703,30 @@ escenario('Celular 390×844, una ruta que no existe', async (abrir) => {
   await page.context().close();
 });
 
+for (const javaScriptEnabled of [true, false]) {
+  const como = javaScriptEnabled ? 'con JavaScript' : 'sin JavaScript';
+  escenario(`404 en una ruta profunda de GitHub Pages, ${como}`, async (abrir) => {
+    const page = await abrir({ ...celular, javaScriptEnabled, locale: 'es-CL' });
+    await step(page, `404 en Pages, ${como}: los dos enlaces llevan al inicio del sitio`, async () => {
+      const pages = `http://${HOST_PAGES}:${new URL(base).port}${RUTA_PAGES}`;
+      for (const sel of ['main [data-inicio]', '.brand']) {
+        const antes = page.errors.length;
+        const r = await page.goto(`${pages}a/b/`);
+        page.errors.splice(antes);   // el 404 del propio documento, que es el esperado
+        if (r.status() !== 404) throw new Error(`estado ${r.status()}`);
+        // Con JavaScript, un idioma y su selector; sin él, los dos idiomas y ningún botón muerto.
+        const ve = await Promise.all(['.lang', 'h1 [lang="es"]', 'h1 [lang="en"]'].map((s) => page.locator(s).isVisible()));
+        if (ve.join() !== (javaScriptEnabled ? 'true,true,false' : 'false,true,true')) throw new Error(`selector, es y en visibles: ${ve}`);
+        await page.locator(sel).click();
+        await page.waitForLoadState('load');
+        const llego = new URL(page.url());
+        if (llego.pathname !== RUTA_PAGES || !(await page.locator('#inicio').count())) throw new Error(`${sel} lleva a ${llego.pathname}`);
+      }
+    });
+    await page.context().close();
+  });
+}
+
 escenario('Escritorio 1280×800, impresión', async (abrir) => {
   const page = await abrir({ ...escritorio, reducedMotion: 'reduce' });
   await step(page, 'impresión: PDF A4 de pocas hojas y liviano', async () => {
@@ -816,7 +845,7 @@ base = `http://127.0.0.1:${server.address().port}`;
 const { chromium } = await loadPlaywright();
 const { executablePath, probadas } = elegirChromium();
 try {
-  browser = await chromium.launch({ executablePath });
+  browser = await chromium.launch({ executablePath, args: [`--host-resolver-rules=MAP ${HOST_PAGES} 127.0.0.1`] });
 } catch (e) {
   console.error(`Falta Chromium: ${e.message.split('\n')[0]} (probé: ${probadas.join(', ')})`);
   server.close();
