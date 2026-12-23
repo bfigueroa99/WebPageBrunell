@@ -80,7 +80,8 @@
       "fila": "Incidentes de comportamiento"
     },
     "tab3.desc": {
-      "fila": "Incidentes de comportamiento"
+      "fila": "Incidentes de comportamiento",
+      "codigo": "src/ai/processor.py"
     },
     "tab4.desc": {
       "fila": "Incidentes de comportamiento"
@@ -116,7 +117,8 @@
       "codigo": "src/core/onvif_discovery.py"
     },
     "faq3.a": {
-      "fila": "100% local / air-gapped"
+      "fila": "100% local / air-gapped",
+      "codigo": "src/core/incident_email.py"
     },
     "faq9.a": {
       "fila": "Zonas"

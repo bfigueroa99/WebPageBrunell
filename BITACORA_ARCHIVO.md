@@ -564,3 +564,17 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
 - PR: #19
 - **Siguiente:** iteración 24, EXPANSIÓN: primer pendiente de la hoja de otro eje.
+
+### 2026-12-23 · Iteración 24 · EXPANSION · Descubribilidad
+
+- **Inicio sin JavaScript:** en `/WebPageBrunell/a/b/` la marca y «Volver al inicio» llevaban a otra ruta
+  inexistente, porque su `href` era `./`. Ahora llevan la ruta de `og:url`, y `check.mjs` exige que sean la
+  misma: si cambia el dominio, la 404 no se queda atrás.
+- **Dos idiomas:** sin JavaScript sólo se leía en español y el selector ES/EN no hacía nada. Van los dos
+  textos y el selector no aparece.
+- **Prueba:** el smoke sirve la página como GitHub Pages (host `github.io` y carpeta del repo, resueltos
+  al servidor local) y sigue los dos enlaces, con y sin JavaScript. Con el `href` de antes, falla.
+- Skill de turno: `accessibility` (ningún control sin función: el selector de idioma se esconde si no hay JavaScript).
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: #20
+- **Siguiente:** iteración 25, FIDELIDAD: el diff narrativo del producto y «Aglomeración» en el panel de muestra.
