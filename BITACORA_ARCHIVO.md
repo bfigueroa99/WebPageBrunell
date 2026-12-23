@@ -320,3 +320,52 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
 - PR: #12
 - **Siguiente:** iteración 16, EXPANSIÓN: reflujo a 320 px y texto espaciado (ítem 17).
+
+### 2026-12-22 · Iteración 16 · EXPANSION · Accesibilidad
+
+- **Reflujo a 320 px y texto espaciado** (hoja de ruta, ítem 17; WCAG 1.4.10 y 1.4.12): escenario
+  nuevo del smoke, celular de 320×640 en español con menos movimiento. Dos pasos: la página
+  recorrida entera no desborda; y con los valores de 1.4.12 inyectados (interlineado 1,5, párrafos
+  2 em, letras 0,12 em, palabras 0,16 em) sigue sin desbordar y ningún texto se corta.
+  `textosCortados()` busca elementos con texto propio que no caben y lo recortan (overflow
+  hidden/clip o «…»); no cuenta lo plegado a propósito (alto o ancho 0, como las pestañas de
+  incidentes cerradas) ni `.sr-only`.
+- **Medido antes, en es y en en, a 320 y 1280 px:** nada cortado ni desbordado; la página ya
+  cumplía. Lo nuevo es la guarda.
+- **Prueba:** sobre una copia con `.hero__lede` en una línea con «…» y un pie de 380 px a 320,
+  los dos pasos fallan («desborda 60 px» y «Brunell convierte las cámara» 1851×26 en 292×26).
+  El smoke pasa de 24 a 29 s.
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: #12
+- **Hoja repuesta** (guarda 2: quedaban 7) con el 20 (ítems de las etapas con fuente) y el 21
+  (pausar la cinta y las escenas, WCAG 2.2.2), los dos con evidencia medida: 9 pendientes. No se
+  llega a 12 porque no hay más con evidencia; medido y ya en regla: orden de encabezados, foco
+  visible, `lang` de ES/EN, escenas que paran fuera de pantalla, cinta quieta con menos
+  movimiento.
+- **Revisión independiente de las iteraciones 12 a 16** (un subagente revisor con la vara de
+  `engineering-code-review`, sin mis conclusiones): 1 bloquea, 2 importantes y 5 menores; todos
+  arreglados aquí.
+  - **Bloquea, fig2:** «5 tipos de reporte» (iteración 13) era falso: el producto ofrece 10
+    (`_GENERADORES_DE_REPORTE` de `src/web/routes/reports.py`: nueve más `custom`); la fila
+    «Reportes» nombra cinco, pero no da la cifra. Ahora fig2 es «2 idiomas en la app, se cambia
+    sin recargar» (fila «Bilingüe»: «UI en español e inglés, sin recargar»), una cifra que la
+    fila sí dice. Lección: una cifra necesita una fila que la dé, no una que enumere.
+  - **Importante, contraste:** `textosBajoContraste` saltaba todo texto con un degradé en algún
+    ancestro (157 de 187 a 1280 px). Ahora compone las capas de fondo hasta una opaca y mide el
+    peor color de cada degradé; salta sólo imágenes y el texto pintado con degradé. Mide 168
+    textos en escritorio y 185 en el celular, 0 saltados. Encontró las etiquetas de los KPI de la
+    maqueta (blanco al 92 % sobre `--brand-btn`, 4,19:1): opacidad 1.
+  - **Importante, regla de elección:** las iteraciones 14 y 16 saltaron los ítems 1 y 2 porque
+    están en loop5, pero la herramienta no lo sabía y la Routine los habría rehecho. Ahora son
+    «En espera de Benjamin» con ese motivo, y la rama varada es una pregunta en Pendiente de
+    Benjamin. Para no bajar de 8 pendientes, la 404 sin JavaScript en rutas profundas pasa de
+    Calidad a la hoja (ítem 22).
+  - **Menores:** `textosCortados` mira también el recorte de los ancestros (un pie de 60 px con
+    `overflow: hidden` ahora falla); `--now` falla si una etapa no tiene fase en el JSON en vez de
+    cambiar el divisor; la guarda Open Graph comprueba que el tipo calce con la extensión, ignora
+    `?v=` y falla con metas repetidas, con casos nuevos (twitter ≠ og, medida en la meta, > 300 KB,
+    `?v=2`); fuera `og:locale:alternate` (sin JS no hay inglés en esa URL); líneas viejas de
+    MEJORAS.md al día. Queda como regla documentada que «Hoy» mira la primera etapa sin
+    completar aunque la Fase 1 también esté en curso.
+- **Siguiente:** iteración 17, FIDELIDAD: los ítems de las etapas de `#roadmap` contra el producto
+  («Modo de demostración y guía en inglés», marcado hecho, nombra lo que el PR #3 quitó).

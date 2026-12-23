@@ -630,6 +630,45 @@ console.log('Celular 320×640, ?lang=es, reflujo y texto espaciado (WCAG 1.4.10 
   await page.context().close();
 }
 
+console.log('Celular 390×844, sin JavaScript');
+{
+  // Quien no corre JS (un lector, un rastreador, un navegador endurecido) recibe la página entera.
+  // page.evaluate sí corre con javaScriptEnabled: false: sólo se apagan los scripts de la página.
+  const page = await abrir({ ...celular, javaScriptEnabled: false });
+  await step(page, 'sin JavaScript: todo el texto se ve y las cifras traen su número', async () => {
+    await page.goto(`${base}/`);
+    await page.waitForLoadState('load');
+    await page.waitForTimeout(3600);   // más que el plazo de `i18n-pending`
+    const r = await page.evaluate(() => {
+      const ocultos = [];
+      const w = document.createTreeWalker(document.querySelector('#contenido'), NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) {
+        const el = w.currentNode.parentElement;
+        const texto = w.currentNode.textContent.trim();
+        // La maqueta del panel (datos de ejemplo, con pestañas) y «Desliza» se van enteras.
+        if (!texto || el.closest('[aria-hidden="true"], .incidents__screen, script, style, noscript, .dash, .scroll-cue, details:not([open]) > :not(summary)')) continue;
+        const caja = el.getBoundingClientRect();
+        let op = 1;
+        for (let e = el; e; e = e.parentElement) op *= Number(getComputedStyle(e).opacity);
+        if (!caja.width || !caja.height || op < 0.5 || getComputedStyle(el).visibility === 'hidden') ocultos.push(`${el.closest('section, [id]')?.id || ''}: «${texto.slice(0, 30)}»`);
+      }
+      return {
+        ocultos,
+        cifras: [...document.querySelectorAll('[data-count]')].filter((e) => e.textContent !== e.dataset.count + (e.dataset.suffix || '')).map((e) => e.textContent),
+        tapado: [...document.querySelectorAll('.intro, .cursor')].filter((e) => getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && Number(getComputedStyle(e).opacity) > 0).map((e) => e.className),
+        demo: document.querySelector('#contacto .btn').getBoundingClientRect().height,
+        muertos: [...document.querySelectorAll('button')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).pointerEvents !== 'none').map((e) => e.getAttribute('aria-label') || e.textContent.replace(/\s+/g, ' ').trim()),
+      };
+    });
+    if (r.tapado.length) throw new Error(`tapa la página: ${r.tapado.join(', ')}`);
+    if (r.ocultos.length) throw new Error(`${r.ocultos.length} textos ocultos: ${r.ocultos.slice(0, 40).join(' · ')}`);
+    if (r.cifras.length) throw new Error(`cifras sin su número: ${r.cifras.join(', ')}`);
+    if (!r.demo) throw new Error('el botón de demo no se ve');
+    if (r.muertos.length) throw new Error(`controles que no hacen nada sin JavaScript: ${r.muertos.join(' · ')}`);
+  });
+  await page.context().close();
+}
+
 console.log('Celular 390×844, una ruta que no existe');
 {
   const page = await abrir({ ...celular, locale: 'es-CL' });
