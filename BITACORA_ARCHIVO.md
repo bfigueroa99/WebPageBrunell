@@ -939,3 +939,15 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #47
 - **Siguiente:** 52 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 52 · EXPANSION · Descubribilidad
+
+- **Dos PNG desde `favicon.svg`:** 180 px para «Añadir a pantalla de inicio» del iPhone, a sangre porque iOS
+  pinta de negro lo transparente, y 192 px (múltiplo de 48) para buscadores y Android. La pestaña sigue con el SVG.
+- **Se generan solos:** `node tools/og.mjs --iconos`, con la letra del sitio.
+- **Guarda:** `check` exige los dos con sus medidas; prueba en `check.test.mjs`. Sin manifiesto: la página no es
+  una aplicación instalable.
+- Skill de turno: `brand-voice` (la marca se saca de lo que ya existe, `favicon.svg`, sin dibujar otra).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #48
+- **Siguiente:** 53 FIDELIDAD.
