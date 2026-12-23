@@ -913,3 +913,16 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #45
 - **Siguiente:** 50 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 50 · EXPANSION · Contenido
+
+- **Pregunta nueva, es y en:** avisa a otros programas (webhooks), publica para automatizaciones (MQTT) y recibe
+  eventos de un control de acceso, un sensor o una alarma. Cada parte cita su archivo y sus señas. No nombra la
+  central receptora (`FEAT-395`), que sigue abierta en el producto.
+- **Corrige un cambio de idioma que se deshacía** (de la 46): tocar EN y enseguida ES, con el inglés todavía
+  bajando, terminaba en inglés. Ahora manda el último toque.
+- **Prueba:** el smoke retiene `i18n.js`, toca los dos botones y lo suelta.
+- Skill de turno: `click-path-audit` (seguir cada toque hasta su estado final encontró el cambio de idioma que se deshacía).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #46
+- **Siguiente:** 51 CALIDAD.

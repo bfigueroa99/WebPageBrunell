@@ -1126,6 +1126,46 @@ for (const [como, opciones] of [['escritorio', escritorio], ['celular', celular]
   });
 }
 
+for (const [ancho, idioma] of [[320, 'es'], [320, 'en'], [1280, 'es'], [1280, 'en']]) {
+  escenario(`Largo de los textos a ${ancho} px, en ${idioma === 'es' ? 'español' : 'inglés'}`, async (abrir) => {
+    const page = await abrir({ viewport: { width: ancho, height: 800 }, reducedMotion: 'reduce' });
+    await step(page, 'ningún texto se corta, se sale de su caja ni parte un botón en dos líneas', async () => {
+      await page.goto(`${base}/?lang=${idioma}`);
+      await esperaIntro(page);
+      await page.waitForFunction((l) => document.documentElement.lang === l, idioma);
+      const mal = await page.evaluate(() => {
+        const mal = new Set();
+        const mirar = () => {
+          for (const e of document.querySelectorAll('[data-i18n]')) {
+            // El teletipo corre y el manifiesto se parte palabra por palabra; las pestañas se desplazan a lo ancho.
+            if (!e.checkVisibility() || e.closest('.sr-only, .ticker, .manifesto, .dash__tabs, .incidents__tabs')) continue;
+            const r = document.createRange();
+            r.selectNodeContents(e);
+            const t = r.getBoundingClientRect();
+            if (!t.width) continue;
+            const k = e.dataset.i18n;
+            if (t.right > innerWidth + 1 || t.left < -1) mal.add(`${k} se sale de la pantalla`);
+            const boton = e.closest('.btn, button');
+            if (boton) {
+              const q = boton.getBoundingClientRect();
+              if (t.right > q.right + 1 || t.left < q.left - 1) mal.add(`${k} se sale de su botón`);
+              if (new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 1 && boton.matches('.btn')) mal.add(`${k} parte su botón en dos líneas`);
+            }
+            for (let a = e; a && a !== document.body; a = a.parentElement) {
+              if (getComputedStyle(a).overflowX !== 'visible' && a.scrollWidth > a.clientWidth + 1 && a.clientWidth) { mal.add(`${k} cortado por .${a.className}`); break; }
+            }
+          }
+        };
+        mirar();
+        for (const v of document.querySelectorAll('.dtab')) { v.click(); mirar(); }
+        return [...mal];
+      });
+      if (mal.length) throw new Error(mal.join(' · '));
+    });
+    await page.context().close();
+  });
+}
+
 escenario('Escenas en un equipo lento o con ahorro de datos', async (abrir) => {
   const page = await abrir({ ...celular, deviceScaleFactor: 2 });
   const estado = () => page.evaluate(() => { const c = document.querySelector('.hero canvas'); return { nivel: BrunellScene.nivel(), razon: Math.round((c.width / c.clientWidth) * 10) / 10 }; });
