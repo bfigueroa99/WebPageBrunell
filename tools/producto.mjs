@@ -163,6 +163,7 @@ function formatearJson(j) {
     ...j.que_hace.map((f, i, arr) => `    ${JSON.stringify(f)}${i < arr.length - 1 ? ',' : ''}`),
     '  ],',
     `  "codigo": ${compacto(j.codigo || {})},`,
+    `  "tipos_evento": ${compacto(j.tipos_evento || [])},`,
     `  "manual": ${compacto(j.manual)}`,
     '}',
     '',
@@ -183,6 +184,13 @@ function codigoCitado(dir) {
     const t = git(dir, 'ls-tree', '--name-only', 'origin/dev', '--', r);
     return [r, t.status === 0 && t.stdout.trim() === r];
   }));
+}
+
+/** Los tipos de incidente que el producto emite: la tupla TIPOS_EVENTO_VALIDOS, sin sus comentarios. */
+const RUTA_TIPOS = 'src/core/alert_rules.py';
+function tiposEvento(dir) {
+  const m = /^TIPOS_EVENTO_VALIDOS = \(([\s\S]*?)^\)/m.exec(git(dir, 'show', `origin/dev:${RUTA_TIPOS}`).stdout || '');
+  return m ? [...m[1].replace(/#.*$/gm, '').matchAll(/"([a-z_]+)"/g)].map((t) => t[1]) : [];
 }
 
 /** Títulos en negrita de la tabla bajo «## Qué hace» del README: `| **Zonas** | … |` → «Zonas». */
@@ -221,6 +229,9 @@ function medir() {
     const queHace = filasQueHace(readFileSync(join(exp, 'README.md'), 'utf8'));
     if (!queHace.length) fallo('no pude leer «## Qué hace» del README del producto (ninguna fila «| **Título** | … |»)');
 
+    const tipos = tiposEvento(dir);
+    if (!tipos.length) fallo(`no pude leer TIPOS_EVENTO_VALIDOS en ${RUTA_TIPOS} de origin/dev`);
+
     const log = git(dir, 'log', '-1', '--format=%H%n%cI', 'origin/dev');
     if (log.status !== 0) fallo(`no pude leer origin/dev (${log.stderr.trim()})`);
     const [sha, fecha] = log.stdout.trim().split('\n');
@@ -244,6 +255,7 @@ function medir() {
       release: ultimaVersion(tags.map((s) => s.trim())),
       que_hace: queHace,
       codigo: codigoCitado(dir),
+      tipos_evento: tipos,
       manual: MANUAL,
     };
     mkdirSync(dirname(RUTA_JSON), { recursive: true });
@@ -392,6 +404,8 @@ function leerSitio() {
 
 // Dónde viven las afirmaciones sobre lo que el producto hace, y qué claves cuentan como tales.
 const SECCIONES_AFIRMACIONES = ['incidentes', 'capacidades', 'preguntas'];
+// Los nombres de incidente (pestañas y panel de muestra): cada uno es un tipo que el producto emite.
+const CLAVE_INCIDENTE = /^(inc\.\d+|tab\d+\.name|kpi\.loiter)$/;
 const CLAVE_AFIRMACION = /(\.desc|\.text|\.a|\.more)$|^fig\d+$/;
 
 /** Claves data-i18n de afirmaciones: las de esas secciones y las de las cifras (.figures). */
@@ -413,8 +427,8 @@ function evaluarAfirmaciones(j, html) {
   let fallas = 0;
   const mal = (m) => { fallas++; lineas.push(`✗ ${m}`); };
   if (!existsSync(RUTA_AFIRMACIONES)) { mal('falta docs/afirmaciones.json'); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
-  let a, noSeDice;
-  try { ({ afirmaciones: a, no_se_dice: noSeDice = {} } = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8'))); } catch (e) { mal(`docs/afirmaciones.json ilegible: ${e.message}`); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
+  let a, noSeDice, incidentes;
+  try { ({ afirmaciones: a, incidentes = {}, no_se_dice: noSeDice = {} } = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8'))); } catch (e) { mal(`docs/afirmaciones.json ilegible: ${e.message}`); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
   if (!a || typeof a !== 'object') { mal('docs/afirmaciones.json sin el objeto "afirmaciones"'); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
   const filas = new Set(j.que_hace);
   const enPagina = clavesAfirmacion(html);
@@ -430,6 +444,14 @@ function evaluarAfirmaciones(j, html) {
     if (!filas.has(e.fila)) mal(`afirmación ${clave}: la fila «${e.fila}» ya no está en «## Qué hace» del producto`);
     else conFila++;
   }
+  const nombres = new Set([...html.matchAll(/data-i18n="([^"]+)"/g)].map((m) => m[1]).filter((k) => CLAVE_INCIDENTE.test(k)));
+  if (nombres.size && !(j.tipos_evento || []).length) mal('docs/producto.json sin tipos_evento: corré --medir');
+  else for (const k of nombres) {
+    const donde = `incidente ${k} (index.html:${linea(html, html.indexOf(`data-i18n="${k}"`))})`;
+    if (!incidentes[k]) mal(`${donde} sin su tipo en "incidentes" de docs/afirmaciones.json`);
+    else if (!j.tipos_evento.includes(incidentes[k])) mal(`${donde}: el producto ya no emite «${incidentes[k]}» (${RUTA_TIPOS} de origin/dev ${j.commit_dev})`);
+  }
+  for (const k of Object.keys(incidentes)) if (!nombres.has(k)) mal(`incidente ${k} en docs/afirmaciones.json ya no está en la página`);
   // Al revés: lo que el producto hace y la página calla tiene que ser una decisión anotada.
   const citadas = new Set(Object.values(a).map((e) => e.fila).filter(Boolean));
   for (const f of j.que_hace) if (!citadas.has(f) && !(f in noSeDice)) mal(`la fila «${f}» del producto no la dice la página ni está en no_se_dice de docs/afirmaciones.json`);

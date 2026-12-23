@@ -477,3 +477,16 @@ Las iteraciones 1 a 16 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
 - PR: #20
 - **Siguiente:** iteración 25, FIDELIDAD: el diff narrativo del producto y «Aglomeración» en el panel de muestra.
+
+### 2026-12-23 · Iteración 25 · FIDELIDAD · Fidelidad
+
+- **«Aglomeración» fuera** del panel de muestra y de los reportes, en los dos idiomas: ningún detector la
+  emite ya (`static/js/modules/incidents.js`: sólo queda en filas viejas). El reporte de comportamiento
+  nombra ahora los tres tipos con sus palabras: merodeos, movimientos súbitos y posibles caídas.
+- **Regla nueva:** `--medir` guarda `tipos_evento` (`TIPOS_EVENTO_VALIDOS` del producto) y `--check` falla
+  si un incidente de la página no tiene su tipo en `docs/afirmaciones.json` o el producto dejó de emitirlo.
+- **Diff del producto** 8db3b5dd37b6..686deb06156c en README y ROADMAP: nada que cambie una frase de la página.
+- Skill de turno: `design-critique` (mirar el panel de incidentes sin la cuarta barra: se lee igual).
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: pendiente
+- **Siguiente:** iteración 26, EXPANSIÓN: primer pendiente de la hoja de otro eje.

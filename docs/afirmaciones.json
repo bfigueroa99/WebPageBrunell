@@ -72,6 +72,17 @@
       "fila": "Roles y permisos"
     }
   },
+  "incidentes_fuente": "Nombre de incidente que muestra la página → el tipo que lo emite en Brunell_Node (TIPOS_EVENTO_VALIDOS de src/core/alert_rules.py; --medir los guarda en tipos_evento). --check falla si uno no está aquí o si el producto dejó de emitirlo, aunque su interfaz lo siga nombrando para las filas viejas.",
+  "incidentes": {
+    "tab1.name": "loitering",
+    "tab2.name": "sudden_movement",
+    "tab3.name": "possible_fall",
+    "tab4.name": "altercation",
+    "inc.1": "loitering",
+    "inc.2": "possible_fall",
+    "inc.3": "sudden_movement",
+    "kpi.loiter": "loitering"
+  },
   "no_se_dice": {
     "Conos, barreras y más (opcional)": "opcional, se enciende por configuración (DEFAULT_AI_MODEL=vocabulario_abierto); si se dice, lo decide Benjamin",
     "PWA instalable": "el PR #3 quitó a propósito todas las menciones al celular",

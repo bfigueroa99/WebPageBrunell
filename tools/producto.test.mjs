@@ -60,6 +60,7 @@ function productoFalso(base) {
   writeFileSync(join(src, 'docs', 'ROADMAP.md'), '# roadmap\n');
   // Las rutas que citan las afirmaciones reales («codigo»), para que existan en origin/dev.
   for (const r of CITADAS) { mkdirSync(join(src, dirname(r)), { recursive: true }); writeFileSync(join(src, r), '# código\n'); }
+  writeFileSync(join(src, 'src/core/alert_rules.py'), 'TIPOS_EVENTO_VALIDOS = (\n    "loitering", "sudden_movement",\n    # "crowd": ya nadie lo emite\n    "possible_fall", "altercation",\n)\n');
   writeFileSync(join(src, 'scripts', 'loop_progress.sh'), `#!/usr/bin/env bash\n[ "$1" = --check ] || exit 1\ncat <<'EOF'\n${PANEL}\nEOF\nexit 0\n${IDS_FASES}\n`, { mode: 0o755 });
   const g = (...a) => {
     const r = spawnSync('git', ['-C', src, ...a], { encoding: 'utf8', env: envGit });
@@ -118,6 +119,7 @@ test('--medir lee el panel, origin/dev y el tag más alto, y escribe docs/produc
     assert.deepEqual(j.fases['2'].quedan, []);
     assert.deepEqual(j.fases['3'].quedan, ['REACH-2', 'REACH-3', 'C-3']);
     assert.equal(j.release, 'v1.10.0');
+    assert.deepEqual(j.tipos_evento, ['loitering', 'sudden_movement', 'possible_fall', 'altercation']);
     assert.equal(j.commit_dev, sha.slice(0, 12));
     assert.equal(j.fecha_dev, '2026-03-05');
     assert.equal(j.origen, 'checkout');
@@ -291,6 +293,18 @@ test('--medir guarda las filas de «## Qué hace»; --check exige fuente para ca
     r = correr(sitio, '--check');
     assert.equal(r.rc, 1);
     assert.match(r.out, /^✗ etapas: stage3\.i1 la página lo marca sin hacer y docs\/afirmaciones\.json hecho/m);
+    writeFileSync(html, original);
+
+    // Un incidente que el producto dejó de emitir, y uno en la página sin su tipo.
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, tipos_evento: j.tipos_evento.filter((t) => t !== 'possible_fall') }));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ incidente inc\.2 \(index\.html:\d+\): el producto ya no emite «possible_fall» \(src\/core\/alert_rules\.py de origin\/dev/m);
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify(j));
+    writeFileSync(html, original.replace('<span data-i18n="inc.3">', '<span data-i18n="inc.5">Aglomeración</span><span data-i18n="inc.3">'));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ incidente inc\.5 \(index\.html:\d+\) sin su tipo en "incidentes" de docs\/afirmaciones\.json$/m);
     writeFileSync(html, original);
 
     // Una ruta citada que desaparece del producto, o que no se midió.
