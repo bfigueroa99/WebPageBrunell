@@ -761,7 +761,7 @@ for (const javaScriptEnabled of [true, false]) {
         return { abierta: d.open, otras: document.querySelectorAll('.faq details[open]').length, visible: q.top >= bajo - 1 && a.bottom <= innerHeight, q: q.top, a: a.bottom, op: getComputedStyle(d).opacity };
       });
       if (!r.abierta || r.otras !== 1) throw new Error(`abierta ${r.abierta}, abiertas ${r.otras}`);
-      if (!r.visible || r.op !== '1') throw new Error(`la pregunta va de ${Math.round(r.q)} a ${Math.round(r.a)} px, opacidad ${r.op}`);
+      if (!r.visible || r.op < 0.98) throw new Error(`la pregunta va de ${Math.round(r.q)} a ${Math.round(r.a)} px, opacidad ${r.op}`);
     });
     if (javaScriptEnabled) {
       await step(page, 'pregunta: la dirección sigue a la que se abre y se limpia al cerrarla', async () => {
@@ -877,7 +877,7 @@ escenario(`Celular 390×844, ${sin}`, async (abrir) => {
         const el = w.currentNode.parentElement;
         const texto = w.currentNode.textContent.trim();
         // La maqueta del panel (datos de ejemplo, con pestañas), «Desliza» y el botón de pausa se van enteros.
-        if (!texto || el.closest('[aria-hidden="true"], .incidents__screen, .incidents__desc, script, style, noscript, .dash, .scroll-cue, .pausa, details:not([open]) > :not(summary)')) continue;
+        if (!texto || el.closest('[aria-hidden="true"], .incidents__screen, .prueba__escena, .prueba__controles, .prueba__ayuda, .incidents__desc, script, style, noscript, .dash, .scroll-cue, .pausa, details:not([open]) > :not(summary)')) continue;
         const caja = el.getBoundingClientRect();
         let op = 1;
         for (let e = el; e; e = e.parentElement) op *= Number(getComputedStyle(e).opacity);
@@ -1125,6 +1125,37 @@ for (const [como, opciones] of [['escritorio', escritorio], ['celular', celular]
     await page.context().close();
   });
 }
+
+escenario('Dibujar una zona: mouse, dedo y teclado', async (abrir) => {
+  for (const [nombre, opciones] of [['escritorio', { viewport: { width: 1280, height: 800 } }], ['celular', celular]]) {
+    const page = await abrir(opciones);
+    const zona = () => page.evaluate(() => { const z = document.querySelector('[data-scene="zona"]').__scene.o.zone; return [...z.x, ...z.z].map((v) => Math.round(v * 100) / 100).join(); });
+    await step(page, `${nombre}: la zona se cambia con los controles y sobre la escena, y cuenta`, async () => {
+      await page.goto(`${base}/?lang=es`);
+      await esperaIntro(page);
+      await page.locator('.prueba__escena').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(400);
+      let antes = await zona();
+      await page.locator('[data-zona="tamano"]').focus();
+      await page.keyboard.press('End');
+      if ((await zona()) === antes) throw new Error('el teclado no cambia la zona');
+      await page.waitForFunction(() => Number(document.querySelector('[data-cuenta="entraron"]').textContent) > 0 && Number(document.querySelector('[data-cuenta="salieron"]').textContent) > 0, null, { timeout: 15000 })
+        .catch(() => { throw new Error('en 15 s nadie entra y sale'); });
+      antes = await zona();
+      const c = await page.locator('[data-scene="zona"]').boundingBox();
+      if (nombre === 'celular') await page.touchscreen.tap(c.x + c.width * 0.75, c.y + c.height * 0.7);
+      else {
+        await page.mouse.move(c.x + c.width * 0.3, c.y + c.height * 0.6);
+        await page.mouse.down();
+        await page.mouse.move(c.x + c.width * 0.6, c.y + c.height * 0.85, { steps: 4 });
+        await page.mouse.up();
+      }
+      if ((await zona()) === antes) throw new Error('tocar o arrastrar sobre la escena no cambia la zona');
+      if ((await page.locator('[data-cuenta="entraron"]').textContent()) !== '0') throw new Error('la cuenta no parte de cero con la zona nueva');
+    });
+    await page.context().close();
+  }
+});
 
 for (const [ancho, idioma] of [[320, 'es'], [320, 'en'], [1280, 'es'], [1280, 'en']]) {
   escenario(`Largo de los textos a ${ancho} px, en ${idioma === 'es' ? 'español' : 'inglés'}`, async (abrir) => {

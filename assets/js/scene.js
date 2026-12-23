@@ -38,7 +38,7 @@
   const STR = {
     es: {
       person: 'PERSONA', vehicle: 'VEHÍCULO', veh: 'VEH', playback: 'REPRODUCCIÓN', watching: 'Observando',
-      zones: { access: 'ZONA A · ACCESO', inventory: 'ZONA B · INVENTARIO', exitC: 'ZONA C · SALIDA', exitD: 'ZONA D · SALIDA', restricted: 'ZONA RESTRINGIDA' },
+      zones: { access: 'ZONA A · ACCESO', inventory: 'ZONA B · INVENTARIO', exitC: 'ZONA C · SALIDA', exitD: 'ZONA D · SALIDA', restricted: 'ZONA RESTRINGIDA', mine: 'TU ZONA' },
       loiter: ['MERODEO', 'Alerta · Merodeo en zona restringida'],
       sudden: ['MOVIMIENTO SÚBITO', 'Alerta · Movimiento súbito'],
       fall: ['POSIBLE CAÍDA', 'Alerta · Posible caída'],
@@ -46,7 +46,7 @@
     },
     en: {
       person: 'PERSON', vehicle: 'VEHICLE', veh: 'VEH', playback: 'PLAYBACK', watching: 'Monitoring',
-      zones: { access: 'ZONE A · ENTRANCE', inventory: 'ZONE B · INVENTORY', exitC: 'ZONE C · EXIT', exitD: 'ZONE D · EXIT', restricted: 'RESTRICTED ZONE' },
+      zones: { access: 'ZONE A · ENTRANCE', inventory: 'ZONE B · INVENTORY', exitC: 'ZONE C · EXIT', exitD: 'ZONE D · EXIT', restricted: 'RESTRICTED ZONE', mine: 'YOUR ZONE' },
       loiter: ['LOITERING', 'Alert · Loitering in a restricted zone'],
       sudden: ['SUDDEN MOVEMENT', 'Alert · Sudden movement'],
       fall: ['POSSIBLE FALL', 'Alert · Possible fall'],
@@ -377,7 +377,7 @@
       this.o = Object.assign({
         layout: 'plaza', seed: 1, walkers: 4, cars: false, zone: false, heat: false,
         overlays: true, alert: false, suspect: false, timestamp: false, fps: 30, maxDpr: 1.5, focusX: 0.5,
-        mode: 'ambient', scenario: 'loiter', onCount: null, onStatus: null, onFrame: null, onLoop: null,
+        mode: 'ambient', scenario: 'loiter', onCount: null, onZone: null, onStatus: null, onFrame: null, onLoop: null,
       }, opts);
       this.L = LAYOUTS[this.o.layout] || LAYOUTS.plaza;
       this.hot = this.o.hot || this.L.hot;   // puntos a los que caminan las personas
@@ -817,8 +817,39 @@
       if (el < 1000 / this.o.fps - 2) return;
       this.last = now;
       this.update(Math.min(el / 1000, 0.1));
+      this.contar();
       this.draw();
       return true;
+    }
+
+    // La zona que dibuja quien visita: cuenta cruces como las zonas de conteo del producto.
+    enZona(p) {
+      const z = this.o.zone;
+      return p.x > z.x[0] && p.x < z.x[1] && p.z > z.z[0] && p.z < z.z[1];
+    }
+    ponerZona(x, z) {
+      this.o.zone = { key: 'mine', x, z };
+      this.cuenta = { dentro: 0, entraron: 0, salieron: 0 };
+      for (const p of this.actors) p.dentro = this.enZona(p);
+      this.contar(true);
+      this.draw();
+    }
+    contar(avisar) {
+      if (!this.cuenta) return;
+      const c = this.cuenta;
+      let dentro = 0;
+      for (const p of this.actors) {
+        const ahora = this.enZona(p);
+        if (ahora) dentro++;
+        if (ahora !== p.dentro) { if (ahora) c.entraron++; else c.salieron++; p.dentro = ahora; avisar = true; }
+      }
+      c.dentro = dentro;
+      if (avisar && this.o.onZone) this.o.onZone(c);
+    }
+    // Del punto de la pantalla al suelo: lo inverso de P con y = 0.
+    suelo(px, py) {
+      const d = (CAM_H * this.f) / Math.max(py - this.hy, 1);
+      return { x: ((px - this.cx) * d) / this.f, z: clamp((d - 1) / DEPTH, 0.02, 1) };
     }
 
     /* ---------- dibujo ---------- */
@@ -833,7 +864,7 @@
       if (this.heatGrid) this.drawHeat(g);
 
       const S = this.script;
-      const zone = S ? S.zone : (this.o.zone || (this.o.overlays && this.o.suspect)) ? this.L.zone : null;
+      const zone = S ? S.zone : (this.o.zone || (this.o.overlays && this.o.suspect)) ? (this.o.zone && this.o.zone.x ? this.o.zone : this.L.zone) : null;
       if (zone && this.o.overlays) this.drawZone(g, zone);
 
       const items = this.actors.map((a) => ({ a, car: false, z: a.z })).concat(this.cars.map((c) => ({ a: c, car: true, z: c.z })));
@@ -931,9 +962,10 @@
       for (const p of this.actors) if (p.x > zone.x[0] && p.x < zone.x[1] && p.z > zone.z[0] && p.z < zone.z[1]) n++;
       const alert = this.script ? this.fired : this.o.alert;
       const col = alert && n ? ALERT : ZONE;
-      quad(g, a, b, c, d, rgba(col, n ? 0.1 : 0.045));
+      const mia = zone.key === 'mine';   // la de quien visita se ve más: es lo que está moviendo
+      quad(g, a, b, c, d, rgba(col, (n ? 0.1 : 0.045) + (mia ? 0.14 : 0)));
       g.setLineDash([6, 5]);
-      quad(g, a, b, c, d, null, rgba(col, 0.6));
+      quad(g, a, b, c, d, null, rgba(col, mia ? 1 : 0.6));
       g.setLineDash([]);
       g.font = `500 ${this.fs * 0.92}px ${MONO}`;
       g.textBaseline = 'bottom';
