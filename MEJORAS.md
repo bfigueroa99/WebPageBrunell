@@ -121,11 +121,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
     `localStorage`, además de «reducir movimiento». Comprobar: paso del smoke que lo pulsa y ve la
     animación quieta. Evidencia: hoy sólo `prefers-reduced-motion` los detiene; no hay control en
     la página.
-22. **La 404 sin JavaScript en rutas profundas** · Descubribilidad. «Volver al inicio» lleva
-    `href="./"`, que sin JavaScript en `/WebPageBrunell/a/b/` apunta a otra ruta inexistente; la
-    rama github.io del cálculo de la raíz no tiene prueba. Primera entrega: el smoke abre
-    `/WebPageBrunell/a/b/` simulando github.io, con y sin JS, y sigue el enlace hasta el inicio.
-    Evidencia: `404.html` (iteración 6, anotado por el revisor).
+22. ~~**La 404 sin JavaScript en rutas profundas**~~ hecho en #20 · Descubribilidad.
 23. **El titular pinta antes (LCP < 2,5 s)** · Rendimiento y privacidad. La intro retiene el
     titular: el elemento más grande pinta a los ~4 s aun sin red. Primera entrega: el smoke mide LCP
     y CLS con `PerformanceObserver` y falla sobre 2,5 s o 0,1; la intro no oculta el `<h1>` (o se
@@ -479,5 +475,5 @@ Las iteraciones 1 a 16 están en `BITACORA_ARCHIVO.md`.
   al servidor local) y sigue los dos enlaces, con y sin JavaScript. Con el `href` de antes, falla.
 - Skill de turno: `accessibility` (ningún control sin función: el selector de idioma se esconde si no hay JavaScript).
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
-- PR: pendiente
+- PR: #20
 - **Siguiente:** iteración 25, FIDELIDAD: el diff narrativo del producto y «Aglomeración» en el panel de muestra.
