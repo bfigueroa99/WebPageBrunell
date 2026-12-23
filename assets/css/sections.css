@@ -640,6 +640,7 @@
 /* El sistema cambia los fondos por los suyos: lo que se distinguía sólo por el fondo (el botón, la
    pestaña elegida, el largo de una barra, la etapa hecha) lleva aquí un borde o el color de selección. */
 @media (forced-colors: active) {
+  .nav a[aria-current] { text-decoration: underline; }
   .btn, .skip-link, .accesos a, .pausa, .menu-toggle, .lang { border: 1px solid ButtonText; }
   :is(.dtab, .itab)[aria-selected="true"], .lang button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   :is(.dtab, .itab)[aria-selected="true"] * { color: HighlightText; }

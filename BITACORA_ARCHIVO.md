@@ -846,3 +846,16 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #40
 - **Siguiente:** 45 FIDELIDAD.
+
+### 2026-12-23 · Iteración 45 · FIDELIDAD · Fidelidad
+
+- `producto --diff`: sin cambios en README ni ROADMAP desde la 41.
+- **Cierra el pendiente «`codigo` prueba que el archivo existe, no que diga lo que la frase afirma».** Cada ruta
+  citada lleva ahora sus señas en `docs/afirmaciones.json` (24 h, 7 y 30 días en el mapa de calor;
+  `revoked_at` en los enlaces; semanal, mensual, PDF y CSV en los reportes…). `--medir` las busca en
+  `origin/dev` y `--check` falla con la que se pierda y dice qué frase releer. Las 13 rutas las cumplen.
+- **Prueba:** el producto de mentira pierde `revoked_at` y la frase del enlace que se anula queda en rojo.
+- Skill de turno: `controles-tapados` (misma idea que la sonda: medir lo que de verdad hay, no que el archivo o el botón existan).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #41
+- **Siguiente:** 46 EXPANSIÓN.

@@ -350,6 +350,19 @@
   window.addEventListener('resize', requestTick);
   onScroll();
 
+  /* ---------- La navegación dice en qué sección estás ---------- */
+
+  if ('IntersectionObserver' in window) {
+    const enlaces = new Map($$('.nav a').map((a) => [a.hash.slice(1), a]));
+    // Manda la sección que cruza una línea al 40 % de la pantalla; dos secciones nunca la cruzan a la vez.
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      const a = enlaces.get(e.target.id);
+      if (!a) return;
+      if (e.isIntersecting) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    }), { rootMargin: '-40% 0px -59.9% 0px' });
+    enlaces.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+  }
+
   /* ---------- Incidentes: pestañas ---------- */
 
   function selectTab(i, focus) {
