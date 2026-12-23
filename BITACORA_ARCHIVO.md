@@ -726,3 +726,15 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #31
 - **Siguiente:** 36 EXPANSIÓN, primer pendiente de la Hoja.
+
+### 2026-12-23 · Iteración 36 · EXPANSION · Contenido
+
+- **Bajo las pestañas** se lee qué es el incidente elegido, en los dos idiomas; hasta ahora sólo en escritorio.
+  Es además la descripción de la escena para el lector de pantalla (`aria-describedby`).
+- **Error corregido:** el pase automático usaba `scrollIntoView`, y si las pestañas ya habían quedado arriba
+  se llevaba la página de vuelta mientras alguien miraba la escena. Ahora se desplaza sólo la fila.
+- **Prueba:** el smoke elige tres incidentes y comprueba texto, pestaña entera y que la página no se mueva.
+- Skill de turno: `click-path-audit` (seguir lo que hace cada pestaña mostró que `scrollIntoView` también movía la página).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #32
+- **Siguiente:** 37 FIDELIDAD, con `producto --diff`.

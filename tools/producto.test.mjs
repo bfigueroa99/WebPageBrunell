@@ -59,10 +59,10 @@ function productoFalso(base) {
   writeFileSync(join(src, 'docs', 'PRODUCT_LOOP_ARCHIVE.md'), '# archivo\n');
   writeFileSync(join(src, 'docs', 'ROADMAP.md'), '# roadmap\n');
   // Las rutas que citan las afirmaciones reales («codigo»), para que existan en origin/dev.
-  for (const r of CITADAS) { mkdirSync(join(src, dirname(r)), { recursive: true }); writeFileSync(join(src, r), '# código\n'); }
+  for (const r of CITADAS) { mkdirSync(join(src, dirname(r)), { recursive: true }); writeFileSync(join(src, r), `# código\n${AFIRMACIONES.senas[r].join('\n')}\n`); }
   mkdirSync(join(src, 'static'), { recursive: true });
   writeFileSync(join(src, 'static/index.html'), Object.values(AFIRMACIONES.vistas).map((v) => `<button class="tab-btn" ${v === 'admin' ? 'id="a" onclick="goToAdmin()"' : `onclick="showTab('${v}')"`} title="x">`).join('\n'));
-  writeFileSync(join(src, 'src/core/alert_rules.py'), 'TIPOS_EVENTO_VALIDOS = (\n    "loitering", "sudden_movement",\n    # "crowd": ya nadie lo emite\n    "possible_fall", "altercation",\n)\n');
+  writeFileSync(join(src, 'src/core/alert_rules.py'), 'TIPOS_EVENTO_VALIDOS = (\n    "loitering", "sudden_movement",\n    # "crowd": ya nadie lo emite\n    "possible_fall", "altercation",\n)\n' + AFIRMACIONES.senas['src/core/alert_rules.py'].join('\n'));
   writeFileSync(join(src, 'scripts', 'loop_progress.sh'), `#!/usr/bin/env bash\n[ "$1" = --check ] || exit 1\ncat <<'EOF'\n${PANEL}\nEOF\nexit 0\n${IDS_FASES}\n`, { mode: 0o755 });
   const g = (...a) => {
     const r = spawnSync('git', ['-C', src, ...a], { encoding: 'utf8', env: envGit });
@@ -337,11 +337,16 @@ test('--medir guarda las filas de «## Qué hace»; --check exige fuente para ca
     writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify(j));
 
     // Una ruta citada que desaparece del producto, o que no se midió.
-    assert.ok(Object.values(j.codigo).every(Boolean), JSON.stringify(j.codigo));
+    assert.ok(Object.values(j.codigo).every((v) => v === true), JSON.stringify(j.codigo));
     writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, codigo: { ...j.codigo, 'src/core/onvif_discovery.py': false } }));
     r = correr(sitio, '--check');
     assert.equal(r.rc, 1);
     assert.match(r.out, /^✗ afirmación faq2\.a cita src\/core\/onvif_discovery\.py, que ya no está en origin\/dev [0-9a-f]{12}$/m);
+    // El archivo sigue, pero ya no hace lo que la frase dice.
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, codigo: { ...j.codigo, 'src/web/routes/clip_shares.py': 'revoked_at' } }));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ afirmación share\.text cita src\/web\/routes\/clip_shares\.py, que en origin\/dev [0-9a-f]{12} ya no dice «revoked_at»: releer la frase$/m);
     const { 'src/web/routes/reports.py': _r, ...sinReportes } = j.codigo;
     writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, codigo: sinReportes }));
     r = correr(sitio, '--check');
