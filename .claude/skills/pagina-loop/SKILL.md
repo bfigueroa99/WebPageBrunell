@@ -55,8 +55,8 @@ corre igual con cualquiera de los dos.
 
 ## §2 Cifras
 
-`docs/producto.json` refrescado por `--medir` entra **siempre** en este PR, haya o no desvío: es el
-«previo» de la próxima FIDELIDAD y la vigencia de 7 días mira el JSON de dev. Si
+`docs/producto.json` refrescado por `--medir` entra **siempre** en este PR, haya o no desvío: la
+vigencia de 7 días mira el JSON de dev. Si
 `node tools/producto.mjs --check` sale 1 (desvío) → además `node tools/producto.mjs --aplicar`.
 
 ## §3 Hacer el ítem
@@ -72,8 +72,8 @@ squash. Sin skillsf99 a mano, o si la orden sale 3, se sigue sin ella y se dice.
 
 Según el modo, como dice «## Cómo elige cada iteración» de `MEJORAS.md`:
 
-- **FIDELIDAD:** diff del producto entre el `commit_dev` de dev y el nuevo
-  (`git -C $PRODUCTO diff <previo>..origin/dev -- README.md docs/ROADMAP.md`);
+- **FIDELIDAD:** `node tools/producto.mjs --diff` (lo que cambió en el README y el ROADMAP del
+  producto desde la última FIDELIDAD, `revisado_hasta`; al terminar, lo mismo con `--marcar`);
   revisar capacidades, incidentes, cifras, etapas (contra `quedan`) y FAQ contra «## Qué hace» del
   README. Cada afirmación revisada deja su fila en la bitácora. Nunca inventar.
 - **ISSUE:** el issue `#k` del ítem: `gh api repos/bfigueroa99/WebPageBrunell/issues/<k>`. Su
@@ -84,11 +84,10 @@ Según el modo, como dice «## Cómo elige cada iteración» de `MEJORAS.md`:
   (un issue con casillas), `Refs #k` y un comentario que empiece con `<!-- loop -->` diciendo cuál.
 - **EXPANSIÓN:** el ítem que dio `--siguiente`, entero, en es y en, con una prueba que falle sin
   él (paso del smoke, caso de `node --test` o guarda de `tools/check.mjs`).
-- **CALIDAD:** el primer pendiente de «## Calidad: pendientes»; si no hay, QA activa en Chromium y
-  §7.
+- **CALIDAD:** el primer pendiente de «## Calidad: pendientes»; si no hay, QA activa en Chromium
+  (`node tools/smoke.mjs --capturas <dir>`), `node tools/loop.mjs --huerfanas` y §7.
 
-Presupuesto 90 min; a los 75 se cierra con lo verde. Hasta que existan `loop --huerfanas`,
-`producto --diff` y `smoke --capturas`, esos pasos se hacen con los comandos a mano de arriba.
+Presupuesto 90 min; a los 75 se cierra con lo verde.
 
 ## §4 Puerta
 

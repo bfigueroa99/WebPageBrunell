@@ -157,9 +157,6 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 
 Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquiera. En orden.
 
-- `loop --huerfanas` (ramas `loop/*` sin PR), `producto --diff` (diff del README del producto entre
-  el `commit_dev` de dev y el nuevo) y `smoke --capturas` (3 PNG). Hasta que existan, la skill da
-  los comandos a mano.
 - `tools/publicado.mjs` (commit_dev publicado contra master) cuando Pages esté activo.
 - Alcance de las afirmaciones: fuera de `docs/afirmaciones.json` quedan las `faq*.q`, los títulos y el
   `featureList` del JSON-LD. Y `codigo` prueba que el archivo existe, no que diga lo que la frase afirma.
@@ -225,12 +222,15 @@ node tools/check.mjs                    # sintaxis, claves es/en, anclas, ids, a
 node --test tools/*.test.mjs            # pruebas de las herramientas (tools/*.test.mjs)
 node tools/producto.mjs --medir         # panel de Brunell_Node → docs/producto.json (necesita el checkout o red)
 node tools/producto.mjs --check         # cifras y afirmaciones (docs/afirmaciones.json) contra docs/producto.json (sin red)
+node tools/producto.mjs --diff          # README y ROADMAP del producto desde la última FIDELIDAD (--marcar la cierra)
 node tools/producto.mjs --aplicar       # corrige los literales de #roadmap e i18n.js
 node tools/loop.mjs --siguiente         # N, modo, ítem y rama (0); 3 si N ya tiene PR; 4 REPOSO si ese PR espera a Benjamin
 node tools/loop.mjs --frenar <k> --motivo "…"   # issue o PR que espera a Benjamin: etiqueta loop:necesita-humano
+node tools/loop.mjs --huerfanas         # ramas loop/* que nunca tuvieron PR (1 si hay)
 node tools/loop.mjs --check             # guardas de este archivo, docs/ROUTINE.md y docs/producto.json
 node tools/smoke.mjs                    # la página en Chromium: escritorio, celular, menos movimiento, es-CL
 node tools/smoke.mjs --solo impresión   # sólo los escenarios con ese texto en el título
+node tools/smoke.mjs --capturas <dir>   # la página entera en tres PNG, para mirarla
 node tools/smoke.mjs --medir            # reescribe docs/linea_base.json (el smoke falla si algo empeora)
 node tools/og.mjs                       # regenera assets/og.jpg (1200×630) desde el hero; fuera de la puerta
 ```
@@ -255,24 +255,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 21 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 22 · EXPANSION · Accesibilidad
-
-- **La página sin JavaScript** (hoja, ítem 18). La hoja decía «0 de 71 textos ocultos»: no era cierto. Con
-  scripts apagados, a 390 px, había 68 textos sin ver: los pasos 2 y 3 de «Cómo funciona», la
-  descripción de los cuatro incidentes y tres vistas de la maqueta; además, botones que no hacían nada.
-- **Arreglo:** reglas `html:not(.js)` en `sections.css`. Lo fijado al scroll vuelve al flujo, pasos e
-  incidentes se leen enteros, y salen las escenas vacías, la maqueta con pestañas, el idioma y el menú.
-- **Prueba:** escenario nuevo del smoke con `javaScriptEnabled: false`; sin las reglas falla con los 68.
-- **Portugués** (ítem 14) pasa a «En espera»: el producto sólo habla es y en, y el loop lo elegía
-  siempre primero. El #6 queda frenado (falta el correo de destino).
-- **Hoja repuesta** a 15 con evidencia, y cinco pendientes nuevos en Calidad.
-- **Cifras:** 85 → 89 %, 1630 → 1740 cerrados (origin/dev 686deb06156c).
-- Skill de turno: `technical-seo` (rastreo e indexación: qué recibe quien no ejecuta scripts).
-- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
-- PR: #18
-- **Siguiente:** iteración 23, CALIDAD: el smoke con los escenarios a la vez.
+Las iteraciones 1 a 22 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 23 · CALIDAD · Calidad
 
@@ -383,3 +366,15 @@ Las iteraciones 1 a 21 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #26
 - **Siguiente:** iteración 31, CALIDAD: primer pendiente de la lista.
+
+### 2026-12-23 · Iteración 31 · CALIDAD · Calidad
+
+- `loop --huerfanas`: ramas `loop/*` de origin que nunca tuvieron PR (hoy, 0 de 9).
+- `producto --diff`: README y ROADMAP del producto desde la última FIDELIDAD. El punto de partida es
+  `revisado_hasta` en `docs/afirmaciones.json`: el `commit_dev` de antes se refrescaba en cada
+  iteración y se habría saltado lo que cambió entre dos FIDELIDAD. `--marcar` la cierra.
+- `smoke --capturas <dir>`: la página entera en tres PNG (escritorio, celular, inglés).
+- Skill de turno: `controles-tapados` (la sonda, con la intro ya ida, no encontró ningún control tapado en 1440, 768, 390 ni 320 px).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #27
+- **Siguiente:** 32 EXPANSIÓN, primer pendiente de la Hoja.

@@ -77,6 +77,7 @@ const filas = (xs) => { for (const x of xs) console.log(JSON.stringify(x)); };
 if (post) console.log(JSON.stringify(/\/labels$/.test(ruta) ? { name: 'x' } : /\/comments$/.test(ruta) ? { id: 1 } : { number: s.nuevo }));
 else if (/\/labels\/[^/]+$/.test(ruta)) { if (!s.etiqueta) { console.error('gh: HTTP 404'); process.exit(1); } filas([{ name: 'loop:necesita-humano' }]); }
 else if (ruta.includes('/pulls?state=open')) filas(s.prs);
+else if (ruta.includes('/pulls?state=all')) filas(s.todos);
 else if (/\/pulls\/\d+$/.test(ruta)) { const k = /(\d+)$/.exec(ruta)[1]; if (!s.cerrados[k]) { console.error('gh: HTTP 404'); process.exit(1); } filas([s.cerrados[k]]); }
 else if (ruta.includes('/issues?state=all')) filas(s.control);
 else if (ruta.includes('/issues?state=open&labels=')) { const l = decodeURIComponent(/labels=([^&]+)/.exec(ruta)[1]); filas(s.issues.filter((i) => (i.labels || []).includes(l))); }
@@ -90,10 +91,10 @@ else { console.error('gh falso: no sé responder ' + ruta); process.exit(1); }
     con un 403 («POST …»: sólo las escrituras); `nuevo`, el número del issue que crea un POST;
     `etiqueta`, si el repo ya tiene loop:necesita-humano; `cerrados[k]`, lo que devuelve `pulls/k`
     de un PR que ya no está abierto ({ merged }). Devuelve quién lee las llamadas. */
-function ghFalso(dir, { prs = [], issues = [], uno = {}, control = [{ number: 1 }], falla = [], nuevo = 99, etiqueta = true, cerrados = {} } = {}) {
+function ghFalso(dir, { prs = [], issues = [], uno = {}, control = [{ number: 1 }], falla = [], nuevo = 99, etiqueta = true, cerrados = {}, todos = [] } = {}) {
   const spec = join(dir, 'gh.json');
   const log = join(dir, 'llamadas.jsonl');
-  writeFileSync(spec, JSON.stringify({ prs, issues, uno, control, falla, nuevo, etiqueta, cerrados }));
+  writeFileSync(spec, JSON.stringify({ prs, issues, uno, control, falla, nuevo, etiqueta, cerrados, todos }));
   writeFileSync(join(dir, 'gh'), `#!${process.execPath}\nconst SPEC = ${JSON.stringify(spec)};\nconst LOG = ${JSON.stringify(log)};\n${CUERPO_GH}`, { mode: 0o755 });
   return () => (existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
 }
@@ -636,4 +637,17 @@ test('guarda 9: la cadencia sólo en docs/ROUTINE.md; los permisos no dejan toca
     assert.match(out, /^FALLA guarda 9: \.claude\/settings\.json no niega mcp__claude-code-remote__delete_trigger$/m);
     assert.match(out, /^FALLA guarda 9: \.claude\/settings\.json no niega Bash\(git push --force\*\)$/m);
   });
+});
+
+test('--huerfanas nombra la rama loop/* sin PR, y no la fusionada ni las de otros', async () => {
+  const ramasOrigin = ['loop/3-perdida', 'loop/2-hecha', 'loop/4-abierta', 'claude/otra'];
+  const todos = [{ number: 5, state: 'closed', rama: 'loop/2-hecha' }, { number: 6, state: 'open', rama: 'loop/4-abierta' }];
+  await conRaiz(({ correr }) => {
+    const r = correr('--huerfanas');
+    assert.equal(r.rc, 1, r.err);
+    assert.equal(r.out, 'HUÉRFANA loop/3-perdida\n3 ramas loop/* · 1 sin PR · 1 con PR abierto · 1 con PR ya cerrado\n');
+  }, { ramasOrigin, gh: { todos } });
+  // Sin la lista de PR todas parecerían huérfanas: no se evalúa.
+  await conRaiz(({ correr }) => assert.equal(correr('--huerfanas').rc, 2), { ramasOrigin, gh: { falla: ['/pulls?state=all'] } });
+  await conRaiz(({ correr }) => assert.equal(correr('--huerfanas').rc, 2), { ramasOrigin });
 });

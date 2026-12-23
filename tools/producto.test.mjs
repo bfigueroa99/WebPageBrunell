@@ -418,3 +418,21 @@ test('un clon de una sola rama (master, la de por defecto) mide el dev de verdad
     assert.match(r.out, new RegExp(`^origin/dev ${nuevo.slice(0, 12)} `, 'm'));
   });
 });
+
+test('--diff muestra lo que cambió en el producto desde la última FIDELIDAD y --marcar lo da por revisado', async () => {
+  await conEntorno(({ sitio, checkout, sha }) => {
+    const ruta = join(sitio, 'docs', 'afirmaciones.json');
+    const hasta = (v) => writeFileSync(ruta, readFileSync(ruta, 'utf8').replace(/"revisado_hasta": "[^"]*"/, `"revisado_hasta": "${v}"`));
+    const src = join(dirname(checkout), 'src');
+    writeFileSync(join(src, 'README.md'), README + '\nUna capacidad nueva.\n');
+    for (const a of [['add', '.'], ['commit', '-q', '-m', 'docs: capacidad']]) spawnSync('git', ['-C', src, ...a], { env: envGit });
+    hasta('000000000000');
+    assert.equal(correr(sitio, '--diff', '--brunell', checkout).rc, 2, 'un commit que no está no es «sin cambios»');
+    hasta(sha.slice(0, 12));
+    const r = correr(sitio, '--diff', '--marcar', '--brunell', checkout);
+    assert.equal(r.rc, 0, r.err);
+    assert.match(r.out, /^\+Una capacidad nueva\.$/m);
+    assert.match(r.out, /: 1 commits, con cambios/);
+    assert.match(correr(sitio, '--diff', '--brunell', checkout).out, /: 0 commits, sin cambios/);
+  });
+});

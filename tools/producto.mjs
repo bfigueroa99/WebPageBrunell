@@ -16,6 +16,11 @@
          Reescribe sólo esos literales y vuelve a comprobar. Idempotente.
      node tools/producto.mjs --json
          Imprime docs/producto.json (para el cuerpo del PR).
+     node tools/producto.mjs --diff [--marcar]
+         Lo que cambió en README.md y docs/ROADMAP.md del producto desde la última revisión de
+         FIDELIDAD (`revisado_hasta` en docs/afirmaciones.json; el commit_dev de producto.json no
+         sirve, porque cada iteración lo refresca). Con --marcar, además anota origin/dev como
+         revisado: es lo último de una FIDELIDAD.
      --raiz <dir>   otra copia del sitio (pruebas)
 
    Códigos de salida: 0 ok · 1 desvío · 2 no evaluable (con 2 nunca se escribe nada).
@@ -561,12 +566,34 @@ function aplicar() {
   process.exit(despues.fallas ? 1 : 0);
 }
 
-const modos = args.filter((a) => ['--medir', '--check', '--aplicar', '--json'].includes(a));
-if (modos.length > 1 || args.some((a) => a.startsWith('--') && !['--medir', '--check', '--aplicar', '--json', '--brunell', '--sin-red', '--panel-cmd', '--raiz'].includes(a))) {
-  console.error('uso: node tools/producto.mjs [--medir [--brunell <dir>] [--sin-red] [--panel-cmd <cmd>] | --check | --aplicar | --json] [--raiz <dir>]');
+/** Lo que hay que releer en una FIDELIDAD: el diff del producto desde la última. */
+function diff() {
+  const dir = checkoutPedido();
+  if (!dir) fallo(`--diff necesita la historia de Brunell_Node (${COMO_ADJUNTAR})`);
+  const texto = readFileSync(RUTA_AFIRMACIONES, 'utf8');
+  const desde = JSON.parse(texto).revisado_hasta;
+  if (!desde) fallo('docs/afirmaciones.json no tiene «revisado_hasta» (el commit de la última FIDELIDAD)');
+  if (!flag('--sin-red') && git(dir, 'fetch', '-q', 'origin', REFSPEC_DEV).status !== 0) aviso('sin red, comparo con el origin/dev local');
+  if (git(dir, 'cat-file', '-e', `${desde}^{commit}`).status !== 0) fallo(`${dir} no tiene el commit ${desde} (clon superficial: git fetch --unshallow origin)`);
+  const hasta = git(dir, 'rev-parse', '--short=12', 'origin/dev').stdout.trim();
+  const d = git(dir, 'diff', `${desde}..origin/dev`, '--', 'README.md', 'docs/ROADMAP.md');
+  if (d.status !== 0) fallo(`git diff falló (${d.stderr.trim()})`);
+  process.stdout.write(d.stdout);
+  const n = git(dir, 'rev-list', '--count', `${desde}..origin/dev`).stdout.trim();
+  console.log(`${desde}..${hasta}: ${n} commits, ${d.stdout ? 'con' : 'sin'} cambios en README.md y docs/ROADMAP.md`);
+  if (flag('--marcar')) {
+    writeFileSync(RUTA_AFIRMACIONES, texto.replace(/("revisado_hasta": )"[^"]*"/, (_, a) => `${a}"${hasta}"`));
+    console.log(`marcado: revisado hasta ${hasta}`);
+  }
+}
+
+const modos = args.filter((a) => ['--medir', '--check', '--aplicar', '--json', '--diff'].includes(a));
+if (modos.length > 1 || args.some((a) => a.startsWith('--') && !['--medir', '--check', '--aplicar', '--json', '--diff', '--marcar', '--brunell', '--sin-red', '--panel-cmd', '--raiz'].includes(a))) {
+  console.error('uso: node tools/producto.mjs [--medir [--brunell <dir>] [--sin-red] [--panel-cmd <cmd>] | --check | --aplicar | --json | --diff [--marcar]] [--raiz <dir>]');
   process.exit(2);
 }
 if (modos[0] === '--medir') medir();
 else if (modos[0] === '--aplicar') aplicar();
+else if (modos[0] === '--diff') diff();
 else if (modos[0] === '--json') { if (!existsSync(RUTA_JSON)) fallo('corré --medir (no existe docs/producto.json)'); process.stdout.write(readFileSync(RUTA_JSON, 'utf8')); }
 else check();
