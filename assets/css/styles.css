@@ -73,7 +73,7 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
-  scroll-padding-top: var(--header-h);
+  scroll-padding: var(--header-h) 0 12px;   /* abajo, el lugar del anillo de foco */
 }
 
 body {
@@ -1216,8 +1216,8 @@ main, .footer { transition: opacity 0.2s ease; }
     border-top: 0;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
-    margin: 0 calc(var(--pad) * -1);
-    padding: 0 var(--pad);
+    margin: -6px calc(var(--pad) * -1);
+    padding: 6px var(--pad);   /* el alto de más deja entero el anillo de foco */
   }
   .incidents__tabs::-webkit-scrollbar { display: none; }
   .itab {

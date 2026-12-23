@@ -465,7 +465,7 @@
 }
 
 @media (max-width: 900px) {
-  .dash__tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--pad) * -1); padding: 0 var(--pad); }
+  .dash__tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: -6px calc(var(--pad) * -1); padding: 6px var(--pad); }
   .dash__tabs::-webkit-scrollbar { display: none; }
   .dtab { flex: none; }
   .panels, .panels--even { grid-template-columns: minmax(0, 1fr); }

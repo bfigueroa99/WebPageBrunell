@@ -703,6 +703,70 @@ escenario('Celular 390×844, una ruta que no existe', async (abrir) => {
   await page.context().close();
 });
 
+/** Lo que recibe el foco con el tabulador, en el orden del documento: de cada grupo de pestañas, la elegida. */
+const enfocables = () => Array.from(document.querySelectorAll('a[href], button, summary, input, select, textarea, [tabindex]'))
+  .filter((el) => el.tabIndex >= 0 && !el.disabled && !el.closest('[inert]') && el.checkVisibility({ visibilityProperty: true }));
+for (const [como, opciones, lang] of [['escritorio es', escritorio, 'es'], ['celular en', celular, 'en']]) {
+  escenario(`Teclado, ${como}`, async (abrir) => {
+    const page = await abrir({ ...opciones, reducedMotion: 'reduce' });
+    await page.goto(`${base}/?lang=${lang}`);
+    await page.waitForLoadState('load');
+    await step(page, `teclado ${como}: Tab pasa por cada control, a la vista y con su indicador`, async () => {
+      const total = await page.evaluate(`(${enfocables})().map((el, i) => el.dataset.parada = i).length`);
+      const malas = [], vistas = [];
+      for (let i = 0; i <= total; i++) {
+        await page.keyboard.press('Tab');
+        const r = await page.evaluate(async () => {
+          const cuadro = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+          await cuadro();
+          const el = document.activeElement;
+          if (!el || el === document.body) return null;
+          for (let y = -1, n = 0; y !== scrollY && n < 60; n++) { y = scrollY; await cuadro(); }   // el desplazamiento suave
+          const c = el.getBoundingClientRect(), s = getComputedStyle(el);
+          const x = Math.min(Math.max(c.left + c.width / 2, 1), document.documentElement.clientWidth - 1);
+          const encima = document.elementFromPoint(x, Math.min(Math.max(c.top + c.height / 2, 1), innerHeight - 1));
+          const problemas = [];
+          if (s.outlineStyle === 'none' || parseFloat(s.outlineWidth) < 2) problemas.push('sin indicador de foco');
+          const m = parseFloat(s.outlineWidth) + Math.max(0, parseFloat(s.outlineOffset)) - 1;   // el anillo, con 1 px de holgura
+          const corte = (a) => {   // el ancestro que recorta el anillo
+            for (let p = a.parentElement; p && p !== document.body; p = p.parentElement) {
+              const o = getComputedStyle(p), b = p.getBoundingClientRect();
+              if ((/hidden|clip|auto|scroll/.test(o.overflowX) && (c.left - m < b.left || c.right + m > b.right)) || (/hidden|clip|auto|scroll/.test(o.overflowY) && (c.top - m < b.top || c.bottom + m > b.bottom))) return p;
+            }
+            return null;
+          };
+          const recorta = corte(el);
+          if (recorta) problemas.push(`con el indicador cortado por .${String(recorta.className).split(' ')[0]}`);
+          if (c.top - m < 0 || c.left - m < 0 || c.right + m > document.documentElement.clientWidth || c.bottom + m > innerHeight) problemas.push(`fuera de la pantalla (${Math.round(c.left)} a ${Math.round(c.right)}, ${Math.round(c.top)} a ${Math.round(c.bottom)})`);
+          else if (!encima || !(el.contains(encima) || encima.contains(el))) problemas.push(`tapado por .${String(encima?.className).split(' ')[0]}`);
+          return { parada: el.dataset.parada, texto: (el.getAttribute('aria-label') || el.textContent).replace(/\s+/g, ' ').trim().slice(0, 28), problemas };
+        });
+        if (!r) break;   // salió por el final: no hay trampa
+        vistas.push(+r.parada);
+        if (r.problemas.length) malas.push(`«${r.texto}» ${r.problemas.join(' y ')}`);
+      }
+      if (malas.length) throw new Error(malas.join(' · '));
+      if (vistas.length !== total || vistas.some((v, i) => v !== i)) throw new Error(`esperaba ${total} paradas en orden y hubo ${vistas.length}: ${vistas.join(',')}`);
+    });
+    await step(page, `teclado ${como}: cada enlace interno deja su sección a la vista`, async () => {
+      const anclas = await page.evaluate(() => [...new Set(Array.from(document.querySelectorAll('a[href^="#"]')).map((a) => a.getAttribute('href')))].filter((h) => h !== '#'));
+      const malas = [];
+      for (const h of anclas) {
+        await page.evaluate((s) => { const a = document.querySelector(`a[href="${s}"]`); a.focus({ preventScroll: true }); a.click(); }, h);
+        await page.waitForTimeout(250);
+        const r = await page.evaluate((id) => {
+          const el = document.getElementById(id), t = el.matches('main') ? el : el.querySelector('h1, h2') || el;
+          const c = t.getBoundingClientRect(), cab = document.querySelector('.header').getBoundingClientRect();
+          return { top: Math.round(c.top), alto: innerHeight, cabecera: Math.round(cab.bottom) };
+        }, h.slice(1));
+        if (h !== '#contenido' && (r.top < r.cabecera || r.top > r.alto - 40)) malas.push(`${h}: el título queda en ${r.top} px (cabecera hasta ${r.cabecera}, pantalla de ${r.alto})`);
+      }
+      if (malas.length) throw new Error(malas.join(' · '));
+    });
+    await page.context().close();
+  });
+}
+
 for (const javaScriptEnabled of [true, false]) {
   const como = javaScriptEnabled ? 'con JavaScript' : 'sin JavaScript';
   escenario(`404 en una ruta profunda de GitHub Pages, ${como}`, async (abrir) => {
