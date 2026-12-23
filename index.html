@@ -112,6 +112,15 @@
       <span class="sr-only">Abrir menú</span><span class="menu-toggle__bars" aria-hidden="true"></span>
     </button>
   </header>
+  <!-- Celular: con la cabecera oculta al bajar, el idioma y la demo quedan a mano (issue #9).
+       Va justo después de la cabecera: se muestra con `.header.is-hidden + .accesos`. -->
+  <aside class="accesos" aria-label="Accesos rápidos" data-i18n-attr="aria-label:accesos.aria">
+    <a class="btn btn--small btn--primary" href="#contacto" data-i18n="cta.header">Solicitar demo</a>
+    <div class="lang" role="group" aria-label="Idioma" data-i18n-attr="aria-label:lang.aria">
+      <button type="button" data-lang="es" lang="es" aria-label="ES – Español" aria-pressed="true">ES</button>
+      <button type="button" data-lang="en" lang="en" aria-label="EN – English" aria-pressed="false">EN</button>
+    </div>
+  </aside>
 
   <main id="contenido">
 

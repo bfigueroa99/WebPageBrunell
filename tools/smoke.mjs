@@ -319,6 +319,22 @@ async function fondoP95(page, sel) {
     return L[Math.floor(0.95 * (L.length - 1))];
   }, png.toString('base64'));
 }
+/** Baja de a tramos hasta que `sel` llega arriba, como una persona (la cabecera se oculta). */
+async function bajarHasta(page, sel) {
+  await page.evaluate(async (s) => {
+    const cuadro = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+    const meta = document.querySelector(s).getBoundingClientRect().top + scrollY;
+    while (scrollY < meta - 1) { const y = scrollY; window.scrollTo({ top: Math.min(meta, y + 400), behavior: 'instant' }); await cuadro(); if (scrollY === y) break; }
+  }, sel);
+  await page.waitForTimeout(700);   // lo que dura la transición de la cabecera
+}
+/** ¿Se puede tocar? Visible, entero en la ventana y sin nada encima (issue #9, WCAG 2.4.11). */
+const alAlcance = (page, sel) => page.evaluate((s) => Array.from(document.querySelectorAll(s)).some((el) => {
+  const r = el.getBoundingClientRect();
+  if (!r.width || getComputedStyle(el).visibility === 'hidden' || r.top < 0 || r.left < 0 || r.bottom > innerHeight || r.right > document.documentElement.clientWidth) return false;
+  return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+}), sel);
+const cabeceraVisible = (page) => alAlcance(page, '.header .lang [data-lang="es"]');
 const centrar = (page, sel) => page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), sel);
 
 const escritorio = { viewport: { width: 1280, height: 800 } };
@@ -348,7 +364,7 @@ console.log('Escritorio 1280×800, ?lang=es');
   await step(page, 'escritorio es: título e idioma', async () => {
     const title = await page.title();
     if (!title.includes('Cámaras')) throw new Error(`el título es «${title}»`);
-    if (await page.locator('.lang [data-lang="es"][aria-pressed="true"]').count() !== 1) throw new Error('ES no está marcado como idioma activo');
+    if (await page.locator('.header .lang [data-lang="es"][aria-pressed="true"]').count() !== 1) throw new Error('ES no está marcado como idioma activo');
   });
   await step(page, 'escritorio es: la CSP bloquea un script en línea inyectado', async () => {
     const antes = page.errors.length;
@@ -409,6 +425,32 @@ console.log('Escritorio 1280×800, ?lang=es');
     const faltan = ['Inter Tight', 'JetBrains Mono'].filter((f) => !cargadas.includes(f));
     if (faltan.length) throw new Error(`no cargó ${faltan.join(' ni ')}: el texto sale con la del sistema`);
   });
+  await step(page, 'escritorio es: la cabecera se oculta al bajar y vuelve al subir un poco', async () => {
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await bajarHasta(page, '#capacidades');
+    if (await cabeceraVisible(page)) throw new Error('la cabecera no se ocultó al bajar');
+    await page.evaluate(() => window.scrollBy({ top: -30, behavior: 'instant' }));
+    await page.waitForTimeout(700);
+    if (!(await cabeceraVisible(page))) throw new Error('subir 30 px no la devuelve');
+  });
+  await step(page, 'escritorio es: con el teclado, la cabecera oculta vuelve al recibir el foco', async () => {
+    await bajarHasta(page, '#roadmap');
+    await page.locator('.skip-link').focus();
+    for (let i = 0; i < 9; i++) {   // marca, cinco enlaces, ES, EN y la demo
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(i ? 80 : 700);
+      const r = await page.evaluate(() => { const e = document.activeElement, c = e.getBoundingClientRect(); return { en: !!e.closest('.header'), arriba: c.top, texto: e.textContent.trim() }; });
+      if (!r.en) throw new Error(`la parada ${i + 1} no está en la cabecera («${r.texto.slice(0, 20)}»)`);
+      if (r.arriba < 0) throw new Error(`el foco está en «${r.texto}», fuera de la pantalla (${Math.round(r.arriba)} px)`);
+    }
+  });
+  await step(page, 'escritorio es: un clic en la cabecera no la deja fija al seguir bajando', async () => {
+    await page.evaluate(() => { document.activeElement.blur(); window.scrollTo({ top: 0, behavior: 'instant' }); });
+    await page.waitForTimeout(700);
+    await page.locator('.header .lang [data-lang="es"]').click();
+    await bajarHasta(page, '#capacidades');
+    if (await cabeceraVisible(page)) throw new Error('el foco que dejó el ratón la mantiene a la vista');
+  });
   await step(page, 'escritorio es: arriba la cabecera vuelve a verse', async () => {
     // La cabecera se esconde al bajar: sin esto el clic en el idioma cae fuera de la pantalla.
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -421,7 +463,7 @@ console.log('Escritorio 1280×800, ?lang=es');
     if (malos.length) throw new Error(malos.join(' · '));
   });
   await step(page, 'escritorio es: cambio a inglés', async () => {
-    await page.locator('.lang [data-lang="en"]').click();
+    await page.locator('.header .lang [data-lang="en"]').click();
     await page.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 5000 });
     const r = await page.evaluate(() => ({
       title: document.title,
@@ -462,6 +504,50 @@ console.log('Celular 390×844, ?lang=en');
     await page.waitForFunction(() => document.querySelector('.menu-toggle').getAttribute('aria-expanded') === 'true', null, { timeout: 3000 });
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => document.querySelector('.menu-toggle').getAttribute('aria-expanded') === 'false', null, { timeout: 3000 });
+  });
+  await step(page, 'celular en: al bajar, el idioma y la demo siguen al alcance', async () => {
+    await page.evaluate(() => document.activeElement.blur());   // el Escape de antes dejó el foco de teclado en el menú
+    for (const sel of ['#como-funciona', '#dashboards', '#capacidades', '#preguntas']) {
+      await bajarHasta(page, sel);
+      if (await cabeceraVisible(page)) throw new Error(`en ${sel} la cabecera no se ocultó`);
+      for (const [que, s] of [['ES', '[data-lang="es"]'], ['EN', '[data-lang="en"]'], ['la demo', 'a[href="#contacto"]']]) {
+        if (!(await alAlcance(page, s))) throw new Error(`en ${sel} no se puede tocar ${que}`);
+      }
+    }
+    const chicos = await page.evaluate(() => Array.from(document.querySelectorAll('.accesos a, .accesos button')).map((e) => e.getBoundingClientRect()).filter((r) => r.width < 44 || r.height < 44).length);
+    if (chicos) throw new Error(`${chicos} de los accesos miden menos de 44 px`);
+  });
+  await step(page, 'celular en: el idioma se cambia a media página sin volver arriba', async () => {
+    for (const lang of ['es', 'en']) {
+      await page.locator(`.accesos [data-lang="${lang}"]`).tap();
+      await page.waitForFunction((l) => document.documentElement.lang === l && !document.documentElement.classList.contains('lang-fade'), lang, { timeout: 5000 });
+      await page.waitForTimeout(700);
+      const r = await page.evaluate(() => { const b = document.querySelector('#preguntas').getBoundingClientRect(); return { aLaVista: b.top < innerHeight && b.bottom > 0, marcados: document.querySelectorAll(`.lang [data-lang="${document.documentElement.lang}"][aria-pressed="true"]`).length }; });
+      if (!r.aLaVista) throw new Error(`al pasar a ${lang}, «Preguntas» salió de la pantalla`);
+      if (r.marcados !== 2) throw new Error(`${r.marcados} de los 2 selectores marcan ${lang}`);
+      await page.evaluate(() => window.scrollBy({ top: 60, behavior: 'instant' }));   // si el texto se acortó, la cabecera volvió
+      await page.waitForTimeout(700);
+    }
+  });
+  await step(page, 'celular en: al subir vuelve la cabecera y los accesos se retiran', async () => {
+    await page.evaluate(() => window.scrollBy({ top: -30, behavior: 'instant' }));
+    await page.waitForTimeout(700);
+    if (!(await cabeceraVisible(page))) throw new Error('subir 30 px no devuelve la cabecera');
+    if (await alAlcance(page, '.accesos *')) throw new Error('los accesos siguen a la vista junto a la cabecera');
+  });
+  await step(page, 'celular en: el acceso a la demo lleva al contacto y ahí deja de repetirse', async () => {
+    await page.evaluate(() => window.scrollBy({ top: 60, behavior: 'instant' }));
+    await page.waitForTimeout(700);
+    await page.locator('.accesos a[href="#contacto"]').tap();
+    await page.waitForFunction(() => { const r = document.querySelector('#contacto .btn').getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; }, null, { timeout: 5000 });
+    await page.waitForTimeout(900);
+    if (await alAlcance(page, '.accesos a')) throw new Error('quedan dos botones de demo a la vista');
+    if (!(await alAlcance(page, '[data-lang="es"]'))) throw new Error('en el contacto no se puede cambiar de idioma');
+  });
+  await step(page, 'celular en: al final de la página vuelve la cabecera y nada tapa el pie', async () => {
+    await bajarHasta(page, '.footer__legal');
+    if (!(await cabeceraVisible(page))) throw new Error('al final no hay cabecera');
+    if (await alAlcance(page, '.accesos *')) throw new Error('los accesos tapan el pie');
   });
   await step(page, 'celular en', async () => {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -505,6 +591,14 @@ console.log('Celular 390×844, ?lang=es, menos movimiento');
     if (acento < 3) throw new Error(`acento ${acento.toFixed(2)}:1 sobre el fondo (luminancia p95 ${L.toFixed(3)})`);
     const cortada = await page.evaluate(() => { const e = document.querySelector('.hud__row--top > span'); return e.scrollWidth > e.clientWidth; });
     if (cortada) throw new Error('la etiqueta de la cámara se corta');
+  });
+  await step(page, 'celular es (menos movimiento): los accesos aparecen al bajar y se van al subir', async () => {
+    await bajarHasta(page, '#capacidades');
+    for (const sel of ['.accesos a', '.accesos [data-lang="es"]', '.accesos [data-lang="en"]']) if (!(await alAlcance(page, sel))) throw new Error(`no se puede tocar ${sel}`);
+    await page.evaluate(() => window.scrollBy({ top: -30, behavior: 'instant' }));
+    await page.waitForTimeout(100);   // sin transición: es inmediato
+    if (await alAlcance(page, '.accesos *')) throw new Error('siguen a la vista tras subir');
+    if (!(await cabeceraVisible(page))) throw new Error('la cabecera no volvió');
   });
   await step(page, 'celular es (menos movimiento): sin desborde', async () => {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

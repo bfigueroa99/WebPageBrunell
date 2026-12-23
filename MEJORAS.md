@@ -73,8 +73,8 @@ segunda columna a la primera.
 | Descubribilidad | una sola página y `404.html` bilingüe; `og:title` y `og:description`; JSON-LD `SoftwareApplication` y `meta robots`; tarjeta Open Graph con imagen de 1200×630 (`tools/og.mjs`) y `og:url` provisional | prerender por idioma con canonical, hreflang, sitemap y robots |
 | Contenido | hero, manifiesto, cómo funciona, incidentes, dashboards, capacidades, privacidad, cifras, hoja de ruta y FAQ (con zonas de conteo y alerta de detección); cada fila de «Qué hace» dicha o callada a propósito | capturas reales del producto; página «Empezar» |
 | Conversión | botón de demo por `mailto:` sin destinatario | «Última versión» con enlace a Releases y requisitos |
-| Accesibilidad | saltar al contenido, pestañas con flechas, `<details>` nativo, menos movimiento respetado; contraste de todo el texto sobre fondo sólido (es y en, escritorio y celular), del manifiesto y del titular en el celular, nombres accesibles, objetivos ≥ 24 px, reflujo a 320 px y texto espaciado (1.4.12) medidos por el smoke; línea base con trinquete (`docs/linea_base.json`: bytes, peticiones, controles < 44 px, contraste, alt, CLS); hoja de impresión | controles de 44 px en el celular; pausar la cinta y las escenas |
-| Rendimiento y privacidad | sin dependencias ni CDN; Google Fonts es el único host externo; CSP por `<meta>` con hashes en `index.html` y `404.html` (`tools/check.mjs`) | fuentes autoalojadas (y la CSP sin Google Fonts); LCP < 2,5 s |
+| Accesibilidad | saltar al contenido, pestañas con flechas, `<details>` nativo, menos movimiento respetado; la cabecera oculta vuelve con el foco del teclado y al subir, y en el celular el idioma y la demo quedan en una píldora mientras no está (`.accesos`); contraste de todo el texto sobre fondo sólido (es y en, escritorio y celular), del manifiesto y del titular en el celular, nombres accesibles, objetivos ≥ 24 px, reflujo a 320 px y texto espaciado (1.4.12) medidos por el smoke; línea base con trinquete (`docs/linea_base.json`: bytes, peticiones, controles < 44 px, contraste, alt, CLS); hoja de impresión | controles de 44 px en el celular; pausar la cinta y las escenas |
+| Rendimiento y privacidad | sin dependencias, CDN ni hosts externos: fuentes propias en `assets/fonts/` (`HOSTS_PERMITIDOS = []`); CSP por `<meta>` con hashes en `index.html` y `404.html` (`tools/check.mjs`) | LCP < 2,5 s; CSP sin estilos en línea |
 | Idiomas | es en el HTML y en en `i18n.js`, paridad de claves vigilada por `tools/check.mjs`; un texto igual en los dos idiomas falla salvo excepción con motivo | mecanismo N-ario; pt-BR sólo cuando el producto lo hable |
 
 ## Hoja de ruta
@@ -87,9 +87,9 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
    varada `claude/loop5-2026-12-11` (iteración 2 de esa rama, sin PR: `en/index.html`,
    canonical, hreflang, sitemap y robots); rehacerlo aquí chocaría al fusionar. Evidencia de
    entonces: el inglés sólo existe vía JS con `i18n-pending` de 3 s.
-2. **Fuentes autoalojadas** · Rendimiento y privacidad. En espera de Benjamin: ya está hecho en
-   la rama varada `claude/loop5-2026-12-11` (iteración 4 de esa rama, sin PR). Evidencia: Google
-   Fonts es hoy el único host externo de una página que vende «nada sale a internet».
+2. ~~**Fuentes autoalojadas**~~ hecho en #15 · Rendimiento y privacidad. La línea base subió a
+   propósito (`--medir --forzar`): 202 → 281 KB y 6 → 8 peticiones propias, las dos fuentes que
+   antes se pedían a Google y no se contaban.
 3. ~~**Imagen Open Graph**~~ hecho en #12 · Descubribilidad.
 4. **Sección «Así se ve»** · Contenido. En espera de Benjamin: las capturas de
    `docs/images/readme/` salen del repo privado del producto y no están en «## Qué hace».
@@ -147,8 +147,6 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 
 Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquiera. En orden.
 
-- La cabecera se oculta al bajar (`.header.is-hidden`) y tapa el selector de idioma: el smoke
-  vuelve arriba antes de clicar; evaluar si el selector debería quedar accesible al subir 1 px.
 - `runCounter` imprime los cerrados sin separador de miles (hoy «1630»; en inglés debería ser
   «1,630»). Lo arregla la rama loop5 (su iteración 5); si no entra, se hace aquí.
 - `loop --huerfanas` (ramas `loop/*` sin PR), `producto --diff` (diff del README del producto entre
@@ -177,10 +175,6 @@ Lo que necesita a un humano. El loop no lo hace: lo anota acá y en su informe.
   el que imprime `--medir`).
 - Promover `dev` a `master` cuando quieras publicar: el loop integra en `dev` (tu decisión del
   2026-12-22) y `master` es la web publicada; nadie más la mueve.
-- (2026-12-21) Rama `claude/loop5-2026-12-11`, sin PR: iteraciones 2 a 5 hechas en una fusión
-  simulada (prerender, fuentes propias, cabecera con foco, separador de miles) y reclamos atómicos
-  para varias iteraciones a la vez. Rescatarla (PR contra `dev`) o descartarla; mientras no,
-  la iteración 2 vuelve a hacer el prerender desde cero.
 - «Automatically delete head branches» en el repo (`delete_branch_on_merge:false`).
 - «85 % del plan actual» (antes 87 %) es el % del backlog y baja mientras se siembran ítems (91 → 87 con 460
   cierres más): ¿rotular «del backlog» o quitarlo?
@@ -192,9 +186,10 @@ Lo que necesita a un humano. El loop no lo hace: lo anota acá y en su informe.
   `FEAT-19`, material interno o el modo demo). ¿Se dice alguno?
 - Fila «Conos, barreras y más (opcional)» del README del producto (detección de vocabulario
   abierto, opcional por configuración): la página la calla (`no_se_dice`). ¿Se dice?
-- Rama varada `claude/loop5-2026-12-11` (sin PR): trae prerender, fuentes autoalojadas, cabecera
-  con foco y separador de miles; los ítems 1 y 2 de la hoja de ruta la esperan. ¿Se rescata (con
-  renumeración) o se cierra?
+- Rama varada `claude/loop5-2026-12-11` (sin PR). Las fuentes propias y el foco de la cabecera ya
+  están aquí (2026-12-22, issues #9 y #10); le quedan sin traer el prerender por idioma (ítem 1 de
+  la hoja, que la espera), el separador de miles y los reclamos atómicos para correr varias
+  iteraciones a la vez. ¿Se rescata eso (con renumeración) o se cierra?
 - Material del repo privado (Brunell_Node): capturas de la app, versión y enlace a Releases,
   «Cerrado hace poco» del ROADMAP y guías de instalación. La hoja de ruta los tiene «En espera»
   (ítems 4, 5, 10 y 15) porque esta web es pública y sólo dice lo que «## Qué hace» presenta.
