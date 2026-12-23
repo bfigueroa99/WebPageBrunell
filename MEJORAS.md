@@ -165,9 +165,6 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquiera. En orden.
 
 - `tools/publicado.mjs` (commit_dev publicado contra master) cuando Pages esté activo.
-- Jerarquía de títulos: nadie exige un solo `h1` ni que los niveles no salten. Guarda en `check`.
-- El estado de la escena de incidentes y el reloj del HUD: comprobar qué oye un lector de pantalla
-  cuando cambian solos (`aria-live`, `aria-hidden`).
 - Lo que se imprime en inglés: el smoke sólo revisa la impresión en español.
 
 ## Pendiente de Benjamin
@@ -257,19 +254,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 53 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 54 · EXPANSION · Accesibilidad
-
-- **El enlace de la sección a la vista lleva `aria-current`** y su raya queda puesta: en la cabecera, en el menú del
-  celular y con colores forzados. En las secciones sin enlace no se marca ninguno.
-- **El menú sigue el orden de la página:** Incidentes va antes que Dashboards, arriba y en el pie; antes la marca
-  habría saltado hacia atrás.
-- **Prueba:** el smoke recorre las cinco secciones y dos sin enlace, y exige el orden.
-- Skill de turno: `design-critique` (su pregunta por la consistencia mostró que el menú no seguía el orden de la página).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #50
-- **Siguiente:** 55 CALIDAD.
+Las iteraciones 1 a 54 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 55 · CALIDAD · Calidad
 
@@ -377,3 +362,17 @@ Las iteraciones 1 a 53 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #58
 - **Siguiente:** 63 CALIDAD.
+
+### 2026-12-23 · Iteración 63 · CALIDAD · Calidad
+
+- **`tools/publicado.mjs` se saltó** (Pages apagado). Se tomaron los dos pendientes de lectores de pantalla.
+- **Apareció un error:** al llegar con el teclado a una pestaña de incidentes o de la maqueta, el pase automático
+  seguía y a los pocos segundos le quitaba la selección. Ahora se detiene al recibir el foco.
+- **Lo que cambia solo no se anuncia:** el reloj, la cuenta de la portada y el estado de la escena están en
+  `aria-hidden` y no hay ningún `aria-live`. Está bien así.
+- **Guardas:** `check` exige un solo `h1` y ningún nivel saltado; el smoke espera un pase completo con el foco puesto.
+- La invitación de las preguntas (62) ya no repite la línea que cierra la lista.
+- Skill de turno: `accessibility` (WCAG 2.4.6, 1.3.1 y 3.2.1: títulos en orden y ningún cambio de contexto por tener el foco).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #59
+- **Siguiente:** 64 EXPANSIÓN.

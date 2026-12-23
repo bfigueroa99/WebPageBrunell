@@ -1084,6 +1084,17 @@ escenario('Pausar animaciones (WCAG 2.2.2), escritorio', async (abrir) => {
     const r = await seMueve();
     if (!r.includes('marquee') || !r.some((x) => x.startsWith('escena'))) throw new Error(`no volvió a moverse (${r})`);
   });
+  await step(page, 'con el foco en una pestaña, el pase automático no le quita la selección', async () => {
+    await page.goto(`${base}/?lang=es`);
+    await esperaIntro(page);
+    for (const [fila, caja] of [['.dtab', '.dash__window'], ['.itab', '.incidents__screen']]) {
+      await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center', behavior: 'instant' }), caja);
+      const texto = await page.evaluate((s) => { const t = document.querySelector(`${s}[aria-selected="true"]`); t.focus({ preventScroll: true }); return t.textContent; }, fila);
+      await page.waitForTimeout(fila === '.dtab' ? 7000 : 13000);
+      const r = await page.evaluate(() => ({ texto: document.activeElement.textContent, sel: document.activeElement.getAttribute('aria-selected') }));
+      if (r.texto !== texto || r.sel !== 'true') throw new Error(`${fila}: quien tiene el foco en «${texto.trim().slice(0, 30)}» la pierde`);
+    }
+  });
   await page.context().close();
 });
 

@@ -232,6 +232,18 @@ test('Open Graph: falta la imagen, ruta relativa, otra medida o un archivo que n
   });
 });
 
+test('títulos: un nivel saltado, un segundo h1', async () => {
+  await conCopia((dir) => {
+    const ruta = join(dir, 'index.html');
+    const original = readFileSync(ruta, 'utf8');
+    writeFileSync(ruta, original.replace('<h3 data-i18n="step1.title">', '<h4 data-i18n="step1.title">').replace('<h2 id="cta-title"', '<h1 id="cta-title"'));
+    const r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ <h4> después de <h2>: se salta un nivel/m);
+    assert.match(r.out, /^FALLA index\.html:\d+ segundo <h1>/m);
+  });
+});
+
 test('la ficha nombra los roles como la página', async () => {
   await conCopia((dir) => {
     const ruta = join(dir, 'index.html');

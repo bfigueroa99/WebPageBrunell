@@ -237,6 +237,7 @@
   justify-content: space-between;
   gap: 18px 32px;
 }
+.faq .invita { margin-top: 12px; border-top: 0; }   /* la lista ya cierra con su línea */
 .invita p { flex: 1 1 18em; font-size: 1.125rem; color: var(--fg-2); text-wrap: pretty; }
 
 /* «Dibuja tu propia zona», al final de Cómo funciona. */
