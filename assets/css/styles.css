@@ -1307,6 +1307,16 @@ main, .footer { transition: opacity 0.2s ease; }
   .hero__content { padding-top: calc(var(--header-h) + 36px); gap: 20px; }
 }
 
+/* Celular acostado: titular, frase y botones caben sin bajar. Sin marcos de cámara y con el titular más chico. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .hud, .scroll-cue { display: none; }
+  .hero { min-height: 100svh; }
+  .hero__content { padding: calc(var(--header-h) + 8px) var(--pad) 84px; gap: 12px; }
+  .hero__title { font-size: clamp(34px, 10.4vh, 46px); }
+  .hero__lede { max-width: 76ch; font-size: 1rem; line-height: 1.4; }
+  .hero .pausa { left: var(--pad); bottom: 24px; }
+}
+
 /* ==========================================================================
    Menos movimiento
    ========================================================================== */
