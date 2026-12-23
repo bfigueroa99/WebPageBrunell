@@ -951,3 +951,16 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #48
 - **Siguiente:** 53 FIDELIDAD.
+
+### 2026-12-23 · Iteración 53 · FIDELIDAD · Fidelidad
+
+- **Producto sin commits nuevos** desde la 49 (`e1d7f97b6a23`): se releyeron los títulos, que nadie contrastaba.
+- **«Cada imagen, analizada al instante» no era cierto:** Brunell salta cuadros si no hay movimiento, si el equipo
+  va cargado o si nadie mira esa cámara (`motion_gate_enabled`, `frame_skip`, `viewer_idle_frame_skip`). Ahora
+  dice «Entiende lo que pasa, en tiempo real», como el README.
+- **Guarda:** `producto --check` pide para cada título la afirmación que lo respalda (`titulos`) y rechaza «cada
+  imagen» y «every frame». Cierra el pendiente de Calidad sobre los títulos sin fuente.
+- Skill de turno: `accessibility` (los niveles h2 y h3 de cada sección siguen en orden tras el cambio).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #49
+- **Siguiente:** 54 EXPANSIÓN.
