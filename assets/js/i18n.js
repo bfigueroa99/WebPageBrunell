@@ -308,6 +308,8 @@ window.BrunellI18n = {
     'faq9.a': 'Yes. You draw zones on each camera’s image: counting zones measure occupancy, dwell time and entries and exits, and detection zones only watch for the type of object you choose.',
     'faq10.q': 'Does it alert me every time it detects something?',
     'faq10.a': 'Out of the box, yes: every new person or object a camera detects becomes an incident with its image and shows up in your alerts. If that’s too much, turn it off per camera or narrow it with a rule for hours and minimum confidence.',
+    'faq13.q': 'Can each person choose which alerts they get?',
+    'faq13.a': 'Yes. Under “My alerts”, everyone picks the event types, cameras, days and hours for what reaches them by email or in the browser. If they pick nothing, they get everything. The most serious ones always arrive.',
     'faq5.q': 'Who can see the cameras?',
     'faq5.a': 'Only the people you authorize. There are three access levels, administrator, operator and read-only user, so everyone sees and does only what they should.',
     'faq8.q': 'Can I get reports automatically?',

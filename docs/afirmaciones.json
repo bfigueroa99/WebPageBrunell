@@ -166,6 +166,12 @@
     "zona.text": {
       "fila": "Zonas",
       "codigo": "src/ai/counter.py"
+    },
+    "faq13.a": {
+      "fila": "Incidentes de comportamiento",
+      "codigo": [
+        "src/core/preferencias_aviso.py"
+      ]
     }
   },
   "incidentes_fuente": "Nombre de incidente que muestra la página → el tipo que lo emite en Brunell_Node (TIPOS_EVENTO_VALIDOS de src/core/alert_rules.py; --medir los guarda en tipos_evento). --check falla si uno no está aquí o si el producto dejó de emitirlo, aunque su interfaz lo siga nombrando para las filas viejas.",
@@ -387,6 +393,10 @@
     ],
     "src/ai/background.py": [
       "def enforce_clip_disk_cap"
+    ],
+    "src/core/preferencias_aviso.py": [
+      "INSILENCIABLES",
+      "def permite"
     ]
   },
   "nombres_fuente": "Los nombres que la página comparte con la app, con su clave en static/js/i18n.js del producto: `--medir` guarda sus dos idiomas y `--check` falla si la página le pone otro (sin mirar mayúsculas). Los que la página cambia a propósito no van aquí: «Mapa de calor» (Calor), «Seguimiento» (Tracking), «Estado del equipo» (Recursos), «Administración» (Admin), «Flujo de tránsito» (Flujo de tráfico), «Resumen general» (Personalizado), «Multi-camera» (Multicam).",
