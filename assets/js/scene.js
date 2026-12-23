@@ -873,10 +873,12 @@
         : `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
       const txt = `${date}  ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
       g.font = `500 ${this.fs}px ${MONO}`;
-      g.textBaseline = 'top';
+      // En un recuadro angosto la fecha pisaría el nombre de la cámara, que va arriba: baja al pie.
+      const abajo = this.W < 260;
+      g.textBaseline = abajo ? 'bottom' : 'top';
       g.textAlign = 'right';
       g.fillStyle = 'rgba(255,255,255,0.75)';
-      g.fillText(txt, this.W - 10, 10);
+      g.fillText(txt, this.W - 10, abajo ? this.H - 8 : 10);
       g.textAlign = 'left';
     }
 

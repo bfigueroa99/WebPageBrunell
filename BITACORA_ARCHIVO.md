@@ -701,3 +701,15 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #29
 - **Siguiente:** 34 EXPANSIÓN, primer pendiente de la Hoja.
+
+### 2026-12-23 · Iteración 34 · EXPANSION · Accesibilidad
+
+- **Hasta 900 px de ancho** la marca, ES/EN, las pestañas del panel y los enlaces del pie miden 44 px o más
+  (WCAG 2.5.5). La píldora del idioma pierde su aire interior y la cabecera no crece. También en el 404.
+- `docs/linea_base.json`: `controles_bajo_44px` baja de 14 a 0, y el smoke exige 44 en el celular (320 y 768
+  px medidos aparte: ninguno corto). En escritorio sigue en 24.
+- **Hallazgo:** en 320×640 la portada no cabe; pasa al primer lugar de Calidad.
+- Skill de turno: `accessibility` (tamaño del objetivo, foco y nombre de cada control; lo que quedaba corto era sólo el tamaño).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #30
+- **Siguiente:** 35 CALIDAD: la portada en teléfonos bajos.

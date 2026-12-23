@@ -162,11 +162,6 @@ Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquie
 
 - `tools/publicado.mjs` (commit_dev publicado contra master) cuando Pages esté activo.
 - `fondoP95` mide con la escena congelada (menos movimiento); con animación puede ser peor.
-- Impresión: se pierden el relleno de las barras de etapa y «Hoy» de la línea de tiempo.
-- Celular: la hora de cada cámara del monitor se pisa con su nombre («CAM 01 · ENTRANCE 16:47:49»).
-- Maqueta del panel: «Actividad de zonas · septiembre» quedó vieja (la hoja dice diciembre).
-- Menos movimiento: el manifiesto (230vh) y los tres pasos (320vh) siguen fijados al scroll y dejan
-  pantallas vacías.
 - Las 11 vistas y las formas de reporte parecen botones (píldora con borde) y no hacen nada: darles
   forma de etiqueta, o que las que están en la maqueta abran su pestaña.
 - Alcance de las afirmaciones: `codigo` prueba que el archivo existe, no que diga lo que la frase
@@ -258,19 +253,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 33 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 34 · EXPANSION · Accesibilidad
-
-- **Hasta 900 px de ancho** la marca, ES/EN, las pestañas del panel y los enlaces del pie miden 44 px o más
-  (WCAG 2.5.5). La píldora del idioma pierde su aire interior y la cabecera no crece. También en el 404.
-- `docs/linea_base.json`: `controles_bajo_44px` baja de 14 a 0, y el smoke exige 44 en el celular (320 y 768
-  px medidos aparte: ninguno corto). En escritorio sigue en 24.
-- **Hallazgo:** en 320×640 la portada no cabe; pasa al primer lugar de Calidad.
-- Skill de turno: `accessibility` (tamaño del objetivo, foco y nombre de cada control; lo que quedaba corto era sólo el tamaño).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #30
-- **Siguiente:** 35 CALIDAD: la portada en teléfonos bajos.
+Las iteraciones 1 a 34 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 35 · CALIDAD · Calidad
 
@@ -376,3 +359,19 @@ Las iteraciones 1 a 33 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #38
 - **Siguiente:** 43 CALIDAD.
+
+### 2026-12-23 · Iteración 43 · CALIDAD · Calidad
+
+- **Quien pide menos movimiento ya no cruza pantallas vacías.** El manifiesto y los tres pasos dejan de
+  quedar fijados al scroll: se leen enteros y seguidos, con el monitor en su estado final. En el celular la
+  sección baja de unas cuatro pantallas a menos de dos.
+- **Monitor en el celular:** la fecha de cada cámara baja al pie y ya no pisa su nombre.
+- **Papel:** las barras de etapa se imprimen con lo que llevan. «Hoy» no se imprime: el estado de cada etapa
+  ya lo dice su etiqueta.
+- **Maqueta:** el reporte dice «último mes», que no envejece, en vez de «septiembre».
+- Routine comparada con `docs/ROUTINE.md`: sigue apagada y con el prompt viejo, ya anotado para Benjamin.
+- **Prueba:** un paso nuevo del smoke para los tres pasos y otro control en la impresión.
+- Skill de turno: `accessibility` (menos movimiento no es la misma página congelada: el contenido que dependía del scroll se muestra entero).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #39
+- **Siguiente:** 44 EXPANSIÓN.

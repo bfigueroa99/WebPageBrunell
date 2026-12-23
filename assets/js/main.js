@@ -276,7 +276,7 @@
     if (stepNum) stepNum.textContent = String(i + 1).padStart(2, '0');
     feeds.forEach((f) => f.set({ overlays: i >= 1, alert: i >= 2 && f.o.suspect }));
   }
-  setStep(0);
+  setStep(reduce ? 2 : 0);   // con menos movimiento los tres pasos van a la vista y el monitor muestra el final
 
   /* ---------- Bucle de scroll (un solo rAF) ---------- */
 
@@ -319,7 +319,7 @@
       scrubWords.forEach((w, i) => w.classList.toggle('is-lit', i < lit));
     }
 
-    if (track) {
+    if (track && !reduce) {
       const r = track.getBoundingClientRect();
       const total = r.height - vh;
       const p = clamp(-r.top / (total || 1), 0, 1);
