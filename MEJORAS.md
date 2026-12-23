@@ -488,5 +488,5 @@ Las iteraciones 1 a 16 están en `BITACORA_ARCHIVO.md`.
 - **Diff del producto** 8db3b5dd37b6..686deb06156c en README y ROADMAP: nada que cambie una frase de la página.
 - Skill de turno: `design-critique` (mirar el panel de incidentes sin la cuarta barra: se lee igual).
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
-- PR: pendiente
+- PR: #21
 - **Siguiente:** iteración 26, EXPANSIÓN: primer pendiente de la hoja de otro eje.
