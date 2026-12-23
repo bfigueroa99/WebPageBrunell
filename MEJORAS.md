@@ -127,9 +127,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 33. ~~**¿Se conecta con otros sistemas?**~~ hecho en #46 · Contenido.
 34. ~~**Ícono para el teléfono y los buscadores**~~ hecho en #48 · Descubribilidad.
 35. ~~**La navegación dice dónde estás**~~ hecho en #50 · Accesibilidad.
-36. **¿Cuánto tiempo se guardan los videos?** · Contenido. Pregunta nueva: 30 días de fábrica y un tope
-    de disco, los dos ajustables. Evidencia: `clip_retention_days` y `enforce_clip_disk_cap` en
-    `src/core/config.py`.
+36. ~~**¿Cuánto tiempo se guardan los videos?**~~ hecho en #52 · Contenido.
 37. **Dibuja tu propia zona** · Contenido. En «Cómo funciona», una escena donde quien visita arrastra
     una zona y ve cuántas personas entran y salen. Con teclado y sin JavaScript queda la imagen fija.
     Evidencia: fila «Zonas» de «Qué hace».
@@ -150,6 +148,23 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 43. **Encontrar un momento sin mirar horas** · Contenido. Una tarjeta para la búsqueda: por palabras, por
     parecido y por franja horaria. Evidencia: `src/web/routes/search.py` (`MARKET-1`, `MARKET-53`,
     `MARKET-89`); hoy es media frase en «Seguimiento».
+44. **¿Y si una cámara falla o la tapan?** · Contenido. Pregunta nueva: avisa si se cae, si le tapan el lente
+    o si la imagen se congela o se desenfoca, y propone la causa probable. Evidencia:
+    `src/ai/salud_imagen.py` y `src/core/causa_camara.py`.
+45. **La demo a la vista con el celular acostado** · Conversión. A 667×375 el botón de la portada queda bajo el
+    pliegue. Comprobar: paso del smoke a esa medida, en los dos idiomas.
+46. **La evidencia que no se borra** · Contenido. En «Comparte sin exponer» o en la pregunta de los videos: marcar
+    un registro para conservarlo aunque venza el plazo. Evidencia: `legal-hold` en
+    `src/web/routes/analytics.py` (`MARKET-33`).
+47. **Las secciones de abajo no cuestan al cargar** · Rendimiento y privacidad. `content-visibility` en lo que está
+    fuera de pantalla, sin saltos de scroll ni anclas corridas. Comprobar: CLS y anclas en el smoke.
+48. **Una copia en otro equipo** · Contenido. Pregunta o ítem de Privacidad: respaldo de la evidencia a una carpeta
+    de la red propia, nunca a una nube obligatoria. Evidencia: `backup_dest_path` en
+    `src/core/config.py`.
+49. **De cada sección a su pregunta** · Descubribilidad. Enlaces con texto propio desde incidentes, dashboards y
+    capacidades a la respuesta que los amplía. Comprobar: `check` y un paso que abra la pregunta.
+50. **Copiar el enlace de una respuesta** · Conversión. Un botón en cada pregunta abierta que copia su dirección,
+    con aviso para lector de pantalla y en el idioma visible. Comprobar: smoke.
 
 ## Calidad: pendientes
 
@@ -246,21 +261,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 46 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 47 · CALIDAD · Calidad
-
-- **Las 11 vistas y las formas de reporte son listas, no píldoras.** Parecían botones y no hacían nada; ahora se
-  leen como una enumeración, y un lector de pantalla anuncia cuántas hay.
-- **El contraste del titular se mide con la escena en marcha,** en cinco momentos y con el peor de ellos, en
-  escritorio y celular. Antes sólo se medía con la escena quieta.
-- Cifras del producto al día: 1.753 de 1.955 (89 %).
-- Routine: igual que en la 43. Se suman tres pendientes a la lista.
-- **Prueba:** dos pasos nuevos del smoke.
-- Skill de turno: `ux-copy` (las formas también son texto: un borde de píldora dice «tócame»).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #43
-- **Siguiente:** 48 EXPANSIÓN.
+Las iteraciones 1 a 47 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 48 · EXPANSION · Accesibilidad
 
@@ -363,3 +364,15 @@ Las iteraciones 1 a 46 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #51
 - **Siguiente:** 56 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 56 · EXPANSION · Contenido
+
+- **Pregunta nueva, es y en,** junto a la de las imágenes: 30 días de fábrica, un tope de disco que borra primero lo
+  más antiguo, y los dos ajustables.
+- **Dice también lo que no hace:** la grabación continua viene apagada y se activa por cámara
+  (`continuous_recording_enabled`). Quien compara con un grabador de siempre lo da por hecho.
+- **Fuente vigilada:** la seña es `clip_retention_days: int = 30`; si el producto cambia el plazo, `--check` lo dice.
+- Skill de turno: `on-page-seo` (la respuesta parte por el dato que se busca, los 30 días, en la primera frase).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #52
+- **Siguiente:** 57 FIDELIDAD.

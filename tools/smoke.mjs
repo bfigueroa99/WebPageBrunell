@@ -761,10 +761,10 @@ for (const javaScriptEnabled of [true, false]) {
     });
     if (javaScriptEnabled) {
       await step(page, 'pregunta: la dirección sigue a la que se abre y se limpia al cerrarla', async () => {
-        const quinta = page.locator('.faq summary').nth(4);
-        await quinta.click();
+        const avisos = page.locator('.faq details:has(#pregunta-avisos) summary');
+        await avisos.click();
         await page.waitForFunction(() => location.hash === '#pregunta-avisos', null, { timeout: 2000 });
-        await quinta.click();
+        await avisos.click();
         await page.waitForFunction(() => !location.hash && location.search === '?lang=en', null, { timeout: 2000 });
       });
     }

@@ -872,3 +872,17 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #42
 - **Siguiente:** 47 CALIDAD.
+
+### 2026-12-23 · Iteración 47 · CALIDAD · Calidad
+
+- **Las 11 vistas y las formas de reporte son listas, no píldoras.** Parecían botones y no hacían nada; ahora se
+  leen como una enumeración, y un lector de pantalla anuncia cuántas hay.
+- **El contraste del titular se mide con la escena en marcha,** en cinco momentos y con el peor de ellos, en
+  escritorio y celular. Antes sólo se medía con la escena quieta.
+- Cifras del producto al día: 1.753 de 1.955 (89 %).
+- Routine: igual que en la 43. Se suman tres pendientes a la lista.
+- **Prueba:** dos pasos nuevos del smoke.
+- Skill de turno: `ux-copy` (las formas también son texto: un borde de píldora dice «tócame»).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #43
+- **Siguiente:** 48 EXPANSIÓN.
