@@ -39,6 +39,15 @@ Cero preguntas: lo que sea del humano va a «Pendiente de Benjamin» y al inform
 
 ## §3 Hacer el ítem
 
+**Skill de turno.** Además de las fijas, cada iteración usa una del catálogo de skillsf99, la que
+hace más que este loop no usa: `python3 "$SKILLSF99/loop/loop.py" rotar .` la nombra, con su ruta y
+con qué mirar. Se lee entera y se usa: para encontrar el trabajo si está por elegir dentro de lo que
+tocó, o para mirar el diff antes del PR si ya está dado. Lo que encuentre de más va a la lista de
+pendientes del loop, no a este cambio. Queda en el cuerpo de un commit de la iteración
+(`Skill-de-turno: <nombre>`, y `Skill-de-turno-saltada: <nombre> (<motivo>)` por cada una que no
+calzó) y en el registro del ítem. Aquí se fusiona con squash: esas líneas van en el mensaje del
+squash. Sin skillsf99 a mano, o si la orden sale 3, se sigue sin ella y se dice.
+
 Según el modo, como dice «## Cómo elige cada iteración» de `MEJORAS.md`:
 
 - **FIDELIDAD:** diff del producto entre el `commit_dev` de master y el nuevo
