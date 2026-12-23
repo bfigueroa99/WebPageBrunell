@@ -124,9 +124,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 30. ~~**El correo de la demo ya viene escrito**~~ hecho en #40 · Conversión.
 31. ~~**El inglés se baja sólo cuando hace falta**~~ hecho en #42 · Rendimiento y privacidad.
 32. ~~**Texto al 200 %**~~ hecho en #44 · Accesibilidad.
-33. **¿Se conecta con otros sistemas?** · Contenido. Pregunta nueva. Evidencia: fila «100% local /
-    air-gapped» («webhooks e integraciones son opt-in») y `FEAT-13`; la página sólo lo dice en la
-    hoja de ruta.
+33. ~~**¿Se conecta con otros sistemas?**~~ hecho en #46 · Contenido.
 34. **Ícono para el teléfono y los buscadores** · Descubribilidad. PNG de 180 y 192 px desde
     `favicon.svg`. Comprobar: `tools/check.mjs` exige las medidas. Evidencia: sólo hay SVG, que iOS
     no usa.
@@ -254,22 +252,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 40 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 41 · FIDELIDAD · Fidelidad
-
-- `producto --diff`: sin cambios en README ni ROADMAP desde la 37. Se contrastó con el código cada texto
-  largo de la página: búsqueda con palabras y color (`search.py`), 24 h/7/30 días del mapa de calor, pico y
-  promedio de ocupación, turnos, enlaces que vencen y se anulan. Todo está.
-- **Se quita «En minutos ves todo tu recinto»** (es y en): ningún documento del producto mide cuánto toma
-  instalarlo, y «Instalación en un solo paso» sigue sin hacer en la propia hoja de ruta.
-- **Guarda nueva:** `no_se_promete` en `docs/afirmaciones.json` lista plazos, garantías y sellos sin
-  respaldo; `producto --check` falla si uno aparece en cualquiera de los dos idiomas.
-- «En el horizonte» sigue bien: patentes, sonido, fuego y color están a medio hacer (falta calibrarlos).
-- Skill de turno: `on-page-seo` (revisó título, descripción y jerarquía de encabezados: sin saltos de nivel).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #37
-- **Siguiente:** 42 EXPANSIÓN.
+Las iteraciones 1 a 41 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 42 · EXPANSION · Descubribilidad
 
@@ -377,3 +360,16 @@ Las iteraciones 1 a 40 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #45
 - **Siguiente:** 50 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 50 · EXPANSION · Contenido
+
+- **Pregunta nueva, es y en:** avisa a otros programas (webhooks), publica para automatizaciones (MQTT) y recibe
+  eventos de un control de acceso, un sensor o una alarma. Cada parte cita su archivo y sus señas. No nombra la
+  central receptora (`FEAT-395`), que sigue abierta en el producto.
+- **Corrige un cambio de idioma que se deshacía** (de la 46): tocar EN y enseguida ES, con el inglés todavía
+  bajando, terminaba en inglés. Ahora manda el último toque.
+- **Prueba:** el smoke retiene `i18n.js`, toca los dos botones y lo suelta.
+- Skill de turno: `click-path-audit` (seguir cada toque hasta su estado final encontró el cambio de idioma que se deshacía).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #46
+- **Siguiente:** 51 CALIDAD.

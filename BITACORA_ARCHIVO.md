@@ -791,3 +791,18 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #36
 - **Siguiente:** 41 FIDELIDAD.
+
+### 2026-12-23 · Iteración 41 · FIDELIDAD · Fidelidad
+
+- `producto --diff`: sin cambios en README ni ROADMAP desde la 37. Se contrastó con el código cada texto
+  largo de la página: búsqueda con palabras y color (`search.py`), 24 h/7/30 días del mapa de calor, pico y
+  promedio de ocupación, turnos, enlaces que vencen y se anulan. Todo está.
+- **Se quita «En minutos ves todo tu recinto»** (es y en): ningún documento del producto mide cuánto toma
+  instalarlo, y «Instalación en un solo paso» sigue sin hacer en la propia hoja de ruta.
+- **Guarda nueva:** `no_se_promete` en `docs/afirmaciones.json` lista plazos, garantías y sellos sin
+  respaldo; `producto --check` falla si uno aparece en cualquiera de los dos idiomas.
+- «En el horizonte» sigue bien: patentes, sonido, fuego y color están a medio hacer (falta calibrarlos).
+- Skill de turno: `on-page-seo` (revisó título, descripción y jerarquía de encabezados: sin saltos de nivel).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #37
+- **Siguiente:** 42 EXPANSIÓN.

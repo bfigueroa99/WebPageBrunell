@@ -763,6 +763,20 @@ for (const javaScriptEnabled of [true, false]) {
 
 escenario('Celular 390×844, en inglés pero sin i18n.js', async (abrir) => {
   const page = await abrir(celular);
+  await step(page, 'cambio de idea: tocar EN y luego ES mientras baja el inglés deja la página en español', async () => {
+    let soltar;
+    const espera = new Promise((ok) => { soltar = ok; });
+    await page.route('**/i18n.js', async (r) => { await espera; await r.continue(); }, { times: 1 });
+    await page.goto(`${base}/?lang=es`);
+    await esperaIntro(page);
+    await page.locator('.header .lang [data-lang="en"]').click();
+    await page.locator('.header .lang [data-lang="es"]').click();
+    soltar();
+    await page.waitForFunction(() => window.BrunellI18n, null, { timeout: 4000 });
+    await page.waitForTimeout(500);
+    const l = await page.evaluate(() => document.documentElement.lang);
+    if (l !== 'es') throw new Error(`quedó en ${l}`);
+  });
   await step(page, 'sin i18n.js: queda en español, a la vista, y se puede volver a pedir el inglés', async () => {
     let cortado = true;
     await page.route('**/i18n.js', (r) => (cortado ? r.abort() : r.continue()));
