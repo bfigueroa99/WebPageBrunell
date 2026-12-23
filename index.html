@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Política de contenido: sólo lo propio y el script de idioma de abajo (por su
        hash). tools/check.mjs recalcula los hashes y falla si el script cambia sin actualizarlos. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-PV/ih741ahh0CUPCUZ9fQ8xCIZ22E6gh/HH6Rn5tUYo='; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-PV/ih741ahh0CUPCUZ9fQ8xCIZ22E6gh/HH6Rn5tUYo='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Brunell — Cámaras que entienden lo que ven</title>
   <meta name="description" content="Brunell convierte las cámaras que ya tienes en un sistema que detecta, entiende y te avisa cuando algo importa. Todo ocurre en tu propio lugar, sin enviar imágenes a la nube.">
   <meta name="theme-color" content="#161616">
@@ -358,10 +358,10 @@
                 <div class="panel">
                   <div class="panel__head"><span class="panel__title" data-i18n="panel.occupancy">Ocupación por zona</span><span class="panel__meta" data-i18n="panel.now">Ahora</span></div>
                   <div class="hbars">
-                    <div class="hbar" style="--v: 82%"><span data-i18n="zone.1">Acceso principal</span><b>14</b><i></i></div>
-                    <div class="hbar" style="--v: 56%"><span data-i18n="zone.2">Estacionamiento</span><b>5</b><i></i></div>
-                    <div class="hbar hbar--alert" style="--v: 34%"><span data-i18n="zone.3">Bodega · zona B</span><b>2</b><i></i></div>
-                    <div class="hbar" style="--v: 12%"><span data-i18n="zone.4">Pasillo</span><b>1</b><i></i></div>
+                    <div class="hbar" data-var="--v: 82%"><span data-i18n="zone.1">Acceso principal</span><b>14</b><i></i></div>
+                    <div class="hbar" data-var="--v: 56%"><span data-i18n="zone.2">Estacionamiento</span><b>5</b><i></i></div>
+                    <div class="hbar hbar--alert" data-var="--v: 34%"><span data-i18n="zone.3">Bodega · zona B</span><b>2</b><i></i></div>
+                    <div class="hbar" data-var="--v: 12%"><span data-i18n="zone.4">Pasillo</span><b>1</b><i></i></div>
                   </div>
                 </div>
               </div>
@@ -404,9 +404,9 @@
                 <div class="panel">
                   <div class="panel__head"><span class="panel__title" data-i18n="panel.bytype">Por tipo</span><span class="panel__meta" data-i18n="panel.week">Últimos 7 días</span></div>
                   <div class="hbars">
-                    <div class="hbar hbar--alert" style="--v: 90%"><span data-i18n="inc.1">Merodeo</span><b>9</b><i></i></div>
-                    <div class="hbar hbar--alert" style="--v: 50%"><span data-i18n="inc.3">Movimiento súbito</span><b>5</b><i></i></div>
-                    <div class="hbar hbar--alert" style="--v: 30%"><span data-i18n="inc.2">Posible caída</span><b>3</b><i></i></div>
+                    <div class="hbar hbar--alert" data-var="--v: 90%"><span data-i18n="inc.1">Merodeo</span><b>9</b><i></i></div>
+                    <div class="hbar hbar--alert" data-var="--v: 50%"><span data-i18n="inc.3">Movimiento súbito</span><b>5</b><i></i></div>
+                    <div class="hbar hbar--alert" data-var="--v: 30%"><span data-i18n="inc.2">Posible caída</span><b>3</b><i></i></div>
                   </div>
                 </div>
               </div>
@@ -448,11 +448,11 @@
         </div>
         <div class="reports__types">
           <div class="rtype" data-reveal><b data-i18n="rtype.1">Detecciones</b><span data-i18n="rtype.1d">Cuántas personas, vehículos y objetos vio cada cámara.</span></div>
-          <div class="rtype" data-reveal style="--d:.05s"><b data-i18n="rtype.2">Comportamiento</b><span data-i18n="rtype.2d">Merodeos, movimientos súbitos y posibles caídas, con fecha y cámara.</span></div>
-          <div class="rtype" data-reveal style="--d:.1s"><b data-i18n="rtype.3">Actividad de zonas</b><span data-i18n="rtype.3d">Entradas, salidas y ocupación de cada zona que definiste.</span></div>
-          <div class="rtype" data-reveal style="--d:.15s"><b data-i18n="rtype.4">Flujo de tránsito</b><span data-i18n="rtype.4d">El movimiento hora a hora, para ver tus horas punta.</span></div>
-          <div class="rtype" data-reveal style="--d:.2s"><b data-i18n="rtype.5">Ocupación</b><span data-i18n="rtype.5d">El pico y el promedio de personas en cada espacio.</span></div>
-          <div class="rtype" data-reveal style="--d:.25s"><b data-i18n="rtype.6">Resumen general</b><span data-i18n="rtype.6d">Lo más importante del período, en una sola página.</span></div>
+          <div class="rtype" data-reveal data-var="--d: .05s"><b data-i18n="rtype.2">Comportamiento</b><span data-i18n="rtype.2d">Merodeos, movimientos súbitos y posibles caídas, con fecha y cámara.</span></div>
+          <div class="rtype" data-reveal data-var="--d: .1s"><b data-i18n="rtype.3">Actividad de zonas</b><span data-i18n="rtype.3d">Entradas, salidas y ocupación de cada zona que definiste.</span></div>
+          <div class="rtype" data-reveal data-var="--d: .15s"><b data-i18n="rtype.4">Flujo de tránsito</b><span data-i18n="rtype.4d">El movimiento hora a hora, para ver tus horas punta.</span></div>
+          <div class="rtype" data-reveal data-var="--d: .2s"><b data-i18n="rtype.5">Ocupación</b><span data-i18n="rtype.5d">El pico y el promedio de personas en cada espacio.</span></div>
+          <div class="rtype" data-reveal data-var="--d: .25s"><b data-i18n="rtype.6">Resumen general</b><span data-i18n="rtype.6d">Lo más importante del período, en una sola página.</span></div>
         </div>
       </div>
     </section>
@@ -479,7 +479,7 @@
           </div>
         </article>
 
-        <article class="card card--wide" data-reveal style="--d:.08s">
+        <article class="card card--wide" data-reveal data-var="--d: .08s">
           <div class="card__body">
             <p class="card__kicker" data-i18n="multi.kicker">Multicámara</p>
             <h3 data-i18n="multi.title">La misma persona, de cámara en cámara.</h3>
@@ -495,7 +495,7 @@
           </div>
         </article>
 
-        <article class="card" data-reveal style="--d:.12s">
+        <article class="card" data-reveal data-var="--d: .12s">
           <div class="mini-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="card__body">
             <p class="card__kicker" data-i18n="track.kicker">Seguimiento</p>
@@ -504,7 +504,7 @@
           </div>
         </article>
 
-        <article class="card" data-reveal style="--d:.16s">
+        <article class="card" data-reveal data-var="--d: .16s">
           <div class="rule" aria-hidden="true">
             <span data-i18n="rule.who">Persona</span><span data-i18n="rule.where">en Bodega</span><span data-i18n="rule.when">22:00 – 06:00</span><span class="rule__then" data-i18n="rule.then">Avisar</span>
           </div>
@@ -524,7 +524,7 @@
           </div>
         </article>
 
-        <article class="card card--half" data-reveal style="--d:.06s">
+        <article class="card card--half" data-reveal data-var="--d: .06s">
           <div class="link-pill" aria-hidden="true"><span data-i18n="share.pill">clip · incidente</span><b data-i18n="share.expires">vence en 60 min</b></div>
           <div class="card__body">
             <p class="card__kicker" data-i18n="share.kicker">Compartir</p>
@@ -544,8 +544,8 @@
           <p class="section-lede" data-reveal data-i18n="privacy.lede">Brunell trabaja dentro de tu red. Las imágenes se analizan en tu propio equipo y nada sale a internet a menos que tú lo decidas.</p>
           <ul class="checklist">
             <li data-reveal data-i18n="privacy.check1">Funciona incluso sin conexión a internet.</li>
-            <li data-reveal style="--d:.08s" data-i18n="privacy.check2">Tus imágenes no pasan por servidores de terceros.</li>
-            <li data-reveal style="--d:.16s" data-i18n="privacy.check3">Cada acceso protegido, con permisos por persona.</li>
+            <li data-reveal data-var="--d: .08s" data-i18n="privacy.check2">Tus imágenes no pasan por servidores de terceros.</li>
+            <li data-reveal data-var="--d: .16s" data-i18n="privacy.check3">Cada acceso protegido, con permisos por persona.</li>
           </ul>
         </div>
 
@@ -598,8 +598,8 @@
     <!-- ============ CIFRAS ============ -->
     <section class="figures" aria-label="Brunell en cifras" data-i18n-attr="aria-label:figures.aria">
       <div class="figure" data-reveal><span class="figure__num" data-count="100" data-suffix="%">100%</span><span class="figure__label" data-i18n="fig1">del análisis ocurre en tu propio equipo</span></div>
-      <div class="figure" data-reveal style="--d:.08s"><span class="figure__num" data-count="2">2</span><span class="figure__label" data-i18n="fig2">idiomas en la app, se cambia sin recargar</span></div>
-      <div class="figure" data-reveal style="--d:.16s"><span class="figure__num" data-count="3">3</span><span class="figure__label" data-i18n="fig3">niveles de acceso para tu equipo</span></div>
+      <div class="figure" data-reveal data-var="--d: .08s"><span class="figure__num" data-count="2">2</span><span class="figure__label" data-i18n="fig2">idiomas en la app, se cambia sin recargar</span></div>
+      <div class="figure" data-reveal data-var="--d: .16s"><span class="figure__num" data-count="3">3</span><span class="figure__label" data-i18n="fig3">niveles de acceso para tu equipo</span></div>
     </section>
 
     <!-- ============ ROADMAP ============ -->
@@ -615,18 +615,18 @@
 
       <div class="roadmap__summary">
         <div class="rsum" data-reveal><span class="rsum__num" data-count="89" data-suffix="%" data-cifra="backlog.pct">89%</span><span data-i18n="rsum.1">del plan actual ya está completado</span></div>
-        <div class="rsum" data-reveal style="--d:.08s"><span class="rsum__num" data-count="1741" data-cifra="backlog.cerrados">1.741</span><span data-i18n="rsum.2">mejoras y correcciones entregadas</span></div>
-        <div class="rsum" data-reveal style="--d:.16s"><span class="rsum__num" data-count="3" data-suffix="×">3×</span><span data-i18n="rsum.3">más cámaras por equipo: la meta de la etapa en curso</span></div>
+        <div class="rsum" data-reveal data-var="--d: .08s"><span class="rsum__num" data-count="1741" data-cifra="backlog.cerrados">1.741</span><span data-i18n="rsum.2">mejoras y correcciones entregadas</span></div>
+        <div class="rsum" data-reveal data-var="--d: .16s"><span class="rsum__num" data-count="3" data-suffix="×">3×</span><span data-i18n="rsum.3">más cámaras por equipo: la meta de la etapa en curso</span></div>
       </div>
 
-      <div class="timeline" style="--now: 47%">
+      <div class="timeline" data-var="--now: 47%">
         <div class="timeline__rail" aria-hidden="true"><span></span><em class="timeline__now" data-i18n="roadmap.now">Hoy</em></div>
 
         <article class="stage stage--done" data-fase="2" data-reveal>
           <span class="stage__dot" aria-hidden="true"></span>
           <span class="stage__status" data-i18n="stage.done">Completado</span>
           <h3 data-i18n="stage1.title">Plataforma completa</h3>
-          <div class="stage__progress"><i style="--p: 100%"></i><small data-i18n="stage1.progress">9 de 9 objetivos</small></div>
+          <div class="stage__progress"><i data-var="--p: 100%"></i><small data-i18n="stage1.progress">9 de 9 objetivos</small></div>
           <ul>
             <li class="done" data-i18n="stage1.i1">Alertas al instante en pantalla</li>
             <li class="done" data-i18n="stage1.i2">Dashboards, reportes e incidentes con clip</li>
@@ -636,11 +636,11 @@
           </ul>
         </article>
 
-        <article class="stage stage--now" data-fase="0" data-reveal style="--d:.08s">
+        <article class="stage stage--now" data-fase="0" data-reveal data-var="--d: .08s">
           <span class="stage__dot" aria-hidden="true"></span>
           <span class="stage__status" data-i18n="stage.now">En curso</span>
           <h3 data-i18n="stage2.title">Estabilidad</h3>
-          <div class="stage__progress"><i style="--p: 87%"></i><small data-i18n="stage2.progress">7 de 8 objetivos</small></div>
+          <div class="stage__progress"><i data-var="--p: 87%"></i><small data-i18n="stage2.progress">7 de 8 objetivos</small></div>
           <ul>
             <li class="done" data-i18n="stage2.i1" data-cifra="backlog.cerrados" data-cifra-formato="mas-de">Más de 1.740 mejoras y correcciones ya entregadas</li>
             <li class="done" data-i18n="stage2.i2">Recuperación automática si algo se detiene</li>
@@ -649,11 +649,11 @@
           </ul>
         </article>
 
-        <article class="stage stage--now" data-fase="1" data-reveal style="--d:.16s">
+        <article class="stage stage--now" data-fase="1" data-reveal data-var="--d: .16s">
           <span class="stage__dot" aria-hidden="true"></span>
           <span class="stage__status" data-i18n="stage.now">En curso</span>
           <h3 data-i18n="stage3.title">Más cámaras por equipo</h3>
-          <div class="stage__progress"><i style="--p: 71%"></i><small data-i18n="stage3.progress">5 de 7 objetivos</small></div>
+          <div class="stage__progress"><i data-var="--p: 71%"></i><small data-i18n="stage3.progress">5 de 7 objetivos</small></div>
           <ul>
             <li class="done" data-i18n="stage3.i1">Medición de cuántas cámaras soporta cada equipo</li>
             <li data-i18n="stage3.i2">Pasar de 8 cámaras recomendadas a 24 por equipo</li>
@@ -661,11 +661,11 @@
           </ul>
         </article>
 
-        <article class="stage stage--next" data-fase="3" data-reveal style="--d:.24s">
+        <article class="stage stage--next" data-fase="3" data-reveal data-var="--d: .24s">
           <span class="stage__dot" aria-hidden="true"></span>
           <span class="stage__status" data-i18n="stage.next">Siguiente</span>
           <h3 data-i18n="stage4.title">Llegar a más lugares</h3>
-          <div class="stage__progress"><i style="--p: 60%"></i><small data-i18n="stage4.progress">3 de 5 objetivos</small></div>
+          <div class="stage__progress"><i data-var="--p: 60%"></i><small data-i18n="stage4.progress">3 de 5 objetivos</small></div>
           <ul>
             <li data-i18n="stage4.i1">Instalación en un solo paso, con guía en inglés</li>
             <li data-i18n="stage4.i3">Versiones oficiales publicadas, listas para descargar</li>

@@ -551,3 +551,16 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
 - PR: #18
 - **Siguiente:** iteración 23, CALIDAD: el smoke con los escenarios a la vez.
+
+### 2026-12-23 · Iteración 23 · CALIDAD · Calidad
+
+- **Smoke en paralelo:** cada escenario se registra con `escenario(título, fn)` y corre en su propio
+  contexto, hasta uno por núcleo y máximo cuatro. El informe sale entero y en orden, no mezclado.
+  De 51 a 21 s con cuatro núcleos; los 44 pasos son los mismos.
+- **`--solo <texto>`** corre sólo los escenarios con ese texto en el título. Uno que no existe sale 2 y
+  dice cuáles hay, sin abrir el navegador. La puerta los corre todos.
+- **Prueba:** `tools/smoke.test.mjs`, con un sitio roto: el fallo sale bajo su título y la salida es 1.
+- Skill de turno: `plain-language` (los mensajes del corredor dicen qué falta y qué hay).
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: #19
+- **Siguiente:** iteración 24, EXPANSIÓN: primer pendiente de la hoja de otro eje.

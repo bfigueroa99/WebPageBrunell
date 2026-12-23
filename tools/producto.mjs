@@ -343,8 +343,8 @@ function evaluar(j, html, i18n, aplicar) {
     if (!m) { mal(`etapa data-fase=${k}: no hay <article data-fase="${k}"> en index.html (Fase ${k} ${f.nombre})`); continue; }
     const cuerpo = m[1];
     const small = /<small\b[^>]*\bdata-i18n="(stage\d+\.progress)"[^>]*>([^<]*)<\/small>/.exec(cuerpo);
-    const barra = /<i style="--p: (\d+)%"><\/i>/.exec(cuerpo);
-    if (!small || !barra) { mal(`etapa data-fase=${k}: falta <small data-i18n="stageN.progress"> o <i style="--p: N%">`); continue; }
+    const barra = /<i data-var="--p: (\d+)%"><\/i>/.exec(cuerpo);
+    if (!small || !barra) { mal(`etapa data-fase=${k}: falta <small data-i18n="stageN.progress"> o <i data-var="--p: N%">`); continue; }
     const donde = cita('index.html', html, m.index + small.index);
     const esperadoEs = `${f.hechos} de ${f.total} objetivos`;
     const esperadoEn = `${f.hechos} of ${f.total} goals`;
@@ -353,7 +353,7 @@ function evaluar(j, html, i18n, aplicar) {
     const antes = out.fallas;
     let nuevoCuerpo = cuerpo;
     literal(`etapa data-fase=${k} es`, small[2].trim(), esperadoEs, donde, () => { nuevoCuerpo = nuevoCuerpo.replace(small[0], small[0].replace(small[2], esperadoEs)); });
-    literal(`etapa data-fase=${k} --p`, barra[1], esperadoP, donde, () => { nuevoCuerpo = nuevoCuerpo.replace(barra[0], `<i style="--p: ${esperadoP}%"></i>`); });
+    literal(`etapa data-fase=${k} --p`, barra[1], esperadoP, donde, () => { nuevoCuerpo = nuevoCuerpo.replace(barra[0], `<i data-var="--p: ${esperadoP}%"></i>`); });
     if (!en) mal(`etapa data-fase=${k} en: falta '${small[1]}' en assets/js/i18n.js`);
     else literal(`etapa data-fase=${k} en`, en.valor, esperadoEn, cita('assets/js/i18n.js', i18n, en.idx), () => ponerEn(small[1], esperadoEn));
     if (out.fallas === antes) {
@@ -387,16 +387,16 @@ function evaluar(j, html, i18n, aplicar) {
   // iguales en el orden del HTML; «Hoy» cae en la primera que no está completa, en la proporción
   // de sus objetivos hechos (100 % si todas lo están).
   {
-    const m = /<div class="timeline" style="--now: (\d+)%">/.exec(html);
+    const m = /<div class="timeline" data-var="--now: (\d+)%">/.exec(html);
     const orden = [...html.matchAll(/<article\b[^>]*\bclass="stage\b[^"]*"[^>]*\bdata-fase="(\d+)"/g)].map((x) => x[1]);
     const sinFase = orden.filter((k) => !j.fases[k]);
-    if (!m) mal('hoy: no hay <div class="timeline" style="--now: N%"> en index.html');
+    if (!m) mal('hoy: no hay <div class="timeline" data-var="--now: N%"> en index.html');
     else if (!orden.length) mal('hoy: no hay <article class="stage" data-fase> en index.html');
     else if (sinFase.length) mal(`hoy: data-fase=${sinFase.join(', ')} sin fase en docs/producto.json (el riel se reparte entre las ${orden.length} etapas)`);
     else {
       const i = orden.findIndex((k) => j.fases[k].hechos < j.fases[k].total);
       const esperado = i < 0 ? 100 : Math.round((100 * (i + j.fases[orden[i]].hechos / j.fases[orden[i]].total)) / orden.length);
-      literal('hoy --now', m[1], String(esperado), cita('index.html', html, m.index), () => { html = html.replace(m[0], `<div class="timeline" style="--now: ${esperado}%">`); });
+      literal('hoy --now', m[1], String(esperado), cita('index.html', html, m.index), () => { html = html.replace(m[0], `<div class="timeline" data-var="--now: ${esperado}%">`); });
     }
   }
 

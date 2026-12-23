@@ -467,6 +467,15 @@ escenario('Escritorio 1280×800, ?lang=es', async (abrir) => {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForFunction(() => !document.querySelector('.header').classList.contains('is-hidden'), null, { timeout: 5000 });
   });
+  await step(page, 'escritorio es: cada barra tiene el ancho de su data-var', async () => {
+    const mal = await page.evaluate(() => [...document.querySelectorAll('[data-var*="--p"], [data-var*="--v"], [data-var*="--now"]')].filter((e) => e.getClientRects().length).flatMap((e) => {
+      const [k, v] = e.dataset.var.split(';')[0].split(':').map((s) => s.trim());
+      const [caja, barra] = k === '--p' ? [e, getComputedStyle(e, '::after')] : k === '--now' ? [e.querySelector('.timeline__rail'), getComputedStyle(e.querySelector('.timeline__rail span'))] : e.matches('.hbar') ? [e.querySelector('i'), getComputedStyle(e.querySelector('i'), '::after')] : [e.parentElement, null];
+      const pct = 100 * (barra ? parseFloat(barra.width) / caja.clientWidth : parseFloat(getComputedStyle(e).height) / caja.clientHeight);
+      return Math.abs(pct - parseFloat(v)) > 1 ? [`${k} ${v} mide ${pct.toFixed(0)} %`] : [];
+    }));
+    if (mal.length) throw new Error(mal.join(' · '));
+  });
   await step(page, 'escritorio es: todo el texto se lee (≥ 4,5:1, el grande ≥ 3:1)', async () => {
     const volver = await recorrer(page);
     const malos = await textosBajoContraste(page);
@@ -670,6 +679,7 @@ escenario('Celular 390×844, sin JavaScript', async (abrir) => {
       return {
         ocultos,
         cifras: [...document.querySelectorAll('[data-count]')].filter((e) => e.textContent !== Number(e.dataset.count).toLocaleString('es-CL', { useGrouping: 'always' }) + (e.dataset.suffix || '')).map((e) => e.textContent),
+        barras: [...document.querySelectorAll('.stage__progress i, .timeline__now')].filter((e) => e.getClientRects().length).length,
         tapado: [...document.querySelectorAll('.intro, .cursor')].filter((e) => getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && Number(getComputedStyle(e).opacity) > 0).map((e) => e.className),
         demo: document.querySelector('#contacto .btn').getBoundingClientRect().height,
         muertos: [...document.querySelectorAll('button')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).pointerEvents !== 'none').map((e) => e.getAttribute('aria-label') || e.textContent.replace(/\s+/g, ' ').trim()),
@@ -678,6 +688,7 @@ escenario('Celular 390×844, sin JavaScript', async (abrir) => {
     if (r.tapado.length) throw new Error(`tapa la página: ${r.tapado.join(', ')}`);
     if (r.ocultos.length) throw new Error(`${r.ocultos.length} textos ocultos: ${r.ocultos.slice(0, 40).join(' · ')}`);
     if (r.cifras.length) throw new Error(`cifras sin su número: ${r.cifras.join(', ')}`);
+    if (r.barras) throw new Error(`${r.barras} barras de la hoja de ruta sin su valor`);
     if (!r.demo) throw new Error('el botón de demo no se ve');
     if (r.muertos.length) throw new Error(`controles que no hacen nada sin JavaScript: ${r.muertos.join(' · ')}`);
   });
