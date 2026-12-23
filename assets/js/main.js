@@ -101,6 +101,23 @@
     root.classList.add('intro-done');
   }
 
+  /* ---------- Pausar lo que se mueve solo (WCAG 2.2.2) ---------- */
+
+  // `quieto` detiene los bucles del CSS (--mov), las escenas, los pases automáticos y el reloj. Se
+  // recuerda entre visitas. Con «reducir movimiento» no hay nada que pausar y el botón no aparece.
+  let quieto = false;
+  function pausar(si, recordar) {
+    quieto = si;
+    root.classList.toggle('quieto', si);
+    $$('[data-pausa]').forEach((b) => b.setAttribute('aria-pressed', String(si)));
+    if (window.BrunellScene) window.BrunellScene.setPaused(si);
+    if (recordar) try { localStorage.setItem('bn-quieto', si ? '1' : '0'); } catch (e) { /* sin almacenamiento */ }
+  }
+  $$('[data-pausa]').forEach((b) => {
+    b.hidden = reduce;
+    b.addEventListener('click', () => pausar(!quieto, true));
+  });
+
   /* ---------- Escenas ---------- */
 
   const Scene = window.BrunellScene;
@@ -486,7 +503,7 @@
     }, { threshold: 0.35 }).observe(dashWindow);
     // Recorre las vistas sola mientras está en pantalla, hasta que el visitante toque una.
     setInterval(() => {
-      if (!dashAuto || !dashVisible || document.hidden) return;
+      if (quieto || !dashAuto || !dashVisible || document.hidden) return;
       const i = dtabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
       showView(dtabs[(i + 1) % dtabs.length].dataset.view, false);
     }, 6500);
@@ -502,11 +519,15 @@
       clock.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
     };
     tickClock();
-    setInterval(tickClock, 1000);
+    setInterval(() => { if (!quieto) tickClock(); }, 1000);
   }
 
   const year = $('[data-year]');
   if (year) year.textContent = String(new Date().getFullYear());
+
+  if (!reduce) {
+    try { if (localStorage.getItem('bn-quieto') === '1') pausar(true, false); } catch (e) { /* sin almacenamiento */ }
+  }
 
   /* ---------- Luz que sigue al puntero en las tarjetas ---------- */
 

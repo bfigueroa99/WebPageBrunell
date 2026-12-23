@@ -25,7 +25,7 @@
   const ALERT_LABEL = [207, 68, 54]; // #cf4436, fondo rojo para texto blanco (AA)
   const MONO = '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
 
-  const reduceMotion = !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let reduceMotion = !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -338,11 +338,12 @@
   }
 
   function loop(now) {
+    if (reduceMotion) { running = false; return; }
     let any = false;
     for (const s of scenes) {
       if (s.visible && !document.hidden) { any = true; s.tick(now); } else { s.last = 0; }
     }
-    if (any) requestAnimationFrame(loop); else running = false;
+    if (any && !reduceMotion) requestAnimationFrame(loop); else running = false;
   }
   document.addEventListener('visibilitychange', kick);
   global.addEventListener('resize', () => { if (!ro) scenes.forEach((s) => s.resize()); });
@@ -1098,7 +1099,18 @@
   global.BrunellScene = {
     create: (canvas, opts) => new Scene(canvas, opts),
     scripts: SCRIPTS,
-    reduceMotion,
+    // Detiene todas las escenas (la de incidentes, en su cuadro representativo) o las sigue.
+    setPaused(p) {
+      if (reduceMotion === !!p) return;
+      reduceMotion = !!p;
+      for (const s of scenes) {
+        s.last = 0;
+        if (!p) { if (s.script) s.setScenario(s.scriptName, true); continue; }
+        s.flash = 0;
+        if (s.script) s.freeze(); else s.draw();
+      }
+      kick();
+    },
     // Cambia el idioma de las etiquetas y redibuja todo (también los cuadros
     // fijos del modo de movimiento reducido).
     setLang(l) {
