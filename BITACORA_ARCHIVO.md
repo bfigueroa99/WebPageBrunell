@@ -1070,3 +1070,16 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #57
 - **Siguiente:** 62 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 62 · EXPANSION · Conversión
+
+- **Dos invitaciones con el mismo botón de la portada:** tras los dashboards («Estos datos son de ejemplo. En una demo
+  ves los de tus propias cámaras») y tras las preguntas («¿Tu pregunta no está aquí? La vemos juntos en una demo»).
+- **Cada una responde a lo que se acaba de ver;** ninguna promete plazos ni precios.
+- **Llevan a `#contacto`,** no a otro `mailto:`: el destinatario sigue pendiente de Benjamin (#6) y vive en un solo
+  lugar.
+- **Prueba:** el smoke toca los dos botones y espera llegar al contacto.
+- Skill de turno: `plain-language` (cada línea dice qué gana quien pide la demo, en una frase corta y sin urgencia inventada).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #58
+- **Siguiente:** 63 CALIDAD.
