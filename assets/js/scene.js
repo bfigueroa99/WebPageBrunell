@@ -324,7 +324,7 @@
     ? new IntersectionObserver((entries) => {
         entries.forEach((e) => { const s = e.target.__scene; if (s) s.visible = e.isIntersecting; });
         kick();
-      }, { rootMargin: '150px 0px' })
+      }, { rootMargin: '0px' /* ni un cuadro fuera de pantalla: con 150 px se comía un cuarto de la CPU de un teléfono */ })
     : null;
 
   const ro = 'ResizeObserver' in global
