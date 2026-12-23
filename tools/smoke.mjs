@@ -702,6 +702,29 @@ escenario('Celular 320×640, ?lang=es, reflujo y texto espaciado (WCAG 1.4.10 y 
   await page.context().close();
 });
 
+for (const [donde, opciones] of [['celular 390×844', celular], ['escritorio 1280×800', escritorio]]) {
+  escenario(`Letra del navegador al doble, ${donde} (WCAG 1.4.4)`, async (abrir) => {
+    const page = await abrir({ ...opciones, reducedMotion: 'reduce' });
+    for (const l of ['es', 'en']) await step(page, `letra al doble, ${donde}, ${l}: el texto crece y nada se corta ni desborda`, async () => {
+      await page.goto(`${base}/?lang=${l}`);
+      await page.waitForLoadState('load');
+      const tam = () => page.evaluate(() => ['.hero__lede', '.faq summary', '.hero .btn'].map((s) => parseFloat(getComputedStyle(document.querySelector(s)).fontSize)));
+      const antes = await tam();
+      // Lo mismo que pedir letra «Muy grande» en el navegador: cambia el tamaño base, no el zoom.
+      await ponerEstilo(page, 'html { font-size: 200% !important; }');
+      const despues = await tam();
+      if (despues.some((t, i) => t < antes[i] * 1.45)) throw new Error(`el texto no creció: ${antes} → ${despues}`);
+      await recorrer(page);
+      const d = await desborde(page);
+      const cortados = await textosCortados(page);
+      if (d > 0) cortados.unshift(`la página desborda ${d} px`);
+      cortados.push(...await page.evaluate(() => [...document.querySelectorAll('.btn, .dtab, .lang button, .nav a')].filter((e) => e.getClientRects().length && (e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > innerWidth && !e.closest('.dash__tabs'))).map((e) => `«${e.textContent.trim()}» se sale de su botón`)));
+      if (cortados.length) throw new Error(cortados.join(' · '));
+    });
+    await page.context().close();
+  });
+}
+
 for (const javaScriptEnabled of [true, false]) {
   const como = javaScriptEnabled ? 'con JavaScript' : 'sin JavaScript';
   escenario(`Enlace a una pregunta, ${como}`, async (abrir) => {

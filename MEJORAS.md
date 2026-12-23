@@ -123,8 +123,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 29. ~~**Ficha de datos estructurados al día**~~ hecho en #38 · Descubribilidad.
 30. ~~**El correo de la demo ya viene escrito**~~ hecho en #40 · Conversión.
 31. ~~**El inglés se baja sólo cuando hace falta**~~ hecho en #42 · Rendimiento y privacidad.
-32. **Texto al 200 %** · Accesibilidad. WCAG 1.4.4: con la letra del navegador al doble nada se corta.
-    Comprobar: paso del smoke. Evidencia: los tamaños van en `px`, que ignoran esa preferencia.
+32. ~~**Texto al 200 %**~~ hecho en #44 · Accesibilidad.
 33. **¿Se conecta con otros sistemas?** · Contenido. Pregunta nueva. Evidencia: fila «100% local /
     air-gapped» («webhooks e integraciones son opt-in») y `FEAT-13`; la página sólo lo dice en la
     hoja de ruta.
@@ -249,22 +248,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 38 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 39 · CALIDAD · Calidad
-
-- **Si `main.js` no llega o se corta a medias, la página se muestra entera.** Antes, los textos que
-  aparecen al bajar quedaban invisibles para siempre. El script del `<head>` mira al terminar la carga si
-  `main.js` llegó al final (`data-listo`) y, si no, la deja como sin JavaScript, con `lang` correcto.
-- **La ficha para buscadores cita sus fuentes:** cada línea de `featureList` nombra su fila de «Qué hace»
-  en `docs/afirmaciones.json` (`ficha`) y `producto.mjs --check` falla si falta, sobra o la fila cae.
-- **Prueba:** el escenario «sin JavaScript» corre ahora también sin `main.js` y con `main.js` cortado; y
-  la prueba de `producto` cambia una línea de la ficha.
-- `tools/publicado.mjs` sigue primero en la lista y no se toma: Pages todavía no está activo.
-- Skill de turno: `design-critique` (el estado de falla también es un diseño: sin `main.js` la jerarquía queda la misma, sin huecos).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #35
-- **Siguiente:** 40 EXPANSIÓN.
+Las iteraciones 1 a 39 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 40 · EXPANSION · Accesibilidad
 
@@ -373,3 +357,16 @@ Las iteraciones 1 a 38 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #43
 - **Siguiente:** 48 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 48 · EXPANSION · Accesibilidad
+
+- **Quien agranda la letra en su navegador ahora la ve grande aquí.** Los tamaños de lectura pasan de `px` a
+  `rem`; antes la página ignoraba esa preferencia. Los titulares, que ya son grandes, quedan igual.
+- La cabecera, de alto fijo, crece hasta donde cabe para no cortarse.
+- A tamaño normal nada cambia de medida.
+- **Prueba:** dos escenarios nuevos (celular y escritorio, es y en) con la letra al doble: el texto crece, nada
+  se corta, ningún botón se desborda. Con el CSS anterior fallan por no crecer.
+- Skill de turno: `accessibility-engineering` (medido con el tamaño base al doble, no con zoom, que es lo que cambia quien pide letra grande).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #44
+- **Siguiente:** 49 FIDELIDAD.
