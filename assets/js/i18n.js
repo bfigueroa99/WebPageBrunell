@@ -28,6 +28,7 @@ window.BrunellI18n = {
     'nav.privacy': 'Privacy',
     'nav.faq': 'FAQ',
     'lang.aria': 'Language',
+    'accesos.aria': 'Quick access',
     'cta.header': 'Request a demo',
     'menu.open': 'Open menu',
     'menu.close': 'Close menu',

@@ -6,6 +6,24 @@
    "activo" y rojo para alertas.
    ========================================================================== */
 
+/* Fuentes propias (issue #10, WEB-7): el subconjunto latin que servía Google Fonts, las dos
+   variables. Licencia SIL OFL 1.1 al lado, en assets/fonts/OFL-*.txt. La página no pide nada a otro
+   servidor. */
+@font-face {
+  font-family: "Inter Tight";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("../fonts/InterTight-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("../fonts/JetBrainsMono-latin.woff2") format("woff2");
+}
+
 :root {
   /* Fondos: los grises carbón del body de la app (#1a1a1a ↔ #2d2d2d). */
   --bg: #161616;
@@ -361,6 +379,9 @@ ol, ul { padding: 0; list-style: none; }
 }
 .header.is-scrolled::before { opacity: 1; }
 .header.is-hidden { transform: translateY(-100%); }
+/* Con el teclado, el foco no puede quedar en una cabecera fuera de pantalla (WCAG 2.4.11).
+   `:focus-visible` y no `:focus-within`: el foco que deja un clic no la mantiene fija. */
+.header.is-hidden:has(:focus-visible) { transform: none; }
 
 .brand { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 12px; font-weight: 600; letter-spacing: -0.01em; }
 .brand__mark {
@@ -424,6 +445,9 @@ ol, ul { padding: 0; list-style: none; }
 }
 .lang button:hover { color: var(--fg); }
 .lang button[aria-pressed="true"] { background: var(--brand-grad); color: #fff; }
+
+/* Accesos rápidos: sólo en el celular, y sólo con la cabecera oculta (issue #9). */
+.accesos { display: none; }
 
 /* Cambio de idioma: fundido breve, como un corte de cámara. */
 main, .footer { transition: opacity 0.2s ease; }
@@ -1089,7 +1113,35 @@ main, .footer { transition: opacity 0.2s ease; }
     position: relative;
     z-index: 2;
   }
-  .lang { margin-left: auto; }
+  .header .lang { margin-left: auto; }
+
+  html { scroll-padding-bottom: 82px; }   /* el foco no queda debajo de los accesos */
+  .accesos {
+    position: fixed;
+    right: var(--pad);
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 95;
+    display: flex;
+    gap: 8px;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.3s, transform 0.5s var(--ease), visibility 0s linear 0.5s;
+  }
+  .header.is-hidden + .accesos {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.3s, transform 0.5s var(--ease), visibility 0s;
+  }
+  .accesos .btn { --bh: 52px; }
+  .accesos .btn[hidden] { display: none; }
+  .accesos .lang {
+    background: rgba(22, 22, 22, 0.88);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  }
+  .accesos .lang button { min-width: 44px; height: 44px; }
   .menu-toggle__bars, .menu-toggle__bars::before, .menu-toggle__bars::after {
     display: block;
     width: 16px; height: 1.5px;
@@ -1255,7 +1307,7 @@ main, .footer { transition: opacity 0.2s ease; }
     animation: none !important;
     transition: none !important;
   }
-  [aria-hidden="true"], canvas, .header, .skip-link, .hero__media, .dash, .dtabs, .incidents__screen,
+  [aria-hidden="true"], canvas, .header, .accesos, .skip-link, .hero__media, .dash, .dtabs, .incidents__screen,
   .footer__nav, .footer__brand, .btn, .card__visual { display: none !important; }
   .card { min-height: 0 !important; grid-row: auto !important; }
 

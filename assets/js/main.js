@@ -186,6 +186,13 @@
     });
   }
 
+  // Accesos del celular: cuando ya se ve el botón de demo del final, el suyo sobra.
+  const demoFinal = $('#contacto .btn');
+  const demoRapida = $('.accesos .btn');
+  if (demoFinal && demoRapida) {
+    new IntersectionObserver((es) => { demoRapida.hidden = es[0].isIntersecting; }).observe(demoFinal);
+  }
+
   /* ---------- Revelado al entrar en pantalla ---------- */
 
   const revealIO = new IntersectionObserver((entries) => {
@@ -264,8 +271,10 @@
 
     if (header) {
       header.classList.toggle('is-scrolled', y > 40);
-      const hide = y > lastY && y > vh * 0.9 && !root.classList.contains('menu-open');
-      header.classList.toggle('is-hidden', hide);
+      // Arriba, al final de la página (el pie queda libre) y con el menú abierto, siempre a la vista.
+      // Si la página no se movió (cambio de tamaño o de idioma), se queda como estaba.
+      if (y <= vh * 0.9 || y >= docH - 4 || root.classList.contains('menu-open')) header.classList.remove('is-hidden');
+      else if (y !== lastY) header.classList.toggle('is-hidden', y > lastY);
     }
     lastY = y;
 

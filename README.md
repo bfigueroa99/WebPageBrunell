@@ -70,8 +70,8 @@ texto en degradado `#7c92ee → #a888c8`, fondos carbón `#1a1a1a / #2d2d2d`, ve
   cuál es cuál.
 - **Correo de contacto:** el botón final usa `mailto:` sin destinatario. Cambiarlo
   en `index.html`, sección `#contacto` (hay un comentario justo encima).
-- **Fuentes:** se cargan Inter Tight y JetBrains Mono desde Google Fonts. Sin
-  conexión, la página usa las fuentes del sistema.
+- **Fuentes:** Inter Tight y JetBrains Mono van en `assets/fonts/` (subconjunto latin, variables,
+  con su licencia SIL OFL 1.1 al lado). La página no pide nada a otro servidor.
 - **Política de contenido (CSP):** `index.html` y `404.html` la declaran en un `<meta
   http-equiv>` al principio del `<head>`. Los `<script>` y `<style>` en línea van por su hash
   sha256: si se edita uno, `node tools/check.mjs` falla y dice el hash nuevo que hay que poner.

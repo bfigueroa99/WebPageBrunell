@@ -43,7 +43,7 @@ try {
   await page.goto(`${pathToFileURL(join(raiz, 'index.html')).href}?lang=${lang}`, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
   if (!(await page.evaluate(() => document.fonts.check('600 40px "Inter Tight"')))) {
-    console.error('No cargó Inter Tight (¿sin red hacia Google Fonts?): la imagen saldría con otra letra.');
+    console.error('No cargó Inter Tight (assets/fonts/): la imagen saldría con otra letra.');
     process.exit(2);
   }
   // Fuera lo que en una tarjeta de 1200×630 se pisa o no se puede tocar.
