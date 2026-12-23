@@ -633,3 +633,18 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #24
 - **Siguiente:** iteración 29, FIDELIDAD: diff del producto desde 3423da07449c.
+
+### 2026-12-23 · Iteración 29 · FIDELIDAD · Fidelidad
+
+- **Once vistas:** la app sumó «Zonas» (fotos y video por zona) y la página decía diez, «todas en vivo»,
+  que no vale para reportes ni administración. Ahora: «11 vistas en una sola app», con «Zonas».
+- **El clip:** el paso 3 lo prometía también para un altercado, y `clip_recorder.py` sólo graba los
+  incidentes de merodeo, movimiento súbito, posible caída y detección. Corregido en es y en.
+- **Regla nueva:** `--medir` guarda las pestañas de la app y `--check` compara la lista y el número.
+- **Más frases con fuente:** 19 claves nuevas en `docs/afirmaciones.json` (portada, pasos, panel,
+  reportes y privacidad), todas con su fila.
+- **Diff del producto** 686deb06156c..3423da07449c: `SEC-260`, nada que cambie una frase.
+- Skill de turno: `accessibility-engineering` (las píldoras que parecen botones y no lo son: anotadas en Calidad).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #25
+- **Siguiente:** iteración 30, EXPANSIÓN: primer pendiente de la hoja de otro eje.

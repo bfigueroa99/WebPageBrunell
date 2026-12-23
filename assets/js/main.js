@@ -378,6 +378,25 @@
     new IntersectionObserver((es) => { incidentsVisible = es[0].isIntersecting; }, { threshold: 0.3 }).observe(screen);
   }
 
+  /* ---------- Preguntas: cada una con su enlace ---------- */
+
+  // La dirección sigue a la pregunta abierta, para poder copiarla y mandarla.
+  $$('.faq details').forEach((d) => {
+    const ancla = `#${$('.faq__answer', d).id}`;
+    d.addEventListener('toggle', () => {
+      if (d.open) history.replaceState(null, '', ancla);
+      else if (location.hash === ancla) history.replaceState(null, '', location.pathname + location.search);
+    });
+  });
+  // Los navegadores que aún no abren solos el <details> del ancla.
+  const abrirPregunta = () => {
+    const r = location.hash.startsWith('#pregunta-') && document.getElementById(location.hash.slice(1));
+    const d = r && r.closest('details');
+    if (d && !d.open) { d.open = true; r.scrollIntoView({ block: 'start' }); }
+  };
+  window.addEventListener('hashchange', abrirPregunta);
+  abrirPregunta();
+
   /* ---------- Contadores ---------- */
 
   /** Cifra final de un contador, con los miles como se escriben en cada idioma: 1.741 y 1,741. */
