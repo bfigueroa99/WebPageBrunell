@@ -293,11 +293,12 @@ const nombresQueNoCalzan = (page) => page.evaluate(() => {
       ? [`«${el.getAttribute('aria-label')}» no empieza por «${copia.textContent.replace(/\s+/g, ' ').trim()}»`] : [];
   });
 });
-/** Controles visibles de menos de 24 px de alto o de ancho (WCAG 2.5.8, issue #10). */
-const objetivosChicos = (page) => page.evaluate(() => Array.from(document.querySelectorAll('a, button, summary, [role="tab"]'))
+/** Controles visibles de menos de `min` px de alto o de ancho: 24 con el ratón (WCAG 2.5.8, issue
+    #10) y 44 con el dedo (2.5.5). */
+const objetivosChicos = (page, min) => page.evaluate((min) => Array.from(document.querySelectorAll('a, button, summary, [role="tab"]'))
   .map((el) => ({ el, r: el.getBoundingClientRect() }))
-  .filter(({ r }) => r.width > 0 && r.height > 0 && (r.width < 24 || r.height < 24))
-  .map(({ el, r }) => `«${el.textContent.replace(/\s+/g, ' ').trim().slice(0, 24)}» ${Math.round(r.width)}×${Math.round(r.height)}`));
+  .filter(({ r }) => r.width > 0 && r.height > 0 && (r.width < min || r.height < min))
+  .map(({ el, r }) => `«${el.textContent.replace(/\s+/g, ' ').trim().slice(0, 24)}» ${Math.round(r.width)}×${Math.round(r.height)}`), min);
 /** Agrega CSS a la página como hoja construible (CSSOM): la CSP de la página bloquea un <style>
     inyectado, no esto. Devuelve una función que la quita. */
 async function ponerEstilo(page, css) {
@@ -369,7 +370,7 @@ escenario('Escritorio 1280×800, ?lang=es', async (abrir) => {
     if (malos.length) throw new Error(malos.join(' · '));
   });
   await step(page, 'escritorio es: ningún control mide menos de 24 px', async () => {
-    const chicos = await objetivosChicos(page);
+    const chicos = await objetivosChicos(page, 24);
     if (chicos.length) throw new Error(chicos.join(' · '));
   });
   await step(page, 'escritorio es: título e idioma', async () => {
@@ -605,8 +606,8 @@ escenario('Celular 390×844, ?lang=es, menos movimiento', async (abrir) => {
     if (!r.done) throw new Error('html no tiene intro-done al cargar');
     if (r.pendientes.length) throw new Error(`contadores sin su valor final: ${r.pendientes.join(', ')}`);
   });
-  await step(page, 'celular es (menos movimiento): ningún control mide menos de 24 px', async () => {
-    const chicos = await objetivosChicos(page);
+  await step(page, 'celular es (menos movimiento): ningún control mide menos de 44 px', async () => {
+    const chicos = await objetivosChicos(page, 44);
     if (chicos.length) throw new Error(chicos.join(' · '));
   });
   await step(page, 'celular es (menos movimiento): el titular se lee sobre la escena', async () => {
@@ -722,10 +723,10 @@ escenario('Celular 390×844, una ruta que no existe', async (abrir) => {
     if (r.href !== '/?lang=en') throw new Error(`«Back» apunta a ${r.href}`);
     if (r.guardado !== 'en') throw new Error(`localStorage bn-lang = ${r.guardado}`);
   });
-  await step(page, '404: sin desborde, controles de ≥ 24 px y nombres que calzan', async () => {
+  await step(page, '404: sin desborde, controles de ≥ 44 px y nombres que calzan', async () => {
     const d = await desborde(page);
     if (d > 0) throw new Error(`desborda ${d} px`);
-    const chicos = await objetivosChicos(page);
+    const chicos = await objetivosChicos(page, 44);
     if (chicos.length) throw new Error(chicos.join(' · '));
     const malos = await nombresQueNoCalzan(page);
     if (malos.length) throw new Error(malos.join(' · '));

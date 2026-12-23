@@ -116,10 +116,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 22. ~~**La 404 sin JavaScript en rutas profundas**~~ hecho en #20 · Descubribilidad.
 23. ~~**El titular pinta antes (LCP < 2,5 s)**~~ hecho en #24 · Rendimiento y privacidad.
 24. ~~**CSP sin estilos en línea**~~ hecho en #28 · Rendimiento y privacidad.
-25. **Controles de 44 px en el celular** · Accesibilidad. WCAG 2.5.5 (AAA): los 14 controles bajo
-    44 px a 390 px (enlaces del pie y de la cabecera, ES/EN, pestañas) llegan a 44 sin cambiar el
-    diseño de escritorio; `docs/linea_base.json` baja a 0 con `smoke --medir`. Evidencia: la línea
-    base de la iteración 20 (`controles_bajo_44px: 14`).
+25. ~~**Controles de 44 px en el celular**~~ hecho en #30 · Accesibilidad.
 26. **Qué significa cada incidente, en el celular** · Contenido. Bajo 900 px `.itab__desc` es
     `display: none`: «Una persona cae y no se levanta» no se lee en ningún lado. Mostrar la del
     incidente elegido bajo las pestañas. Comprobar: paso del smoke. Evidencia: `styles.css`.
@@ -152,6 +149,8 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 
 Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquiera. En orden.
 
+- En un teléfono bajo (320×640) la portada no cabe: la línea «Brunell — Vigilancia…» queda debajo de la
+  cabecera y el titular encima del rótulo de la cámara. Falta mirar 375×667 y el teléfono acostado.
 - `tools/publicado.mjs` (commit_dev publicado contra master) cuando Pages esté activo.
 - Alcance de las afirmaciones: fuera de `docs/afirmaciones.json` quedan las `faq*.q`, los títulos y el
   `featureList` del JSON-LD. Y `codigo` prueba que el archivo existe, no que diga lo que la frase afirma.
@@ -250,20 +249,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 24 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 25 · FIDELIDAD · Fidelidad
-
-- **«Aglomeración» fuera** del panel de muestra y de los reportes, en los dos idiomas: ningún detector la
-  emite ya (`static/js/modules/incidents.js`: sólo queda en filas viejas). El reporte de comportamiento
-  nombra ahora los tres tipos con sus palabras: merodeos, movimientos súbitos y posibles caídas.
-- **Regla nueva:** `--medir` guarda `tipos_evento` (`TIPOS_EVENTO_VALIDOS` del producto) y `--check` falla
-  si un incidente de la página no tiene su tipo en `docs/afirmaciones.json` o el producto dejó de emitirlo.
-- **Diff del producto** 8db3b5dd37b6..686deb06156c en README y ROADMAP: nada que cambie una frase de la página.
-- Skill de turno: `design-critique` (mirar el panel de incidentes sin la cuarta barra: se lee igual).
-- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
-- PR: #21
-- **Siguiente:** iteración 26, EXPANSIÓN: primer pendiente de la hoja de otro eje.
+Las iteraciones 1 a 25 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 26 · EXPANSION · Accesibilidad
 
@@ -374,3 +360,15 @@ Las iteraciones 1 a 24 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #29
 - **Siguiente:** 34 EXPANSIÓN, primer pendiente de la Hoja.
+
+### 2026-12-23 · Iteración 34 · EXPANSION · Accesibilidad
+
+- **Hasta 900 px de ancho** la marca, ES/EN, las pestañas del panel y los enlaces del pie miden 44 px o más
+  (WCAG 2.5.5). La píldora del idioma pierde su aire interior y la cabecera no crece. También en el 404.
+- `docs/linea_base.json`: `controles_bajo_44px` baja de 14 a 0, y el smoke exige 44 en el celular (320 y 768
+  px medidos aparte: ninguno corto). En escritorio sigue en 24.
+- **Hallazgo:** en 320×640 la portada no cabe; pasa al primer lugar de Calidad.
+- Skill de turno: `accessibility` (tamaño del objetivo, foco y nombre de cada control; lo que quedaba corto era sólo el tamaño).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #30
+- **Siguiente:** 35 CALIDAD: la portada en teléfonos bajos.
