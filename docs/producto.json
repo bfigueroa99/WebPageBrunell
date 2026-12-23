@@ -1,5 +1,5 @@
 {
-  "medido_en": "2026-12-23T17:58:33Z",
+  "medido_en": "2026-12-23T18:00:11Z",
   "commit_dev": "e1d7f97b6a23",
   "fecha_dev": "2026-12-23",
   "origen": "checkout",
@@ -25,7 +25,7 @@
     "Bilingüe",
     "Modo demo"
   ],
-  "codigo": { "src/ai/calibracion_velocidad.py": true, "src/ai/counter.py": true, "src/ai/cross_camera.py": true, "src/ai/processor.py": true, "src/core/alert_rules.py": true, "src/core/clip_recorder.py": true, "src/core/incident_email.py": true, "src/core/onvif_discovery.py": true, "src/core/watchdog.py": true, "src/web/routes/clip_shares.py": true, "src/web/routes/reports.py": true, "src/web/routes/search.py": true, "static/js/modules/heatmap.js": true },
+  "codigo": { "src/ai/calibracion_velocidad.py": true, "src/ai/counter.py": true, "src/ai/cross_camera.py": true, "src/ai/processor.py": true, "src/core/alert_rules.py": true, "src/core/clip_recorder.py": true, "src/core/incident_email.py": true, "src/core/mqtt_publish.py": true, "src/core/onvif_discovery.py": true, "src/core/watchdog.py": true, "src/core/webhook_dispatch.py": true, "src/web/routes/clip_shares.py": true, "src/web/routes/integrations.py": true, "src/web/routes/reports.py": true, "src/web/routes/search.py": true, "static/js/modules/heatmap.js": true },
   "vistas": ["cameras", "dashboard-general", "dashboard-cameras", "reports", "incidents", "zonas", "heatmap", "crosscam", "tracking", "resources", "admin"],
   "horizonte": { "MARKET-5": true, "MARKET-26": true, "MARKET-9": true, "MARKET-63": true, "MARKET-59": true },
   "nombres": { "incidents.eventType.loitering": ["Merodeo", "Loitering"], "incidents.eventType.sudden_movement": ["Movimiento súbito", "Sudden movement"], "incidents.eventType.possible_fall": ["Posible caída", "Possible fall"], "incidents.eventType.altercation": ["Posible altercado", "Possible altercation"], "reports.type.detections.label": ["Detecciones", "Detections"], "reports.type.behavior.label": ["Comportamiento", "Behavior"], "reports.type.zones.label": ["Actividad de Zonas", "Zone Activity"], "reports.type.occupancy.label": ["Ocupación", "Occupancy"], "nav.cameras": ["Cámaras", "Cameras"], "nav.dashboard": ["Dashboard", "Dashboard"], "nav.detail": ["Detalle", "Detail"], "nav.reports": ["Reportes", "Reports"], "nav.incidents": ["Incidentes", "Incidents"], "nav.zonas": ["Zonas", "Zones"] },

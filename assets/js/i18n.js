@@ -299,6 +299,8 @@ window.BrunellI18n = {
     'faq5.a': 'Only the people you authorize. There are three access levels, administrator, operator and read-only user, so everyone sees and does only what they should.',
     'faq8.q': 'Can I get reports automatically?',
     'faq8.a': 'Yes. Schedule them daily, weekly or monthly, at the time you want, and they reach the inbox of the people you choose once email sending is set up. You can also download them as PDF or CSV whenever you need.',
+    'faq11.q': 'Does it connect to other systems?',
+    'faq11.a': 'Yes, once you set it up. It can notify another program as soon as something happens (webhooks), publish its events for home automation such as Home Assistant (MQTT), and receive events from an access control system, a door sensor or an alarm, to show you what the camera saw at that moment.',
     'faq7.q': 'What language is it in?',
     'faq7.a': 'Spanish and English. Switch with one click, without losing what you’re looking at.',
 

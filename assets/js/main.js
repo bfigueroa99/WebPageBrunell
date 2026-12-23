@@ -87,9 +87,11 @@
   }
 
   // Cambio con un breve fundido a negro, como un corte de cámara.
+  let pedido = null;   // el último idioma tocado: mientras baja el inglés se puede cambiar de idea
   function switchLang(next) {
+    pedido = next;
     if (next === lang) return;
-    if (next === 'en' && !window.BrunellI18n) { conIngles(() => switchLang(next)); return; }
+    if (next === 'en' && !window.BrunellI18n) { conIngles(() => { if (pedido === 'en') switchLang('en'); }); return; }
     if (reduce) { applyLang(next, true); return; }
     root.classList.add('lang-fade');
     setTimeout(() => {
