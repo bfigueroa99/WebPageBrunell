@@ -30,14 +30,12 @@ Pedido de Benjamin, 2026-10-12: **la página fiel al producto y con el mayor alc
 2. **Cifras primero.** Toda iteración que trabaja (no la de REPOSO) arranca, después de
    `--siguiente`, con `node tools/producto.mjs --medir`, y el
    `docs/producto.json` refrescado entra **siempre** en el PR de esa iteración, haya o no desvío:
-   es el «previo» de la próxima FIDELIDAD y la vigencia de 7 días mira el JSON de dev. Si
+   la vigencia de 7 días mira el JSON de dev. Si
    `node tools/producto.mjs --check` da 1, `node tools/producto.mjs --aplicar` entra también, sea
    cual sea el modo: las cifras se corrigen por evento, no por turno.
 3. **Modo por `N mod 4`:**
-   - **1 → FIDELIDAD.** Revisión narrativa contra el producto: diff del README y del ROADMAP de
-     Brunell_Node entre el `commit_dev` de `git show origin/dev:docs/producto.json` y el nuevo
-     (`git -C <producto> diff <previo>..origin/dev -- README.md docs/ROADMAP.md`, con la ruta de
-     la línea `producto:` de `--medir`);
+   - **1 → FIDELIDAD.** Revisión narrativa contra el producto: `node tools/producto.mjs --diff`
+     (README y ROADMAP de Brunell_Node desde la última FIDELIDAD; al terminar, `--diff --marcar`);
      revisar `#capacidades`, `#incidentes`, `.figures`, los ítems hechos y no hechos de `#roadmap`
      contra `quedan` de cada fase, y la FAQ, contra la tabla «## Qué hace» del README. Cada
      afirmación revisada deja su fila en la bitácora; lo dudoso va a Pendiente de Benjamin.
@@ -252,21 +250,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 23 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 24 · EXPANSION · Descubribilidad
-
-- **Inicio sin JavaScript:** en `/WebPageBrunell/a/b/` la marca y «Volver al inicio» llevaban a otra ruta
-  inexistente, porque su `href` era `./`. Ahora llevan la ruta de `og:url`, y `check.mjs` exige que sean la
-  misma: si cambia el dominio, la 404 no se queda atrás.
-- **Dos idiomas:** sin JavaScript sólo se leía en español y el selector ES/EN no hacía nada. Van los dos
-  textos y el selector no aparece.
-- **Prueba:** el smoke sirve la página como GitHub Pages (host `github.io` y carpeta del repo, resueltos
-  al servidor local) y sigue los dos enlaces, con y sin JavaScript. Con el `href` de antes, falla.
-- Skill de turno: `accessibility` (ningún control sin función: el selector de idioma se esconde si no hay JavaScript).
-- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
-- PR: #20
-- **Siguiente:** iteración 25, FIDELIDAD: el diff narrativo del producto y «Aglomeración» en el panel de muestra.
+Las iteraciones 1 a 24 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 25 · FIDELIDAD · Fidelidad
 
@@ -374,3 +358,19 @@ Las iteraciones 1 a 23 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #28
 - **Siguiente:** 33 FIDELIDAD, con `producto --diff`.
+
+### 2026-12-23 · Iteración 33 · FIDELIDAD · Fidelidad
+
+- `producto --diff`: sin cambios en README ni ROADMAP desde la iteración 29. Se leyeron las frases en
+  absoluto («ninguna», «solo», «nunca») contra el código de origin/dev y cuatro decían de más:
+- **`faq3.a` y `privacy.check2`:** el correo de incidentes, que cada usuario activa, adjunta la foto con las
+  demás personas tapadas (`src/core/incident_email.py`). Se dice, y «de fábrica» en la lista.
+- **`manifesto.text`:** «te habla solo cuando de verdad importa» contradecía a `faq10.a` (de entrada avisa
+  de cada detección). Ahora «te avisa cuando algo importa».
+- **`tab3.desc`:** `evaluar_caida` mira que alguien de pie quede tendido, no que no se levante.
+- **`rtype.6d`:** «en una sola página» no tiene respaldo; ahora «de un vistazo».
+- `hero.lede` («ninguna imagen viaja a la nube») se queda: el producto no usa nube y `privacy.lede` acota.
+- Skill de turno: `brand-voice` (el perfil de la página es frase corta y mecanismo antes que adjetivo; «solo cuando de verdad importa» era justo lo contrario).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #29
+- **Siguiente:** 34 EXPANSIÓN, primer pendiente de la Hoja.
