@@ -13,8 +13,8 @@
    se afloja a propósito.
 
    Falla (salida 1) ante una excepción o un error de consola, una petición a cualquier host
-   que no sea el propio (las fuentes de Google se sirven vacías), un paso que no llega a su
-   estado o una página más ancha que la pantalla del celular. Salida 2 si no hay Playwright
+   que no sea el propio, un paso que no llega a su estado o una página más ancha que la pantalla
+   del celular. Salida 2 si no hay Playwright
    o Chromium: dice qué falta y qué rutas probó.
 
    Chromium: PLAYWRIGHT_CHROMIUM_PATH, si no el conocido de /opt/pw-browsers, si no el de
@@ -124,8 +124,6 @@ async function abrir(contextOptions = {}) {
     let host = '';
     try { host = new URL(url).hostname; } catch { /* sin host */ }
     if (host === '127.0.0.1') return r.continue();
-    if (host === 'fonts.googleapis.com') return r.fulfill({ contentType: 'text/css', body: '' });
-    if (host === 'fonts.gstatic.com') return r.abort();
     page.errors.push(`la página pidió ${url}`);
     return r.abort();
   });
@@ -402,6 +400,14 @@ console.log('Escritorio 1280×800, ?lang=es');
       await page.keyboard.press('Enter');
       if (!(await resumenes.nth(i).evaluate((s) => s.closest('details').open))) throw new Error(`la pregunta ${i + 1} no se abrió`);
     }
+  });
+  await step(page, 'escritorio es: las dos fuentes de la página son propias y cargan', async () => {
+    const cargadas = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, ''));
+    });
+    const faltan = ['Inter Tight', 'JetBrains Mono'].filter((f) => !cargadas.includes(f));
+    if (faltan.length) throw new Error(`no cargó ${faltan.join(' ni ')}: el texto sale con la del sistema`);
   });
   await step(page, 'escritorio es: arriba la cabecera vuelve a verse', async () => {
     // La cabecera se esconde al bajar: sin esto el clic en el idioma cae fuera de la pantalla.
