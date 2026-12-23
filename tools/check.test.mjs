@@ -260,6 +260,30 @@ test('el enlace en inglés: imagen española, sin salto o sin la página', async
   });
 });
 
+test('una frase que vosea, trata de usted o exclama se nombra', async () => {
+  await conCopia((dir) => {
+    const ruta = join(dir, 'index.html');
+    const original = readFileSync(ruta, 'utf8');
+    for (const [malo, dicho] of [['Elegí la cámara', 'Elegí'], ['Usted decide', 'Usted'], ['¡Míralo ya!', '¡']]) {
+      writeFileSync(ruta, original.replace(/(data-i18n="rules\.text"[^>]*>)[^<]+/, `$1${malo}`));
+      const r = correr(dir);
+      assert.equal(r.rc, 1);
+      assert.match(r.out, new RegExp(`^FALLA index\\.html:\\d+ rules\\.text dice «${dicho}»`, 'm'));
+    }
+  });
+});
+
+test('un archivo que pasa su techo se nombra con su peso', async () => {
+  await conCopia((dir) => {
+    const ruta = join(dir, 'assets', 'js', 'scene.js');
+    writeFileSync(ruta, `${readFileSync(ruta, 'utf8')}\n/* ${'x'.repeat(12000)} */\n`);
+    const r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA assets\/js\/scene\.js:1 pesa [\d.]+ KB y su techo es \d+ KB/m);
+    assert.doesNotMatch(r.out, /main\.js:1 pesa/);
+  });
+});
+
 test('la ficha nombra los roles como la página', async () => {
   await conCopia((dir) => {
     const ruta = join(dir, 'index.html');

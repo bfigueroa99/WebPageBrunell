@@ -163,7 +163,8 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquiera. En orden.
 
 - `tools/publicado.mjs` (commit_dev publicado contra master) cuando Pages esté activo.
-- `main.js`, `scene.js` y `sections.css` no tienen presupuesto propio: `linea_base` mira el total, no cuál creció.
+- El smoke tarda 57 s y va a la par de los núcleos: el recorrido «Pausar animaciones» espera 20 s seguidos. Partirlo
+  en dos escenarios sin perder pasos.
 
 ## Pendiente de Benjamin
 
@@ -253,20 +254,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 61 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 62 · EXPANSION · Conversión
-
-- **Dos invitaciones con el mismo botón de la portada:** tras los dashboards («Estos datos son de ejemplo. En una demo
-  ves los de tus propias cámaras») y tras las preguntas («¿Tu pregunta no está aquí? La vemos juntos en una demo»).
-- **Cada una responde a lo que se acaba de ver;** ninguna promete plazos ni precios.
-- **Llevan a `#contacto`,** no a otro `mailto:`: el destinatario sigue pendiente de Benjamin (#6) y vive en un solo
-  lugar.
-- **Prueba:** el smoke toca los dos botones y espera llegar al contacto.
-- Skill de turno: `plain-language` (cada línea dice qué gana quien pide la demo, en una frase corta y sin urgencia inventada).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #58
-- **Siguiente:** 63 CALIDAD.
+Las iteraciones 1 a 62 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 63 · CALIDAD · Calidad
 
@@ -375,3 +363,15 @@ Las iteraciones 1 a 61 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #66
 - **Siguiente:** 71 CALIDAD.
+
+### 2026-12-23 · Iteración 71 · CALIDAD · Calidad
+
+- **Cada archivo tiene su techo:** `check` falla si `index.html`, una hoja de estilos o un script pasa del 10 % sobre lo que
+  pesa hoy, y dice cuál y cuánto. Antes sólo se miraba el total, y un archivo podía crecer a costa de otro.
+- **Probado:** con 12 KB de más en `scene.js`, la prueba nombra ese archivo y ningún otro.
+- **La voz también se comprueba:** `check` nombra la frase que trate de usted, vosee o exclame. Hoy no hay ninguna.
+- `tools/publicado.mjs` se saltó: Pages sigue apagado.
+- Skill de turno: `brand-voice` (se sacó la voz de los textos que ya están (tutea, frases cortas, sin exclamaciones) y quedó como regla que se comprueba).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #67
+- **Siguiente:** 72 EXPANSION: ¿y si una cámara falla o la tapan?

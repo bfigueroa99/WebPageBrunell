@@ -199,6 +199,26 @@ function revisarEnlaceIngles() {
   if (en.get('og:image')?.content === es?.get('og:image')?.content) falla(archivo, en.get('og:image').linea, 'og:image es la española (node tools/og.mjs --lang en --salida assets/og-en.jpg)');
   if (!/<meta http-equiv="refresh" content="0; url=\.\.\/\?lang=en">/.test(readFileSync(join(raiz, archivo), 'utf8'))) falla(archivo, 1, 'no salta a ../?lang=en');
 }
+/** La voz de la página: tutea, no trata de usted ni vosea, y no grita. Se mira el texto visible en español. */
+const FUERA_DE_VOZ = /(?<![\p{L}])(usted(?:es)?|vos|elegí|tenés|podés|querés|mirá|sabés|hacé)(?![\p{L}])|[¡!]/iu;
+function revisarVoz() {
+  const archivo = 'index.html', html = readFileSync(join(raiz, archivo), 'utf8');
+  for (const m of html.matchAll(/data-i18n="([^"]+)"[^>]*>([^<]+)/g)) {
+    const malo = FUERA_DE_VOZ.exec(m[2]);
+    if (malo) falla(archivo, html.slice(0, m.index).split('\n').length, `${m[1]} dice «${malo[0]}»: la página tutea y no exclama`);
+  }
+}
+/** Techo de cada archivo, en KB (de 1000): un 10 % sobre lo que pesaba el 2026-12-23. La línea base del smoke mira el
+    total y no dice cuál creció. Subir uno es una decisión: se cambia aquí y se explica en la bitácora. */
+const TECHOS_KB = { 'index.html': 67, 'assets/css/styles.css': 56, 'assets/css/sections.css': 32, 'assets/js/main.js': 33, 'assets/js/scene.js': 54, 'assets/js/i18n.js': 21 };
+function revisarPesos() {
+  for (const [f, kb] of Object.entries(TECHOS_KB)) {
+    const ruta = join(raiz, f);
+    if (!existsSync(ruta)) continue;
+    const bytes = readFileSync(ruta).length;
+    if (bytes > kb * 1000) falla(f, 1, `pesa ${(bytes / 1000).toFixed(1)} KB y su techo es ${kb} KB (TECHOS_KB en tools/check.mjs)`);
+  }
+}
 /** Los tres roles se llaman igual en la ficha que en la tarjeta de Accesos: quien llega por un buscador no lee otro nombre. */
 function revisarRoles(archivo) {
   const ficha = fichaPorArchivo.get(archivo);
@@ -406,7 +426,7 @@ function revisarHtml(ruta) {
 
 for (const h of htmls) revisarHtml(h);
 if (htmls.some((h) => rel(h) === 'index.html') && !jsonLdPorArchivo.get('index.html')) falla('index.html', 1, 'sin <script type="application/ld+json"> (datos estructurados)');
-if (htmls.some((h) => rel(h) === 'index.html')) { revisarOpenGraph('index.html'); revisarEnlaceIngles(); revisarIconos('index.html'); }
+if (htmls.some((h) => rel(h) === 'index.html')) { revisarOpenGraph('index.html'); revisarEnlaceIngles(); revisarPesos(); revisarVoz(); revisarIconos('index.html'); }
 revisarFicha('index.html');
 revisarRoles('index.html');
 htmls.forEach((h) => revisarTitulos(rel(h)));
