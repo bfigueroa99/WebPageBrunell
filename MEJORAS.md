@@ -162,8 +162,7 @@ Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquie
 - `fondoP95` mide con la escena congelada (menos movimiento); con animación puede ser peor.
 - Las 11 vistas y las formas de reporte parecen botones (píldora con borde) y no hacen nada: darles
   forma de etiqueta, o que las que están en la maqueta abran su pestaña.
-- Alcance de las afirmaciones: `codigo` prueba que el archivo existe, no que diga lo que la frase
-  afirma; y los títulos de sección no citan fuente.
+- Alcance de las afirmaciones: los títulos de sección no citan fuente.
 
 ## Pendiente de Benjamin
 
@@ -251,19 +250,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 35 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 36 · EXPANSION · Contenido
-
-- **Bajo las pestañas** se lee qué es el incidente elegido, en los dos idiomas; hasta ahora sólo en escritorio.
-  Es además la descripción de la escena para el lector de pantalla (`aria-describedby`).
-- **Error corregido:** el pase automático usaba `scrollIntoView`, y si las pestañas ya habían quedado arriba
-  se llevaba la página de vuelta mientras alguien miraba la escena. Ahora se desplaza sólo la fila.
-- **Prueba:** el smoke elige tres incidentes y comprueba texto, pestaña entera y que la página no se mueva.
-- Skill de turno: `click-path-audit` (seguir lo que hace cada pestaña mostró que `scrollIntoView` también movía la página).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #32
-- **Siguiente:** 37 FIDELIDAD, con `producto --diff`.
+Las iteraciones 1 a 36 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 37 · FIDELIDAD · Fidelidad
 
@@ -372,3 +359,16 @@ Las iteraciones 1 a 35 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #40
 - **Siguiente:** 45 FIDELIDAD.
+
+### 2026-12-23 · Iteración 45 · FIDELIDAD · Fidelidad
+
+- `producto --diff`: sin cambios en README ni ROADMAP desde la 41.
+- **Cierra el pendiente «`codigo` prueba que el archivo existe, no que diga lo que la frase afirma».** Cada ruta
+  citada lleva ahora sus señas en `docs/afirmaciones.json` (24 h, 7 y 30 días en el mapa de calor;
+  `revoked_at` en los enlaces; semanal, mensual, PDF y CSV en los reportes…). `--medir` las busca en
+  `origin/dev` y `--check` falla con la que se pierda y dice qué frase releer. Las 13 rutas las cumplen.
+- **Prueba:** el producto de mentira pierde `revoked_at` y la frase del enlace que se anula queda en rojo.
+- Skill de turno: `controles-tapados` (misma idea que la sonda: medir lo que de verdad hay, no que el archivo o el botón existan).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #41
+- **Siguiente:** 46 EXPANSIÓN.

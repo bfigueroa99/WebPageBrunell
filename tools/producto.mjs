@@ -185,11 +185,16 @@ function rutasCitadas() {
   try { et = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8')).etapas || {}; } catch { /* sin etapas */ }
   return [...new Set([...Object.values(a), ...Object.values(et)].flatMap((e) => [].concat(e.codigo || [])))].sort();
 }
-/** Si cada ruta citada existe en origin/dev (por el árbol: sirve también en el clon disperso). */
+/** Si cada ruta citada existe en origin/dev (por el árbol: sirve también en el clon disperso) y dice sus
+    señas: true, false si no está, o la seña que perdió. */
 function codigoCitado(dir) {
+  let senas = {};
+  try { senas = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8')).senas || {}; } catch { /* sin señas */ }
   return Object.fromEntries(rutasCitadas().map((r) => {
     const t = git(dir, 'ls-tree', '--name-only', 'origin/dev', '--', r);
-    return [r, t.status === 0 && t.stdout.trim() === r];
+    if (t.status !== 0 || t.stdout.trim() !== r) return [r, false];
+    const texto = git(dir, 'show', `origin/dev:${r}`).stdout || '';
+    return [r, (senas[r] || []).find((s) => !texto.includes(s)) ?? true];
   }));
 }
 
@@ -458,8 +463,8 @@ function evaluarAfirmaciones(j, html) {
   let fallas = 0;
   const mal = (m) => { fallas++; lineas.push(`✗ ${m}`); };
   if (!existsSync(RUTA_AFIRMACIONES)) { mal('falta docs/afirmaciones.json'); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
-  let a, noSeDice, noSePromete, incidentes, vistas, horizonte, ficha;
-  try { ({ afirmaciones: a, incidentes = {}, vistas = {}, horizonte = {}, ficha = {}, no_se_promete: noSePromete = [], no_se_dice: noSeDice = {} } = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8'))); } catch (e) { mal(`docs/afirmaciones.json ilegible: ${e.message}`); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
+  let a, noSeDice, noSePromete, incidentes, vistas, horizonte, ficha, senas;
+  try { ({ afirmaciones: a, incidentes = {}, vistas = {}, horizonte = {}, ficha = {}, senas = {}, no_se_promete: noSePromete = [], no_se_dice: noSeDice = {} } = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8'))); } catch (e) { mal(`docs/afirmaciones.json ilegible: ${e.message}`); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
   if (!a || typeof a !== 'object') { mal('docs/afirmaciones.json sin el objeto "afirmaciones"'); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
   const filas = new Set(j.que_hace);
   const enPagina = clavesAfirmacion(html);
@@ -470,6 +475,8 @@ function evaluarAfirmaciones(j, html) {
     for (const r of [].concat(e.codigo || [])) {
       if (!j.codigo || !(r in j.codigo)) mal(`afirmación ${clave} cita ${r}, sin medir: corré --medir`);
       else if (!j.codigo[r]) mal(`afirmación ${clave} cita ${r}, que ya no está en origin/dev ${j.commit_dev}`);
+      else if (j.codigo[r] !== true) mal(`afirmación ${clave} cita ${r}, que en origin/dev ${j.commit_dev} ya no dice «${j.codigo[r]}»: releer la frase`);
+      if (!(senas[r] || []).length) mal(`afirmación ${clave} cita ${r}, sin su seña en "senas" de docs/afirmaciones.json`);
     }
     if (e.sin_fila) { sinFila++; lineas.push(`· ${clave} sin fila en «## Qué hace»: ${e.sin_fila}`); continue; }
     if (!filas.has(e.fila)) mal(`afirmación ${clave}: la fila «${e.fila}» ya no está en «## Qué hace» del producto`);
@@ -551,6 +558,7 @@ function evaluarEtapas(j, html) {
     if (e.fila || e.codigo) {
       if (!e.hecho) mal(`etapas: ${clave}: «fila»/«codigo» respaldan un ítem hecho; uno sin hacer cita su ID de «quedan»`);
       else if (e.fila && !j.que_hace.includes(e.fila)) mal(`etapas: ${clave}: la fila «${e.fila}» ya no está en «## Qué hace»`);
+      else if (e.codigo && typeof (j.codigo || {})[e.codigo] === 'string') mal(`etapas: ${clave} cita ${e.codigo}, que ya no dice «${j.codigo[e.codigo]}»`);
       else if (e.codigo && !(j.codigo || {})[e.codigo]) mal(`etapas: ${clave} cita ${e.codigo}, ${j.codigo && e.codigo in j.codigo ? 'que ya no está en origin/dev' : 'sin medir: corré --medir'}`);
       else n++;
       continue;

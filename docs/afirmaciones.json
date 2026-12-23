@@ -287,5 +287,63 @@
     "24/7",
     "sin falsas alarmas",
     "no false alarms"
-  ]
+  ],
+  "senas_fuente": "Lo que cada ruta de «codigo» tiene que seguir diciendo en origin/dev para respaldar la frase: que el archivo exista no prueba que todavía haga eso. `--medir` las busca tal cual y `--check` falla con la que falte. Es una alarma para releer la frase, no una prueba de que funcione.",
+  "senas": {
+    "src/ai/calibracion_velocidad.py": [
+      "Velocidad promedio en m/s"
+    ],
+    "src/ai/counter.py": [
+      "total_entries",
+      "current_occupancy",
+      "dwell"
+    ],
+    "src/ai/cross_camera.py": [
+      "class CrossCameraTracker",
+      "first_seen",
+      "last_seen"
+    ],
+    "src/ai/processor.py": [
+      "possible_fall"
+    ],
+    "src/core/alert_rules.py": [
+      "min_confidence",
+      "zona_activa_por_horario",
+      "camera_id"
+    ],
+    "src/core/clip_recorder.py": [
+      "posible caída",
+      "loitering"
+    ],
+    "src/core/incident_email.py": [
+      "redact_boxes"
+    ],
+    "src/core/onvif_discovery.py": [
+      "239.255.255.250"
+    ],
+    "src/core/watchdog.py": [
+      "def start_watchdog"
+    ],
+    "src/web/routes/clip_shares.py": [
+      "expires_at",
+      "revoked_at"
+    ],
+    "src/web/routes/reports.py": [
+      "def _shift_window",
+      "\"weekly\"",
+      "\"monthly\"",
+      "peak_occupancy",
+      "avg_occupancy",
+      "\"csv\"",
+      "\"pdf\""
+    ],
+    "src/web/routes/search.py": [
+      "encode_text_query"
+    ],
+    "static/js/modules/heatmap.js": [
+      "value=\"24\"",
+      "value=\"168\"",
+      "value=\"720\""
+    ]
+  }
 }
