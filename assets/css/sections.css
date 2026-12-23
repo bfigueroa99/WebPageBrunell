@@ -654,3 +654,19 @@
   html:not(.js) .nav { display: none; }
   html:not(.js) .header__cta { display: inline-flex; margin-left: auto; }
 }
+
+/* ---------- Colores forzados (alto contraste de Windows) ---------- */
+/* El sistema cambia los fondos por los suyos: lo que se distinguía sólo por el fondo (el botón, la
+   pestaña elegida, el largo de una barra, la etapa hecha) lleva aquí un borde o el color de selección. */
+@media (forced-colors: active) {
+  .btn, .skip-link, .accesos a, .pausa, .menu-toggle, .lang { border: 1px solid ButtonText; }
+  :is(.dtab, .itab)[aria-selected="true"], .lang button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  :is(.dtab, .itab)[aria-selected="true"] * { color: HighlightText; }
+  .itab[aria-selected="true"] { padding-left: 12px; padding-right: 12px; }
+  .vbars i, .mini-bars i, .progress span, .timeline__rail span, .stage .stage__progress i::after, .hbar i::after, .stage--done .stage__dot { forced-color-adjust: none; background: Highlight; }
+  .stage__progress i, .hbar i { box-sizing: content-box; border: 1px solid CanvasText; }
+  .stage__dot { border: 2px solid CanvasText; }
+  /* El sistema pone una placa tras cada línea de texto, y la de una tapaba los rabos de la anterior. */
+  .hero__title, .hero .hero__title span { forced-color-adjust: none; background: none; color: CanvasText; }
+  .hero__media, .cta__media, .hud { display: none; }
+}

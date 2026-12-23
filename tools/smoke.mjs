@@ -727,6 +727,27 @@ escenario('Portada en ventanas bajas', async (abrir) => {
   await page.context().close();
 });
 
+escenario('Escritorio 1280×800, colores forzados', async (abrir) => {
+  const page = await abrir({ ...escritorio, reducedMotion: 'reduce', forcedColors: 'active' });
+  await step(page, 'colores forzados: lo elegido, los botones y las barras se distinguen sin su fondo', async () => {
+    await page.goto(`${base}/?lang=es`);
+    await page.waitForLoadState('load');
+    const mal = await page.evaluate(() => {
+      const est = (s, pseudo) => getComputedStyle(document.querySelector(s), pseudo), m = [];
+      for (const [si, no] of [['.dtab[aria-selected="true"]', '.dtab[aria-selected="false"]'], ['.itab[aria-selected="true"]', '.itab[aria-selected="false"]'], ['.header .lang [aria-pressed="true"]', '.header .lang [aria-pressed="false"]']]) {
+        if (est(si).backgroundColor === est(no).backgroundColor || est(si).backgroundImage !== 'none') m.push(`${si} igual que ${no}`);
+      }
+      for (const b of document.querySelectorAll('.btn')) if (!parseFloat(getComputedStyle(b).borderTopWidth)) m.push(`botón sin borde: ${b.textContent.trim()}`);
+      const lienzo = getComputedStyle(document.body).backgroundColor;
+      for (const s of ['.hbar i', '.stage__progress i']) if (!parseFloat(est(s).borderTopWidth) || est(s, '::after').backgroundColor === lienzo) m.push(`${s}: no se ve cuánto lleva`);
+      for (const l of document.querySelectorAll('.hero__title, .hero__title *')) if (getComputedStyle(l).forcedColorAdjust !== 'none' || getComputedStyle(l).color === 'rgba(0, 0, 0, 0)') m.push('el titular lleva una placa por línea');
+      return m;
+    });
+    if (mal.length) throw new Error(mal.join(' · '));
+  });
+  await page.context().close();
+});
+
 // Sin main.js (una red que se corta, un error a medias) tiene que verse lo mismo que sin JavaScript.
 for (const sin of ['sin JavaScript', 'sin main.js', 'main.js cortado']) {
 escenario(`Celular 390×844, ${sin}`, async (abrir) => {

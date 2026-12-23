@@ -661,3 +661,15 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #26
 - **Siguiente:** iteración 31, CALIDAD: primer pendiente de la lista.
+
+### 2026-12-23 · Iteración 31 · CALIDAD · Calidad
+
+- `loop --huerfanas`: ramas `loop/*` de origin que nunca tuvieron PR (hoy, 0 de 9).
+- `producto --diff`: README y ROADMAP del producto desde la última FIDELIDAD. El punto de partida es
+  `revisado_hasta` en `docs/afirmaciones.json`: el `commit_dev` de antes se refrescaba en cada
+  iteración y se habría saltado lo que cambió entre dos FIDELIDAD. `--marcar` la cierra.
+- `smoke --capturas <dir>`: la página entera en tres PNG (escritorio, celular, inglés).
+- Skill de turno: `controles-tapados` (la sonda, con la intro ya ida, no encontró ningún control tapado en 1440, 768, 390 ni 320 px).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #27
+- **Siguiente:** 32 EXPANSIÓN, primer pendiente de la Hoja.
