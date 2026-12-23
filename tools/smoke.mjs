@@ -1111,6 +1111,65 @@ for (const [como, opciones] of [['escritorio', escritorio], ['celular', celular]
   });
 }
 
+escenario('Toques con la CPU de un teléfono (INP)', async (abrir) => {
+  const page = await abrir(celular);
+  await step(page, 'INP: con la CPU ×4 cada toque responde en menos de 200 ms', async () => {
+    await page.addInitScript(() => {
+      window.toques = [];
+      new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.interactionId) window.toques.push({ ms: e.duration, en: e.target?.closest?.('button, a, summary')?.textContent.replace(/\s+/g, ' ').trim().slice(0, 24) || e.name }); }).observe({ type: 'event', durationThreshold: 16, buffered: true });
+    });
+    await page.goto(`${base}/?lang=es`);
+    await esperaIntro(page);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    // Los toques que más trabajo dan: el menú, el idioma, un incidente, una vista de la maqueta y una pregunta.
+    // Tres vueltas y vale la mejor de cada uno: el reloj de una máquina compartida también mide a los vecinos.
+    for (let vuelta = 0; vuelta < 3; vuelta++) {
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await page.waitForTimeout(300);
+      for (const sel of ['.menu-toggle', '.menu-toggle', '.header .lang [data-lang="en"]', '.header .lang [data-lang="es"]', '.itab:nth-child(3)', '.dtab:nth-child(4)', '.faq details:nth-child(2) summary']) {
+        await page.locator(sel).first().tap();
+        await page.waitForTimeout(250);
+      }
+    }
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    const mejor = new Map();
+    for (const { ms, en } of await page.evaluate(() => window.toques)) mejor.set(en, Math.min(ms, mejor.get(en) ?? Infinity));
+    const t = [...mejor].map(([en, ms]) => ({ ms, en })).sort((a, b) => b.ms - a.ms);
+    if (!t.length) throw new Error('no se midió ningún toque');
+    page.anotar(`    peor toque: ${t[0].ms} ms («${t[0].en}»), de ${t.length} botones`);
+    if (t[0].ms > 200) throw new Error(t.filter((x) => x.ms > 200).map((x) => `«${x.en}» ${x.ms} ms`).join(' · '));
+  });
+  await step(page, 'ninguna escena se dibuja mientras no se ve', async () => {
+    const mal = await page.evaluate(async () => {
+      const fuera = {};
+      const original = CanvasRenderingContext2D.prototype.setTransform;
+      const clear = CanvasRenderingContext2D.prototype.clearRect;
+      const fill = CanvasRenderingContext2D.prototype.fillRect;
+      const mira = (f) => function (...a) {
+        const r = this.canvas.getBoundingClientRect();
+        if (this.canvas.isConnected && (r.bottom < -1 || r.top > innerHeight + 1)) { const k = this.canvas.dataset.scene || this.canvas.className || 'canvas'; fuera[k] = (fuera[k] || 0) + 1; }
+        return f.apply(this, a);
+      };
+      Object.assign(CanvasRenderingContext2D.prototype, { setTransform: mira(original), clearRect: mira(clear), fillRect: mira(fill) });
+      // Justo debajo de cada escena: a 60 px de salir de la pantalla, donde el margen antiguo la seguía dibujando.
+      for (const c of document.querySelectorAll('canvas')) {
+        const r = c.getBoundingClientRect();
+        if (!r.height) continue;
+        window.scrollTo({ top: r.bottom + scrollY + 60, behavior: 'instant' });
+        await new Promise((ok) => setTimeout(ok, 250));
+        for (const k of Object.keys(fuera)) delete fuera[k];
+        await new Promise((ok) => setTimeout(ok, 250));
+        if (Object.keys(fuera).length) break;
+      }
+      Object.assign(CanvasRenderingContext2D.prototype, { setTransform: original, clearRect: clear, fillRect: fill });
+      return Object.entries(fuera).map(([k, n]) => `${k} ×${n}`);
+    });
+    if (mal.length) throw new Error(mal.join(' · '));
+  });
+  await page.context().close();
+});
+
 escenario('Escritorio 1280×800, impresión', async (abrir) => {
   const page = await abrir({ ...escritorio, reducedMotion: 'reduce' });
   await step(page, 'impresión: PDF A4 de pocas hojas y liviano', async () => {

@@ -163,7 +163,6 @@ Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquie
 - Alcance de las afirmaciones: los títulos de sección no citan fuente.
 - En inglés, los títulos y botones que miden más que en español no tienen guarda propia: probar el
   largo de cada texto a 320 y 1280 px en los dos idiomas.
-- INP: nadie mide cuánto tarda la página en responder a un toque con la CPU de un teléfono (×4).
 - `node --test` tarda 20 s de los 30 de la puerta: repartir sus archivos o compartir el producto falso.
 
 ## Pendiente de Benjamin
@@ -252,19 +251,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 41 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 42 · EXPANSION · Descubribilidad
-
-- **El JSON-LD gana `url` e `image`**, los mismos de la tarjeta para compartir.
-- **Sin `operatingSystem`:** el README del producto habla de Docker o Python, no de sistemas operativos, y la
-  página no lo inventa.
-- **Guarda:** `check` falla si la ficha y las metas difieren en dirección, imagen o descripción. Cuando
-  Benjamin elija el dominio, el cambio no puede quedar a medias. Prueba en `check.test.mjs`.
-- Skill de turno: `plain-language` (los nombres de `featureList` ya son los del README; se dejan los términos técnicos porque ahí se buscan).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #38
-- **Siguiente:** 43 CALIDAD.
+Las iteraciones 1 a 42 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 43 · CALIDAD · Calidad
 
@@ -373,3 +360,16 @@ Las iteraciones 1 a 41 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #46
 - **Siguiente:** 51 CALIDAD.
+
+### 2026-12-23 · Iteración 51 · CALIDAD · Calidad
+
+- **`tools/publicado.mjs` se saltó:** Pages sigue apagado. Se tomó el INP, que nadie medía.
+- **Lo que apareció:** con la CPU ×4, tocar «Reportes» en la maqueta tardaba 224 ms. La traza mostró una escena
+  dibujándose 1,6 s de cada 7 sin verse: el margen de 150 px la mantenía viva al salir de pantalla. Sin margen, la
+  mediana de las vistas bajó de 185 a unos 150 ms.
+- **Pruebas:** INP por debajo de 200 ms en siete toques, la mejor de tres vueltas; y ninguna escena dibuja con la
+  página 60 px más abajo (con el margen viejo, falla).
+- Skill de turno: `technical-seo` (su tope de INP, 200 ms, es el de la medición nueva; en laboratorio es una aproximación, no el dato de campo).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #47
+- **Siguiente:** 52 EXPANSIÓN.

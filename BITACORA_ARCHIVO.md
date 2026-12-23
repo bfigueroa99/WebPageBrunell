@@ -806,3 +806,15 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #37
 - **Siguiente:** 42 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 42 · EXPANSION · Descubribilidad
+
+- **El JSON-LD gana `url` e `image`**, los mismos de la tarjeta para compartir.
+- **Sin `operatingSystem`:** el README del producto habla de Docker o Python, no de sistemas operativos, y la
+  página no lo inventa.
+- **Guarda:** `check` falla si la ficha y las metas difieren en dirección, imagen o descripción. Cuando
+  Benjamin elija el dominio, el cambio no puede quedar a medias. Prueba en `check.test.mjs`.
+- Skill de turno: `plain-language` (los nombres de `featureList` ya son los del README; se dejan los términos técnicos porque ahí se buscan).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #38
+- **Siguiente:** 43 CALIDAD.
