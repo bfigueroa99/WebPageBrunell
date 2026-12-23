@@ -170,7 +170,8 @@
     "faq13.a": {
       "fila": "Incidentes de comportamiento",
       "codigo": [
-        "src/core/preferencias_aviso.py"
+        "src/core/preferencias_aviso.py",
+        "src/core/incident_email.py"
       ]
     }
   },
@@ -346,7 +347,8 @@
       "loitering"
     ],
     "src/core/incident_email.py": [
-      "redact_boxes"
+      "redact_boxes",
+      "IncidentEmailSubscription"
     ],
     "src/core/onvif_discovery.py": [
       "239.255.255.250"

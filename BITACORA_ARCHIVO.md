@@ -988,3 +988,15 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #51
 - **Siguiente:** 56 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 56 · EXPANSION · Contenido
+
+- **Pregunta nueva, es y en,** junto a la de las imágenes: 30 días de fábrica, un tope de disco que borra primero lo
+  más antiguo, y los dos ajustables.
+- **Dice también lo que no hace:** la grabación continua viene apagada y se activa por cámara
+  (`continuous_recording_enabled`). Quien compara con un grabador de siempre lo da por hecho.
+- **Fuente vigilada:** la seña es `clip_retention_days: int = 30`; si el producto cambia el plazo, `--check` lo dice.
+- Skill de turno: `on-page-seo` (la respuesta parte por el dato que se busca, los 30 días, en la primera frase).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #52
+- **Siguiente:** 57 FIDELIDAD.
