@@ -727,11 +727,17 @@ escenario('Portada en ventanas bajas', async (abrir) => {
   await page.context().close();
 });
 
-escenario('Celular 390×844, sin JavaScript', async (abrir) => {
+// Sin main.js (una red que se corta, un error a medias) tiene que verse lo mismo que sin JavaScript.
+for (const sin of ['sin JavaScript', 'sin main.js', 'main.js cortado']) {
+escenario(`Celular 390×844, ${sin}`, async (abrir) => {
   // Quien no corre JS (un lector, un rastreador, un navegador endurecido) recibe la página entera.
   // page.evaluate sí corre con javaScriptEnabled: false: sólo se apagan los scripts de la página.
-  const page = await abrir({ ...celular, javaScriptEnabled: false });
-  await step(page, 'sin JavaScript: todo el texto se ve y las cifras traen su número', async () => {
+  const page = await abrir({ ...celular, javaScriptEnabled: sin !== 'sin JavaScript' });
+  if (sin !== 'sin JavaScript') await page.route('**/main.js', async (r) => r.fulfill({
+    contentType: 'text/javascript',
+    body: sin === 'sin main.js' ? '' : (await (await r.fetch()).text()).replace('/* ---------- Contadores ---------- */', 'return;'),
+  }));
+  await step(page, `${sin}: todo el texto se ve y las cifras traen su número`, async () => {
     await page.goto(`${base}/`);
     await page.waitForLoadState('load');
     await page.waitForTimeout(3600);   // más que el plazo de `i18n-pending`
@@ -742,7 +748,7 @@ escenario('Celular 390×844, sin JavaScript', async (abrir) => {
         const el = w.currentNode.parentElement;
         const texto = w.currentNode.textContent.trim();
         // La maqueta del panel (datos de ejemplo, con pestañas), «Desliza» y el botón de pausa se van enteros.
-        if (!texto || el.closest('[aria-hidden="true"], .incidents__screen, script, style, noscript, .dash, .scroll-cue, .pausa, details:not([open]) > :not(summary)')) continue;
+        if (!texto || el.closest('[aria-hidden="true"], .incidents__screen, .incidents__desc, script, style, noscript, .dash, .scroll-cue, .pausa, details:not([open]) > :not(summary)')) continue;
         const caja = el.getBoundingClientRect();
         let op = 1;
         for (let e = el; e; e = e.parentElement) op *= Number(getComputedStyle(e).opacity);
@@ -752,11 +758,13 @@ escenario('Celular 390×844, sin JavaScript', async (abrir) => {
         ocultos,
         cifras: [...document.querySelectorAll('[data-count]')].filter((e) => e.textContent !== Number(e.dataset.count).toLocaleString('es-CL', { useGrouping: 'always' }) + (e.dataset.suffix || '')).map((e) => e.textContent),
         barras: [...document.querySelectorAll('.stage__progress i, .timeline__now')].filter((e) => e.getClientRects().length).length,
+        idioma: [document.documentElement.lang, document.querySelector('#contacto h2').textContent.trim()].join(': '),
         tapado: [...document.querySelectorAll('.intro, .cursor')].filter((e) => getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && Number(getComputedStyle(e).opacity) > 0).map((e) => e.className),
         demo: document.querySelector('#contacto .btn').getBoundingClientRect().height,
         muertos: [...document.querySelectorAll('button')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).pointerEvents !== 'none').map((e) => e.getAttribute('aria-label') || e.textContent.replace(/\s+/g, ' ').trim()),
       };
     });
+    if (r.idioma.startsWith('es') !== r.idioma.includes('Mira')) throw new Error(`idioma: ${r.idioma}`);
     if (r.tapado.length) throw new Error(`tapa la página: ${r.tapado.join(', ')}`);
     if (r.ocultos.length) throw new Error(`${r.ocultos.length} textos ocultos: ${r.ocultos.slice(0, 40).join(' · ')}`);
     if (r.cifras.length) throw new Error(`cifras sin su número: ${r.cifras.join(', ')}`);
@@ -766,6 +774,7 @@ escenario('Celular 390×844, sin JavaScript', async (abrir) => {
   });
   await page.context().close();
 });
+}
 
 escenario('Celular 390×844, una ruta que no existe', async (abrir) => {
   const page = await abrir({ ...celular, locale: 'es-CL' });
@@ -974,7 +983,7 @@ for (const [como, opciones] of [['escritorio', escritorio], ['celular', celular]
       await page.route('**/main.js', (r) => r.fulfill({ contentType: 'text/javascript', body: '' }));
       await page.evaluate(() => sessionStorage.clear());
       await page.reload();
-      await page.waitForFunction(() => getComputedStyle(document.querySelector('.intro')).visibility === 'hidden', null, { timeout: 4000 });
+      await page.waitForFunction(() => { const c = getComputedStyle(document.querySelector('.intro')); return c.visibility === 'hidden' || c.display === 'none'; }, null, { timeout: 4000 });
     });
     await page.context().close();
   });

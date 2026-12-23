@@ -648,3 +648,16 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #25
 - **Siguiente:** iteración 30, EXPANSIÓN: primer pendiente de la hoja de otro eje.
+
+### 2026-12-23 · Iteración 30 · EXPANSION · Accesibilidad
+
+- **«Pausar animaciones»** en la portada y en el pie, en es y en (WCAG 2.2.2): detiene la cinta y los demás
+  bucles del CSS, las escenas, el reloj y el pase automático de incidentes y del panel. Se recuerda en
+  `localStorage` y no aparece con «reducir movimiento» ni sin JavaScript.
+- **En el celular** toma el lugar de «Procesado local · sin nube», que la portada ya dice arriba.
+- **Pruebas:** el smoke compara las escenas, los bucles y el reloj antes y después de pausar, al volver a
+  entrar y al reanudar; `check.mjs` exige `var(--mov)` en toda animación `infinite`.
+- Skill de turno: `make-interfaces-feel-better` (44 px de alto, transición sólo del color y el triángulo corrido 1 px a ojo).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #26
+- **Siguiente:** iteración 31, CALIDAD: primer pendiente de la lista.

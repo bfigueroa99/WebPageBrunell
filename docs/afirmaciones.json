@@ -259,5 +259,16 @@
       "id": "REACH-2",
       "hecho": false
     }
+  },
+  "ficha_fuente": "`featureList` del JSON-LD de index.html, lo que leen los buscadores: cada línea cita su fila de «## Qué hace»; `--check` falla si falta, sobra o su fila desaparece.",
+  "ficha": {
+    "Detección en tiempo real sobre cámaras IP (RTSP)": "Detección en tiempo real",
+    "Incidentes de comportamiento: merodeo, movimiento súbito, posible caída y altercado": "Incidentes de comportamiento",
+    "Zonas de detección y de conteo": "Zonas",
+    "Vista multicámara y mapa de calor": "Multi-cámara y mapa de calor",
+    "Reportes a demanda, programados o por correo": "Reportes",
+    "Roles de administrador, operador y visor": "Roles y permisos",
+    "Procesamiento local: nada sale a internet por defecto": "100% local / air-gapped",
+    "Interfaz en español y en inglés": "Bilingüe"
   }
 }
