@@ -162,10 +162,10 @@ test('--check ve los desvíos, --aplicar los corrige, y repetirlo no cambia nada
     let r = correr(sitio, '--check');
     assert.equal(r.rc, 1);
     assert.match(r.out, /✗ backlog\.pct data-count: la página dice \d+ \(index\.html:\d+\), medido 82/);
-    assert.match(r.out, /✗ backlog\.cerrados texto: la página dice \d+ \(index\.html:\d+\), medido 1234/);
+    assert.match(r.out, /✗ backlog\.cerrados texto: la página dice [\d.]+ \(index\.html:\d+\), medido 1\.234/);
     assert.match(r.out, /✗ etapa data-fase=0 es: la página dice \d+ de 8 objetivos \(index\.html:\d+\), medido 6 de 8 objetivos/);
     assert.match(r.out, /✗ etapa data-fase=0 en: la página dice \d+ of 8 goals \(assets\/js\/i18n\.js:\d+\), medido 6 of 8 goals/);
-    assert.match(r.out, /✗ mas-de es: la página dice \d+ \(index\.html:\d+\), medido 1230/);
+    assert.match(r.out, /✗ mas-de es: la página dice [\d.]+ \(index\.html:\d+\), medido 1\.230/);
     assert.match(r.out, /✗ roadmap\.eyebrow es: la página dice Hoja de ruta · \w+ \d{4} \(index\.html:\d+\), medido Hoja de ruta · marzo 2026/);
     assert.match(r.out, /✓ etapa data-fase=2 ← Fase 2 Plataforma: 9 de 9/);
     // «Hoy»: la Fase 2 (completa) va primero en el riel; la Fase 0, segunda, en 6 de 8 → (1 + 0,75) / 4.
@@ -178,9 +178,9 @@ test('--check ve los desvíos, --aplicar los corrige, y repetirlo no cambia nada
     const html = readFileSync(join(sitio, 'index.html'), 'utf8');
     const i18n = readFileSync(join(sitio, 'assets', 'js', 'i18n.js'), 'utf8');
     assert.match(html, /data-count="82" data-suffix="%" data-cifra="backlog\.pct">82%</);
-    assert.match(html, /data-count="1234" data-cifra="backlog\.cerrados">1234</);
-    assert.match(html, /Más de 1230 mejoras/);
-    assert.match(i18n, /More than 1230 improvements/);
+    assert.match(html, /data-count="1234" data-cifra="backlog\.cerrados">1\.234</);
+    assert.match(html, /Más de 1\.230 mejoras/);
+    assert.match(i18n, /More than 1,230 improvements/);
     assert.match(html, /<i style="--p: 75%"><\/i><small data-i18n="stage2\.progress">6 de 8 objetivos</);
     assert.match(i18n, /'stage2\.progress': '6 of 8 goals'/);
     assert.match(html, /<i style="--p: 40%"><\/i><small data-i18n="stage4\.progress">2 de 5 objetivos</);

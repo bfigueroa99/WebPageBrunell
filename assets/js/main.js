@@ -349,17 +349,19 @@
 
   /* ---------- Contadores ---------- */
 
+  /** Cifra final de un contador, con los miles como se escriben en cada idioma: 1.741 y 1,741. */
+  const cifra = (el, n) => String(n).replace(/\B(?=(\d{3})+$)/g, lang === 'en' ? ',' : '.') + (el.dataset.suffix || '');
   function runCounter(el) {
     const to = Number(el.dataset.count);
     const from = to === 0 ? 12 : 0;
-    const suffix = el.dataset.suffix || '';
-    if (reduce) { el.textContent = to + suffix; return; }
+    el.dataset.contado = '';   // desde aquí, un cambio de idioma la vuelve a escribir
+    if (reduce) { el.textContent = cifra(el, to); return; }
     const dur = 1600;
     const t0 = performance.now();
     const step = (now) => {
       const p = clamp((now - t0) / dur, 0, 1);
       const e = 1 - Math.pow(1 - p, 4);
-      el.textContent = Math.round(from + (to - from) * e) + suffix;
+      el.textContent = cifra(el, Math.round(from + (to - from) * e));
       if (p < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -372,9 +374,13 @@
     });
   }, { threshold: 0.6 });
   $$('[data-count]').forEach((el) => {
-    if (!reduce) el.textContent = (Number(el.dataset.count) === 0 ? 12 : 0) + (el.dataset.suffix || '');
+    if (reduce) el.textContent = cifra(el, Number(el.dataset.count));
+    else el.textContent = cifra(el, Number(el.dataset.count) === 0 ? 12 : 0);
     countIO.observe(el);
   });
+  const cifrasFinales = (sel) => $$(sel).forEach((el) => { el.textContent = cifra(el, Number(el.dataset.count)); });
+  langHooks.push(() => cifrasFinales(reduce ? '[data-count]' : '[data-contado]'));
+  window.addEventListener('beforeprint', () => cifrasFinales('[data-count]'));   // en papel no hay contador que esperar
 
   /* ---------- Dashboards: pestañas, gráficos y cifras ---------- */
 

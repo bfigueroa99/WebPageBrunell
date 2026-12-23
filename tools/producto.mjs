@@ -301,8 +301,12 @@ function evaluar(j, html, i18n, aplicar) {
   const enI18n = (clave) => { const m = regexEn(clave).exec(i18n); return m ? { m, valor: m[2], idx: m.index } : null; };
   const ponerEn = (clave, valor) => { i18n = i18n.replace(regexEn(clave), `$1${valor}$3`); };
 
+  // Los miles, como los escribe cada idioma (y como los escribe runCounter en main.js).
+  const milesEs = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
+  const milesEn = (n) => milesEs(n).replace(/\./g, ',');
+
   // backlog.pct y backlog.cerrados en el resumen (.rsum__num): data-count y texto.
-  for (const [cifra, esperado, texto] of [['backlog.pct', j.backlog.pct, `${j.backlog.pct}%`], ['backlog.cerrados', j.backlog.cerrados, String(j.backlog.cerrados)]]) {
+  for (const [cifra, esperado, texto] of [['backlog.pct', j.backlog.pct, `${j.backlog.pct}%`], ['backlog.cerrados', j.backlog.cerrados, milesEs(j.backlog.cerrados)]]) {
     const re = new RegExp(`<span\\b([^>]*\\bclass="[^"]*\\brsum__num\\b[^"]*"[^>]*\\bdata-cifra="${cifra.replace('.', '\\.')}"[^>]*)>([^<]*)</span>`);
     const m = re.exec(html);
     if (!m) { mal(`${cifra}: no hay <span class="rsum__num" data-cifra="${cifra}"> en index.html`); continue; }
@@ -344,21 +348,21 @@ function evaluar(j, html, i18n, aplicar) {
 
   // «Más de M» / «More than M»: M es el mayor múltiplo de 10 menor que los cerrados.
   {
-    const M = String(masDe(j.backlog.cerrados));
+    const M = masDe(j.backlog.cerrados);
     const m = /<li\b[^>]*\bdata-cifra-formato="mas-de"[^>]*>([^<]*)<\/li>/.exec(html);
     if (!m) mal('mas-de: no hay <li data-cifra-formato="mas-de"> en index.html');
     else {
       const tag = m[0].slice(0, m[0].indexOf('>') + 1);
       const clave = attr(tag, 'data-i18n');
-      const es = /^Más de (\d+)\b/.exec(m[1].trim());
+      const es = /^Más de (\d[\d.]*)/.exec(m[1].trim());
       const donde = cita('index.html', html, m.index);
       if (!es) mal(`mas-de: el texto no empieza con «Más de N» (${donde}): «${m[1].trim()}»`);
-      else literal('mas-de es', es[1], M, donde, () => { html = html.replace(m[0], m[0].replace(m[1], m[1].replace(/Más de \d+/, `Más de ${M}`))); });
+      else literal('mas-de es', es[1], milesEs(M), donde, () => { html = html.replace(m[0], m[0].replace(m[1], m[1].replace(/Más de \d[\d.]*/, `Más de ${milesEs(M)}`))); });
       const en = clave ? enI18n(clave) : null;
-      const enM = en ? /^More than (\d+)\b/.exec(en.valor) : null;
+      const enM = en ? /^More than (\d[\d,]*)/.exec(en.valor) : null;
       if (!en) mal(`mas-de en: falta '${clave}' en assets/js/i18n.js`);
       else if (!enM) mal(`mas-de en: '${clave}' no empieza con «More than N» (assets/js/i18n.js:${linea(i18n, en.idx)}): «${en.valor}»`);
-      else literal('mas-de en', enM[1], M, cita('assets/js/i18n.js', i18n, en.idx), () => ponerEn(clave, en.valor.replace(/More than \d+/, `More than ${M}`)));
+      else literal('mas-de en', enM[1], milesEn(M), cita('assets/js/i18n.js', i18n, en.idx), () => ponerEn(clave, en.valor.replace(/More than \d[\d,]*/, `More than ${milesEn(M)}`)));
     }
   }
 
