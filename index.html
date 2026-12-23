@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Política de contenido: sólo lo propio y el script de idioma de abajo (por su
        hash). tools/check.mjs recalcula los hashes y falla si el script cambia sin actualizarlos. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-PV/ih741ahh0CUPCUZ9fQ8xCIZ22E6gh/HH6Rn5tUYo='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ab1F30V/s5DImPKHYgynBDjD3ehoyuhJAHPAUEwo5Oc='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Brunell — Cámaras que entienden lo que ven</title>
   <meta name="description" content="Brunell convierte las cámaras que ya tienes en un sistema que detecta, entiende y te avisa cuando algo importa. Todo ocurre en tu propio lugar, sin enviar imágenes a la nube.">
   <meta name="theme-color" content="#161616">
@@ -74,6 +74,12 @@
         d.classList.add('i18n-pending');
         setTimeout(function () { d.classList.remove('i18n-pending'); }, 3000);
       }
+      // Si main.js no llega o se corta a medias, la página queda como sin JavaScript: entera.
+      addEventListener('load', function () {
+        if (d.dataset.listo === '1') return;
+        d.classList.remove('js', 'i18n-pending');
+        if (!d.dataset.listo) d.lang = 'es';
+      });
     })();
   </script>
 </head>

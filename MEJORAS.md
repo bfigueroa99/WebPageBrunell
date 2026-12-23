@@ -166,18 +166,16 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquiera. En orden.
 
 - `tools/publicado.mjs` (commit_dev publicado contra master) cuando Pages esté activo.
-- Alcance de las afirmaciones: fuera de `docs/afirmaciones.json` quedan las `faq*.q`, los títulos y el
-  `featureList` del JSON-LD. Y `codigo` prueba que el archivo existe, no que diga lo que la frase afirma.
 - `fondoP95` mide con la escena congelada (menos movimiento); con animación puede ser peor.
 - Impresión: se pierden el relleno de las barras de etapa y «Hoy» de la línea de tiempo.
-- Si `main.js` no llega (red cortada, error), la clase `js` deja ocultos los textos con
-  `data-reveal`: la página tiene que mostrarse igual.
 - Celular: la hora de cada cámara del monitor se pisa con su nombre («CAM 01 · ENTRANCE 16:47:49»).
 - Maqueta del panel: «Actividad de zonas · septiembre» quedó vieja (la hoja dice diciembre).
 - Menos movimiento: el manifiesto (230vh) y los tres pasos (320vh) siguen fijados al scroll y dejan
   pantallas vacías.
 - Las 11 vistas y las formas de reporte parecen botones (píldora con borde) y no hacen nada: darles
   forma de etiqueta, o que las que están en la maqueta abran su pestaña.
+- Alcance de las afirmaciones: `codigo` prueba que el archivo existe, no que diga lo que la frase
+  afirma; y los títulos de sección no citan fuente.
 
 ## Pendiente de Benjamin
 
@@ -265,20 +263,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 29 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 30 · EXPANSION · Accesibilidad
-
-- **«Pausar animaciones»** en la portada y en el pie, en es y en (WCAG 2.2.2): detiene la cinta y los demás
-  bucles del CSS, las escenas, el reloj y el pase automático de incidentes y del panel. Se recuerda en
-  `localStorage` y no aparece con «reducir movimiento» ni sin JavaScript.
-- **En el celular** toma el lugar de «Procesado local · sin nube», que la portada ya dice arriba.
-- **Pruebas:** el smoke compara las escenas, los bucles y el reloj antes y después de pausar, al volver a
-  entrar y al reanudar; `check.mjs` exige `var(--mov)` en toda animación `infinite`.
-- Skill de turno: `make-interfaces-feel-better` (44 px de alto, transición sólo del color y el triángulo corrido 1 px a ojo).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #26
-- **Siguiente:** iteración 31, CALIDAD: primer pendiente de la lista.
+Las iteraciones 1 a 30 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 31 · CALIDAD · Calidad
 
@@ -381,3 +366,18 @@ Las iteraciones 1 a 29 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #34
 - **Siguiente:** 39 CALIDAD, primer pendiente de la lista.
+
+### 2026-12-23 · Iteración 39 · CALIDAD · Calidad
+
+- **Si `main.js` no llega o se corta a medias, la página se muestra entera.** Antes, los textos que
+  aparecen al bajar quedaban invisibles para siempre. El script del `<head>` mira al terminar la carga si
+  `main.js` llegó al final (`data-listo`) y, si no, la deja como sin JavaScript, con `lang` correcto.
+- **La ficha para buscadores cita sus fuentes:** cada línea de `featureList` nombra su fila de «Qué hace»
+  en `docs/afirmaciones.json` (`ficha`) y `producto.mjs --check` falla si falta, sobra o la fila cae.
+- **Prueba:** el escenario «sin JavaScript» corre ahora también sin `main.js` y con `main.js` cortado; y
+  la prueba de `producto` cambia una línea de la ficha.
+- `tools/publicado.mjs` sigue primero en la lista y no se toma: Pages todavía no está activo.
+- Skill de turno: `design-critique` (el estado de falla también es un diseño: sin `main.js` la jerarquía queda la misma, sin huecos).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #35
+- **Siguiente:** 40 EXPANSIÓN.

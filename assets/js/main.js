@@ -47,6 +47,7 @@
   function applyLang(next, remember) {
     lang = next === 'en' ? 'en' : 'es';
     root.lang = lang;
+    root.dataset.listo = root.dataset.listo || '0';   // los textos ya son los de este idioma
     const en = lang === 'en' ? I18N.en : null;
     const pick = (key, es) => (en && en[key] != null ? en[key] : es);
     i18nNodes.forEach((n) => { n.el.innerHTML = pick(n.key, n.es); });
@@ -596,4 +597,6 @@
     document.addEventListener('pointerleave', () => cursor.classList.add('is-out'));
     document.addEventListener('pointerenter', () => cursor.classList.remove('is-out'));
   }
+
+  root.dataset.listo = '1';   // llegó al final: si falta, el script del <head> muestra la página sin JS
 })();

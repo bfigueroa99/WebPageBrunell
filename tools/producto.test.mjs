@@ -264,6 +264,13 @@ test('--medir guarda las filas de «## Qué hace»; --check exige fuente para ca
     assert.match(r.out, /^✗ afirmación faq99\.a \(index\.html:\d+\) sin fuente en docs\/afirmaciones\.json$/m);
     assert.match(r.out, /^✗ afirmación faq7\.a en docs\/afirmaciones\.json ya no está en la página$/m);
 
+    // Lo que promete la ficha para buscadores también cita su fila.
+    writeFileSync(html, original.replace('"Interfaz en español y en inglés"', '"Lee patentes"'));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ ficha «Lee patentes»: sin su fila en "ficha" de docs\/afirmaciones\.json$/m);
+    assert.match(r.out, /^✗ ficha «Interfaz en español y en inglés» de docs\/afirmaciones\.json ya no está en el JSON-LD$/m);
+
     writeFileSync(html, original);
     // Lo que la página promete a futuro y el producto ya cerró.
     writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, horizonte: { ...j.horizonte, 'MARKET-5': false } }));

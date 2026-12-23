@@ -458,8 +458,8 @@ function evaluarAfirmaciones(j, html) {
   let fallas = 0;
   const mal = (m) => { fallas++; lineas.push(`✗ ${m}`); };
   if (!existsSync(RUTA_AFIRMACIONES)) { mal('falta docs/afirmaciones.json'); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
-  let a, noSeDice, incidentes, vistas, horizonte;
-  try { ({ afirmaciones: a, incidentes = {}, vistas = {}, horizonte = {}, no_se_dice: noSeDice = {} } = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8'))); } catch (e) { mal(`docs/afirmaciones.json ilegible: ${e.message}`); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
+  let a, noSeDice, incidentes, vistas, horizonte, ficha;
+  try { ({ afirmaciones: a, incidentes = {}, vistas = {}, horizonte = {}, ficha = {}, no_se_dice: noSeDice = {} } = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8'))); } catch (e) { mal(`docs/afirmaciones.json ilegible: ${e.message}`); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
   if (!a || typeof a !== 'object') { mal('docs/afirmaciones.json sin el objeto "afirmaciones"'); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
   const filas = new Set(j.que_hace);
   const enPagina = clavesAfirmacion(html);
@@ -496,6 +496,11 @@ function evaluarAfirmaciones(j, html) {
   for (const k of Object.keys(horizonte)) if (!enHorizonte.includes(k)) mal(`horizonte ${k} de docs/afirmaciones.json ya no está en la página`);
   const rotulo = /data-i18n="views\.label"[^>]*>(\d+)/.exec(html);
   if (enVistas.length && (!rotulo || +rotulo[1] !== (j.vistas || []).length)) mal(`views.label dice ${rotulo ? rotulo[1] : '(sin número)'} vistas y la app tiene ${(j.vistas || []).length}`);
+  // La ficha para buscadores (featureList del JSON-LD) promete lo mismo y no lleva data-i18n.
+  const ld = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html);
+  const enFicha = ld ? JSON.parse(ld[1]).featureList || [] : [];
+  for (const f of enFicha) if (!filas.has(ficha[f])) mal(`ficha «${f}»: ${ficha[f] ? `la fila «${ficha[f]}» ya no está en «## Qué hace» del producto` : 'sin su fila en "ficha" de docs/afirmaciones.json'}`);
+  for (const f of Object.keys(ficha)) if (!enFicha.includes(f)) mal(`ficha «${f}» de docs/afirmaciones.json ya no está en el JSON-LD`);
   // Al revés: lo que el producto hace y la página calla tiene que ser una decisión anotada.
   const citadas = new Set(Object.values(a).map((e) => e.fila).filter(Boolean));
   for (const f of j.que_hace) if (!citadas.has(f) && !(f in noSeDice)) mal(`la fila «${f}» del producto no la dice la página ni está en no_se_dice de docs/afirmaciones.json`);
