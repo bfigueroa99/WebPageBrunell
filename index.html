@@ -295,9 +295,11 @@
             <span class="itab__bar"><i></i></span>
           </button>
         </div>
+        <!-- En el celular las pestañas son píldoras: qué significa la elegida va aquí (main.js). -->
+        <p class="incidents__desc" id="incident-desc"></p>
         </div>
 
-        <div class="incidents__screen" id="incident-screen" role="tabpanel" aria-label="Simulación del incidente seleccionado" data-i18n-attr="aria-label:screen.aria">
+        <div class="incidents__screen" id="incident-screen" role="tabpanel" aria-describedby="incident-desc" aria-label="Simulación del incidente seleccionado" data-i18n-attr="aria-label:screen.aria">
           <canvas class="scene" data-scene="incident" aria-hidden="true"></canvas>
           <div class="screen-hud" aria-hidden="true">
             <span><i class="rec"></i><span data-i18n="screen.cam">CAM 03 · Patio interior</span></span>

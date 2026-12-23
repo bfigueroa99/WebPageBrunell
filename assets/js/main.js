@@ -349,10 +349,17 @@
     activeBar = $('.itab__bar i', tabs[i]);
     if (focus) tabs[i].focus();
     if (incidentScene) incidentScene.setScenario(tabs[i].dataset.scenario);
-    if (tabs[i].scrollIntoView && window.innerWidth < 860 && incidentsVisible) {
-      tabs[i].scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
-    }
+    describir();
+    // Sólo la fila de pestañas: scrollIntoView movía también la página, y el pase automático se la
+    // llevaba hacia arriba a quien miraba la escena.
+    const fila = tabs[i].parentElement;
+    fila.scrollTo({ left: tabs[i].offsetLeft - (fila.clientWidth - tabs[i].offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
   }
+
+  const desc = $('#incident-desc');
+  function describir() { if (desc) desc.textContent = $('.itab__desc', tabs[tabIndex]).textContent; }
+  langHooks.push(describir);
+  describir();
 
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => { autoplay = false; selectTab(i, false); });

@@ -605,3 +605,17 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
 - PR: #22
 - **Siguiente:** iteración 27, CALIDAD: primer pendiente de la lista.
+
+### 2026-12-23 · Iteración 27 · CALIDAD · Calidad
+
+- **Miles:** «1741» pasa a «1.741» en español y «1,741» en inglés, en el contador y en «Más de 1.740».
+  `runCounter` lo escribe según el idioma y lo rehace al cambiarlo; `producto.mjs --aplicar` y `--check`
+  usan el mismo formato.
+- **Impresión:** quien imprimía sin haber bajado sacaba «0 %» y «0» en las cifras. `beforeprint` las pone
+  en su valor.
+- **Pruebas:** el smoke cambia de idioma y mira el separador, e imprime sin bajar; las dos fallan sin el
+  cambio.
+- Skill de turno: `on-page-seo` (encabezados, título y descripción revisados: sin saltos de nivel ni nada que corregir).
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: #23
+- **Siguiente:** iteración 28, EXPANSIÓN: primer pendiente de la hoja de otro eje.

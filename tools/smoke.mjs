@@ -526,6 +526,24 @@ escenario('Celular 390×844, ?lang=en', async (abrir) => {
     await page.waitForLoadState('load');
     await esperaIntro(page);
   });
+  await step(page, 'celular en: cada incidente dice qué significa, y elegirlo no mueve la página', async () => {
+    await page.evaluate(() => { const c = document.querySelector('.incidents__screen').getBoundingClientRect(); window.scrollBy({ top: c.top - 80, behavior: 'instant' }); });
+    await page.waitForTimeout(300);
+    const antes = await page.evaluate(() => scrollY);
+    for (const [k, texto] of [['fall', 'ends up on the floor'], ['fight', 'physical confrontation'], ['loiter', 'stays too long']]) {
+      await page.evaluate((s) => document.querySelector(`.itab[data-scenario="${s}"]`).click(), k);
+      await page.waitForTimeout(500);
+      const r = await page.evaluate(() => {
+        const p = document.querySelector('#incident-desc'), t = document.querySelector('.itab.is-active').getBoundingClientRect();
+        return { texto: p.innerText, alto: p.getBoundingClientRect().height, y: scrollY, tab: t.left >= 0 && t.right <= innerWidth };
+      });
+      if (!r.texto.includes(texto) || !r.alto) throw new Error(`${k} dice «${r.texto}»`);
+      if (r.y !== antes) throw new Error(`elegir ${k} movió la página ${r.y - antes} px`);
+      if (!r.tab) throw new Error(`la pestaña ${k} quedó cortada`);
+    }
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await page.waitForTimeout(600);
+  });
   await step(page, 'celular en: el menú abre con el botón y cierra con Escape', async () => {
     const toggle = page.locator('.menu-toggle');
     await toggle.click();
