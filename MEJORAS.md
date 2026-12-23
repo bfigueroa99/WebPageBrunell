@@ -261,19 +261,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 31 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 32 · EXPANSION · Rendimiento y privacidad
-
-- **`style-src 'self'`**, sin `unsafe-inline`: los 30 `style="--p: …"` pasaron a `data-var`, que `main.js`
-  aplica por CSSOM, también en las barras que dibuja.
-- **Sin JavaScript** las barras y «Hoy» se ocultan: el texto de al lado da la cifra.
-- **Pruebas:** `check.mjs` falla con `unsafe-inline` en `style-src*` o con un atributo `style=`; el smoke
-  mide que cada barra tenga el ancho de su dato.
-- Skill de turno: `schema-markup` (el FAQPage de la hoja no rinde desde mayo; el ítem 29 pasa a completar la ficha que ya existe).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #28
-- **Siguiente:** 33 FIDELIDAD, con `producto --diff`.
+Las iteraciones 1 a 32 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 33 · FIDELIDAD · Fidelidad
 
@@ -380,3 +368,18 @@ Las iteraciones 1 a 31 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #36
 - **Siguiente:** 41 FIDELIDAD.
+
+### 2026-12-23 · Iteración 41 · FIDELIDAD · Fidelidad
+
+- `producto --diff`: sin cambios en README ni ROADMAP desde la 37. Se contrastó con el código cada texto
+  largo de la página: búsqueda con palabras y color (`search.py`), 24 h/7/30 días del mapa de calor, pico y
+  promedio de ocupación, turnos, enlaces que vencen y se anulan. Todo está.
+- **Se quita «En minutos ves todo tu recinto»** (es y en): ningún documento del producto mide cuánto toma
+  instalarlo, y «Instalación en un solo paso» sigue sin hacer en la propia hoja de ruta.
+- **Guarda nueva:** `no_se_promete` en `docs/afirmaciones.json` lista plazos, garantías y sellos sin
+  respaldo; `producto --check` falla si uno aparece en cualquiera de los dos idiomas.
+- «En el horizonte» sigue bien: patentes, sonido, fuego y color están a medio hacer (falta calibrarlos).
+- Skill de turno: `on-page-seo` (revisó título, descripción y jerarquía de encabezados: sin saltos de nivel).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #37
+- **Siguiente:** 42 EXPANSIÓN.

@@ -264,6 +264,12 @@ test('--medir guarda las filas de «## Qué hace»; --check exige fuente para ca
     assert.match(r.out, /^✗ afirmación faq99\.a \(index\.html:\d+\) sin fuente en docs\/afirmaciones\.json$/m);
     assert.match(r.out, /^✗ afirmación faq7\.a en docs\/afirmaciones\.json ya no está en la página$/m);
 
+    // Un plazo que nadie midió, en cualquiera de los dos idiomas.
+    writeFileSync(html, original.replace('Ves todo tu recinto', 'En minutos ves todo tu recinto'));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ index\.html:\d+ promete «en minutos», que el producto no mide ni respalda$/m);
+
     // Lo que promete la ficha para buscadores también cita su fila.
     writeFileSync(html, original.replace('"Interfaz en español y en inglés"', '"Lee patentes"'));
     r = correr(sitio, '--check');
