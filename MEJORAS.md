@@ -111,7 +111,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
     documentos internos del repo privado.
 16. ~~**Contraste de todo el texto en pantalla**~~ hecho en #12 · Accesibilidad.
 17. ~~**Reflujo a 320 px y texto espaciado**~~ hecho en #12 · Accesibilidad.
-18. **La página se lee sin JavaScript** · Accesibilidad. Paso del smoke con JS apagado.
+18. ~~**La página se lee sin JavaScript**~~ hecho en #18 · Accesibilidad.
 19. **Recorrido con teclado** · Accesibilidad. Paso del smoke que tabula toda la página: cada parada
     con indicador de foco visible, dentro de la pantalla y sin trampas. Evidencia: medido hoy, 60
     paradas con indicador, sin prueba que lo fije.
@@ -453,5 +453,5 @@ Las iteraciones 1 a 16 están en `BITACORA_ARCHIVO.md`.
 - **Cifras:** 85 → 89 %, 1630 → 1740 cerrados (origin/dev 686deb06156c).
 - Skill de turno: `technical-seo` (rastreo e indexación: qué recibe quien no ejecuta scripts).
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
-- PR: pendiente
+- PR: #18
 - **Siguiente:** iteración 23, CALIDAD: el smoke con los escenarios a la vez.
