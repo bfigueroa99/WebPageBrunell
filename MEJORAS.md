@@ -158,7 +158,6 @@ Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquie
 - `tools/publicado.mjs` (commit_dev publicado contra master) cuando Pages esté activo.
 - En inglés, los títulos y botones que miden más que en español no tienen guarda propia: probar el
   largo de cada texto a 320 y 1280 px en los dos idiomas.
-- `node --test` tarda 20 s de los 30 de la puerta: repartir sus archivos o compartir el producto falso.
 
 ## Pendiente de Benjamin
 
@@ -247,20 +246,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 45 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 46 · EXPANSION · Rendimiento y privacidad
-
-- **Quien lee en español ya no baja `i18n.js`:** una petición y 16 KB menos. En inglés, el script del `<head>`
-  lo pide apenas se sabe el idioma; y si alguien cambia a inglés a media página, se baja en ese momento.
-- **Si no llega, la página queda en español** y `lang` lo dice; tocar «EN» lo vuelve a intentar.
-- El asunto y el mensaje del correo en español salen del propio HTML, sin copia en `i18n.js`.
-- **Prueba:** el smoke mira que en español no se pida, y un escenario nuevo corta `i18n.js` y lo repone. La
-  línea base baja a lo medido.
-- Skill de turno: `schema-markup` (la ficha sigue en español con `inLanguage` de los dos: el cambio no la toca).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #42
-- **Siguiente:** 47 CALIDAD.
+Las iteraciones 1 a 46 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 47 · CALIDAD · Calidad
 
@@ -365,3 +351,15 @@ Las iteraciones 1 a 45 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #50
 - **Siguiente:** 55 CALIDAD.
+
+### 2026-12-23 · Iteración 55 · CALIDAD · Calidad
+
+- **`tools/publicado.mjs` se saltó** (Pages apagado) y se tomó la lentitud de `node --test`.
+- **La causa no era el producto falso de las pruebas:** `--medir` lanzaba dos git por cada ruta que citan las
+  afirmaciones, unos 80 procesos. Ahora un solo `git cat-file --batch` las lee todas (`leerVarios`).
+- **Medido:** `--medir` de 3,9 a 2,1 s, `producto.test.mjs` de 26 a 10 s, con el mismo resultado byte a byte.
+- La medición de INP pasa de tres vueltas a dos: sigue valiendo la mejor y ahorra unos 5 s de smoke.
+- Skill de turno: `broken-links` (su regla de leer cada destino una vez es la del cambio: un solo git para todas las rutas citadas).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #51
+- **Siguiente:** 56 EXPANSIÓN.

@@ -859,3 +859,16 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #41
 - **Siguiente:** 46 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 46 · EXPANSION · Rendimiento y privacidad
+
+- **Quien lee en español ya no baja `i18n.js`:** una petición y 16 KB menos. En inglés, el script del `<head>`
+  lo pide apenas se sabe el idioma; y si alguien cambia a inglés a media página, se baja en ese momento.
+- **Si no llega, la página queda en español** y `lang` lo dice; tocar «EN» lo vuelve a intentar.
+- El asunto y el mensaje del correo en español salen del propio HTML, sin copia en `i18n.js`.
+- **Prueba:** el smoke mira que en español no se pida, y un escenario nuevo corta `i18n.js` y lo repone. La
+  línea base baja a lo medido.
+- Skill de turno: `schema-markup` (la ficha sigue en español con `inLanguage` de los dos: el cambio no la toca).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #42
+- **Siguiente:** 47 CALIDAD.
