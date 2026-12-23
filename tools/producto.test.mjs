@@ -183,11 +183,11 @@ test('--check ve los desvíos, --aplicar los corrige, y repetirlo no cambia nada
     assert.match(html, /data-count="1234" data-cifra="backlog\.cerrados">1\.234</);
     assert.match(html, /Más de 1\.230 mejoras/);
     assert.match(i18n, /More than 1,230 improvements/);
-    assert.match(html, /<i style="--p: 75%"><\/i><small data-i18n="stage2\.progress">6 de 8 objetivos</);
+    assert.match(html, /<i data-var="--p: 75%"><\/i><small data-i18n="stage2\.progress">6 de 8 objetivos</);
     assert.match(i18n, /'stage2\.progress': '6 of 8 goals'/);
-    assert.match(html, /<i style="--p: 40%"><\/i><small data-i18n="stage4\.progress">2 de 5 objetivos</);
+    assert.match(html, /<i data-var="--p: 40%"><\/i><small data-i18n="stage4\.progress">2 de 5 objetivos</);
     assert.match(html, /data-i18n="roadmap\.eyebrow">Hoja de ruta · marzo 2026</);
-    assert.match(html, /<div class="timeline" style="--now: 44%">/);
+    assert.match(html, /<div class="timeline" data-var="--now: 44%">/);
     assert.match(i18n, /'roadmap\.eyebrow': 'Roadmap · March 2026'/);
     // Lo manual no se toca.
     assert.match(html, /data-count="3" data-suffix="×">3×</);

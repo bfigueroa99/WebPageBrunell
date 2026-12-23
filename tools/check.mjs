@@ -224,6 +224,13 @@ function revisarCsp(archivo, original) {
     if (['*', 'https:', 'http:'].includes(f) || f.startsWith('*.')) falla(archivo, l, `CSP con ${f} en ${k}: abre cualquier host`);
     else if (['data:', 'blob:'].includes(f) && !['img-src', 'font-src', 'media-src'].includes(k) && !k.startsWith('script-src')) falla(archivo, l, `CSP con ${f} en ${k}`);
   }
+  // Los estilos en línea también: las variables de un elemento van en data-var (main.js las aplica).
+  for (const k of [...dir.keys()].filter((d) => d.startsWith('style-src'))) {
+    if (dir.get(k).includes("'unsafe-inline'")) falla(archivo, l, `CSP con 'unsafe-inline' en ${k}`);
+  }
+  for (const m of sinComentarios.matchAll(/<[a-z][^>]*\sstyle\s*=/gi)) {
+    falla(archivo, sinComentarios.slice(0, m.index).split('\n').length, 'atributo style=: la CSP lo bloquea; una clase, o data-var para una variable');
+  }
   const styleSrc = de('style-src-elem', 'style-src', 'default-src') || [];
   for (const m of sinComentarios.matchAll(/<(script|style)\b([^>]*)>/gi)) {
     const attrs = parsearAttrs(m[2]);

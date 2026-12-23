@@ -8,6 +8,14 @@
   const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
+  /** data-var="--p: 87%": las variables CSS de cada elemento, puestas por CSSOM. Como atributo
+      style, la CSP tendría que admitir cualquier estilo en línea. */
+  const ponerVars = (base) => $$('[data-var]', base).forEach((el) => el.dataset.var.split(';').forEach((par) => {
+    const [k, v] = par.split(':');
+    el.style.setProperty(k.trim(), v.trim());
+  }));
+  ponerVars();
+
   /* ---------- Idioma ---------- */
 
   // El español es el texto original del HTML; el inglés vive en i18n.js.
@@ -434,7 +442,8 @@
     const max = Math.max(...data.flat());
     el.innerHTML = data.map((pair, i) =>
       `<div class="vbars__col"><div class="vbars__pair">${pair.map((v, k) =>
-        `<i style="--v:${((v / max) * 100).toFixed(1)}%;transition-delay:${(i * 0.04 + k * 0.02).toFixed(2)}s"></i>`).join('')}</div><small>${labels[i] || ''}</small></div>`).join('');
+        `<i data-var="--v: ${((v / max) * 100).toFixed(1)}%; --d: ${(i * 0.04 + k * 0.02).toFixed(2)}s"></i>`).join('')}</div><small>${labels[i] || ''}</small></div>`).join('');
+    ponerVars(el);
   }
 
   function countTo(el, to, dur) {

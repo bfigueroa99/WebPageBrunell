@@ -196,7 +196,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  width: var(--v);
+  width: var(--v, 0%);
   border-radius: inherit;
   background: linear-gradient(90deg, var(--brand-1), var(--brand-2));
   transform-origin: left;
@@ -219,7 +219,7 @@
   background: linear-gradient(180deg, var(--brand-1), rgba(118, 75, 162, 0.45));
   transform-origin: bottom;
   transform: scaleY(0.04);
-  transition: transform 1s var(--ease);
+  transition: transform 1s var(--ease) var(--d, 0s);
 }
 .vbars__pair i + i { background: linear-gradient(180deg, var(--ok), rgba(46, 204, 113, 0.35)); }
 .vbars__col small { font-family: var(--mono); font-size: 9px; color: var(--fg-3); text-align: center; }
@@ -368,17 +368,19 @@
 .timeline__rail span {
   position: absolute;
   inset: 0;
-  width: var(--now, 62%);
+  width: var(--now);
   background: linear-gradient(90deg, var(--ok), var(--brand-1), var(--brand-2));
   transform-origin: left;
   transform: scaleX(0);
   transition: transform 1.8s var(--ease-io);
 }
 .timeline.is-in .timeline__rail span { transform: scaleX(1); }
+/* Sin JS no hay --now, --p ni --v: antes que un dato falso, ninguno (el texto de al lado lo dice). */
+:root:not(.js) :is(.timeline__now, .stage__progress i, .hbar i) { display: none; }
 .timeline__now {
   position: absolute;
   top: -24px;
-  left: var(--now, 62%);
+  left: var(--now);
   transform: translateX(-50%);
   font-style: normal;
   font-family: var(--mono);
@@ -434,7 +436,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  width: var(--p);
+  width: var(--p, 0%);
   background: linear-gradient(90deg, var(--brand-1), var(--brand-2));
   transform-origin: left;
   transform: scaleX(0);

@@ -117,11 +117,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 21. ~~**Pausar lo que se mueve solo**~~ hecho en #26 · Accesibilidad.
 22. ~~**La 404 sin JavaScript en rutas profundas**~~ hecho en #20 · Descubribilidad.
 23. ~~**El titular pinta antes (LCP < 2,5 s)**~~ hecho en #24 · Rendimiento y privacidad.
-24. **CSP sin estilos en línea** · Rendimiento y privacidad. Quitar `style-src-attr
-    'unsafe-inline'`: los 33 `style="--d:…"` / `--p` de `index.html` pasan a clases o a
-    `data-*` que `main.js` aplica por CSSOM, y `buildVbars()` deja de escribir `style` en
-    `innerHTML`. Comprobar: la guarda de la CSP lo exige y el smoke sigue sin violaciones.
-    Evidencia: iteración 18, la única fuente abierta que quedó.
+24. ~~**CSP sin estilos en línea**~~ hecho en #28 · Rendimiento y privacidad.
 25. **Controles de 44 px en el celular** · Accesibilidad. WCAG 2.5.5 (AAA): los 14 controles bajo
     44 px a 390 px (enlaces del pie y de la cabecera, ES/EN, pestañas) llegan a 44 sin cambiar el
     diseño de escritorio; `docs/linea_base.json` baja a 0 con `smoke --medir`. Evidencia: la línea
@@ -135,9 +131,10 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 28. **Colores forzados (alto contraste de Windows)** · Accesibilidad. Botones, pestañas, estados y
     barras se distinguen con `forced-colors: active`. Comprobar: escenario del smoke. Evidencia:
     0 reglas `forced-colors`; el titular con degradé usa `color: transparent`.
-29. **Preguntas en datos estructurados** · Descubribilidad. JSON-LD `FAQPage` igual al texto visible.
-    Comprobar: `tools/check.mjs` compara cada respuesta con el HTML. Evidencia: sólo hay
-    `SoftwareApplication`.
+29. **Ficha de datos estructurados al día** · Descubribilidad. El JSON-LD `SoftwareApplication` gana
+    `url`, `image` y `operatingSystem` (sólo lo que esté en el README del producto) y una guarda que
+    compare `description` con la meta. Sin `FAQPage`: Google dejó de mostrarlo el 2026-05-07.
+    Evidencia: `schema-markup` de skillsf99.
 30. **El correo de la demo ya viene escrito** · Conversión. `body` del `mailto:` con lo que hace falta
     para responder (lugar, cuántas cámaras, horario), en es y en. Comprobar: smoke. Evidencia: hoy
     lleva sólo el asunto.
@@ -255,20 +252,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 22 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 23 · CALIDAD · Calidad
-
-- **Smoke en paralelo:** cada escenario se registra con `escenario(título, fn)` y corre en su propio
-  contexto, hasta uno por núcleo y máximo cuatro. El informe sale entero y en orden, no mezclado.
-  De 51 a 21 s con cuatro núcleos; los 44 pasos son los mismos.
-- **`--solo <texto>`** corre sólo los escenarios con ese texto en el título. Uno que no existe sale 2 y
-  dice cuáles hay, sin abrir el navegador. La puerta los corre todos.
-- **Prueba:** `tools/smoke.test.mjs`, con un sitio roto: el fallo sale bajo su título y la salida es 1.
-- Skill de turno: `plain-language` (los mensajes del corredor dicen qué falta y qué hay).
-- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
-- PR: #19
-- **Siguiente:** iteración 24, EXPANSIÓN: primer pendiente de la hoja de otro eje.
+Las iteraciones 1 a 23 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 24 · EXPANSION · Descubribilidad
 
@@ -378,3 +362,15 @@ Las iteraciones 1 a 22 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #27
 - **Siguiente:** 32 EXPANSIÓN, primer pendiente de la Hoja.
+
+### 2026-12-23 · Iteración 32 · EXPANSION · Rendimiento y privacidad
+
+- **`style-src 'self'`**, sin `unsafe-inline`: los 30 `style="--p: …"` pasaron a `data-var`, que `main.js`
+  aplica por CSSOM, también en las barras que dibuja.
+- **Sin JavaScript** las barras y «Hoy» se ocultan: el texto de al lado da la cifra.
+- **Pruebas:** `check.mjs` falla con `unsafe-inline` en `style-src*` o con un atributo `style=`; el smoke
+  mide que cada barra tenga el ancho de su dato.
+- Skill de turno: `schema-markup` (el FAQPage de la hoja no rinde desde mayo; el ítem 29 pasa a completar la ficha que ya existe).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #28
+- **Siguiente:** 33 FIDELIDAD, con `producto --diff`.

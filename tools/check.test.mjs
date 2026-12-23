@@ -257,6 +257,16 @@ test('CSP: falta, va tarde, script en línea sin su hash, unsafe-inline o un hos
     assert.equal(r.rc, 1);
     assert.match(r.out, /^FALLA index\.html:\d+ CSP con 'unsafe-inline' en script-src-attr/m);
 
+    writeFileSync(ruta, original.replace(politica, `${politica}; style-src-attr 'unsafe-inline'`));
+    r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ CSP con 'unsafe-inline' en style-src-attr/m);
+
+    writeFileSync(ruta, original.replace('data-var="--now', 'style="--now'));
+    r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ atributo style=: la CSP lo bloquea/m);
+
     writeFileSync(ruta, original.replace(politica, politica.replace("img-src 'self' data:", "img-src 'self' data: https:")));
     r = correr(dir);
     assert.equal(r.rc, 1);
