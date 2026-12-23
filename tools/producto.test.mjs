@@ -63,6 +63,9 @@ function productoFalso(base) {
   mkdirSync(join(src, 'static', 'js'), { recursive: true });
   const nombres = Object.entries(JSON.parse(readFileSync(join(raiz, 'docs', 'producto.json'), 'utf8')).nombres);
   writeFileSync(join(src, 'static/js/i18n.js'), [0, 1].map((i) => nombres.map(([k, v]) => `        '${k}': '${v[i]}',`).join('\n')).join('\n'));
+  mkdirSync(join(src, 'static/js/modules'), { recursive: true });
+  const { fuera, ...tarjetas } = AFIRMACIONES.reportes;
+  writeFileSync(join(src, 'static/js/modules/reports.js'), `const REPORT_TYPE_ORDER = [${[...Object.values(tarjetas), ...Object.keys(fuera)].map((t) => `'${t}'`).join(', ')}];\n`);
   writeFileSync(join(src, 'static/index.html'), Object.values(AFIRMACIONES.vistas).map((v) => `<button class="tab-btn" ${v === 'admin' ? 'id="a" onclick="goToAdmin()"' : `onclick="showTab('${v}')"`} title="x">`).join('\n'));
   writeFileSync(join(src, 'src/core/alert_rules.py'), 'TIPOS_EVENTO_VALIDOS = (\n    "loitering", "sudden_movement",\n    # "crowd": ya nadie lo emite\n    "possible_fall", "altercation",\n)\n' + AFIRMACIONES.senas['src/core/alert_rules.py'].join('\n'));
   writeFileSync(join(src, 'scripts', 'loop_progress.sh'), `#!/usr/bin/env bash\n[ "$1" = --check ] || exit 1\ncat <<'EOF'\n${PANEL}\nEOF\nexit 0\n${IDS_FASES}\n`, { mode: 0o755 });
@@ -359,6 +362,14 @@ test('--medir guarda las filas de «## Qué hace»; --check exige fuente para ca
     assert.match(r.out, /^✗ vista views\.6 \(index\.html:\d+\): la app ya no tiene «heatmap» \(static\/index\.html\)$/m);
     assert.match(r.out, /^✗ la vista «patentes» de la app no está en la página$/m);
     assert.match(r.out, /^✗ views\.label dice 11 vistas y la app tiene 12$/m);
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify(j));
+
+    // La app cambia un tipo de reporte por otro: la tarjeta sobra y el nuevo falta.
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, reportes: [...j.reportes.filter((t) => t !== 'crossings'), 'patentes'] }));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ reporte rtype\.9 \(index\.html:\d+\): la app ya no tiene «crossings» \(static\/js\/modules\/reports\.js\)$/m);
+    assert.match(r.out, /^✗ el reporte «patentes» de la app no está en la página ni en "reportes\.fuera"/m);
     writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify(j));
 
     // Una ruta citada que desaparece del producto, o que no se midió.

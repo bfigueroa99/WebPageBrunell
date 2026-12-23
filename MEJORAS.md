@@ -250,21 +250,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 59 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 60 · EXPANSION · Contenido
-
-- **Una prueba en vivo al final de «Cómo funciona»:** quien visita elige una zona y ve cuántas personas de la
-  escena entran, salen y quedan dentro. Es lo que hace la fila «Zonas» del producto, sobre una escena de ejemplo
-  que se rotula así.
-- **Tres maneras:** arrastrar con el mouse, tocar con el dedo (arrastrar sigue siendo bajar por la página) o dos
-  controles deslizantes, que son los que usan el teclado y el lector de pantalla.
-- **Sin JavaScript** queda el texto y desaparecen la escena y los controles.
-- **Prueba:** el smoke hace las tres en escritorio y celular, y espera que alguien entre y salga.
-- Skill de turno: `controles-tapados` (los dos controles quedan libres de la barra flotante del celular: miden 44 px y hay margen debajo).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #56
-- **Siguiente:** 61 FIDELIDAD.
+Las iteraciones 1 a 60 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 61 · FIDELIDAD · Fidelidad
 
@@ -371,3 +357,17 @@ Las iteraciones 1 a 59 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #64
 - **Siguiente:** 69 FIDELIDAD.
+
+### 2026-12-23 · Iteración 69 · FIDELIDAD · Fidelidad
+
+- **Producto sin cambios** desde `e1d7f97b6a23`: no hay afirmaciones nuevas que revisar por ese lado.
+- **Corrección a la 68:** decía que la app hace diez tipos de reporte; son once. El que no se muestra es «Sistema», que
+  lista el perfil del equipo y sus ajustes: le sirve a quien instala. Queda escrito con su razón.
+- **Por qué pasó y cómo no vuelve:** seis reportes se quedaron cortos sin que nada avisara. `producto.mjs --medir` lee ahora
+  la lista de la app y `--check` falla si suma o quita uno, igual que ya hacía con las vistas.
+- **Nombres:** los cuatro reportes nuevos se comparan con los de la app en los dos idiomas. Ya
+  encontró uno: en inglés la app dice «Truck journeys» y la página decía «Truck route». Corregido.
+- Skill de turno: `broken-links` (los destinos locales de `index.html`, `404.html` y `en/` existen, uno por uno; sólo el enlace absoluto de la 404 depende de estar publicada).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #65
+- **Siguiente:** 70 EXPANSION: encontrar un momento sin mirar horas.
