@@ -169,8 +169,10 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquiera. En orden.
 
 - `tools/publicado.mjs` (commit_dev publicado contra master) cuando Pages esté activo.
-- En inglés, los títulos y botones que miden más que en español no tienen guarda propia: probar el
-  largo de cada texto a 320 y 1280 px en los dos idiomas.
+- Jerarquía de títulos: nadie exige un solo `h1` ni que los niveles no salten. Guarda en `check`.
+- El estado de la escena de incidentes y el reloj del HUD: comprobar qué oye un lector de pantalla
+  cuando cambian solos (`aria-live`, `aria-hidden`).
+- Lo que se imprime en inglés: el smoke sólo revisa la impresión en español.
 
 ## Pendiente de Benjamin
 
@@ -259,20 +261,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 49 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 50 · EXPANSION · Contenido
-
-- **Pregunta nueva, es y en:** avisa a otros programas (webhooks), publica para automatizaciones (MQTT) y recibe
-  eventos de un control de acceso, un sensor o una alarma. Cada parte cita su archivo y sus señas. No nombra la
-  central receptora (`FEAT-395`), que sigue abierta en el producto.
-- **Corrige un cambio de idioma que se deshacía** (de la 46): tocar EN y enseguida ES, con el inglés todavía
-  bajando, terminaba en inglés. Ahora manda el último toque.
-- **Prueba:** el smoke retiene `i18n.js`, toca los dos botones y lo suelta.
-- Skill de turno: `click-path-audit` (seguir cada toque hasta su estado final encontró el cambio de idioma que se deshacía).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #46
-- **Siguiente:** 51 CALIDAD.
+Las iteraciones 1 a 50 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 51 · CALIDAD · Calidad
 
@@ -377,3 +366,16 @@ Las iteraciones 1 a 49 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #54
 - **Siguiente:** 59 CALIDAD.
+
+### 2026-12-23 · Iteración 59 · CALIDAD · Calidad
+
+- **`tools/publicado.mjs` se saltó** (Pages apagado). Se midió cada texto a seis anchos en los dos idiomas.
+- **El inglés no era el problema:** ningún texto suyo se sale. Lo que se cortaba, en los dos, eran las filas de la
+  maqueta por debajo de 390 px: «312 entradas · 298 sali…». Ahora bajan de línea.
+- **Guarda:** cuatro escenarios del smoke (320 y 1280 px, es y en) miran las cuatro vistas de la maqueta: nada
+  cortado, nada fuera de su botón y ningún botón en dos líneas. Con el CSS anterior fallan los dos de 320.
+- Tres pendientes nuevos de Calidad.
+- Skill de turno: `make-interfaces-feel-better` (su regla del ajuste de línea (`text-wrap: pretty`) resuelve las filas de la maqueta).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #55
+- **Siguiente:** 60 EXPANSIÓN.

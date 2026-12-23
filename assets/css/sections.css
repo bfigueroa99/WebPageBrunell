@@ -237,7 +237,7 @@
   font-size: 0.8125rem;
 }
 .row:first-child { border-top: 0; }
-.row__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row__name { min-width: 0; text-wrap: pretty; }   /* en un celular angosto baja de línea: con puntos suspensivos se perdía el dato */
 .row__name small { display: block; color: var(--fg-3); font-size: 0.7188rem; }
 .badge {
   padding: 3px 8px;
