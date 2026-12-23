@@ -171,8 +171,6 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 
 Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquiera. En orden.
 
-- El smoke tarda 51 s con los escenarios en fila: correrlos a la vez (cada uno ya abre su propio
-  contexto) y dar un filtro por nombre para trabajar en uno solo.
 - `runCounter` imprime los cerrados sin separador de miles (hoy «1630»; en inglés debería ser
   «1,630»). Lo arregla la rama loop5 (su iteración 5); si no entra, se hace aquí.
 - `loop --huerfanas` (ramas `loop/*` sin PR), `producto --diff` (diff del README del producto entre
@@ -248,6 +246,7 @@ node tools/loop.mjs --siguiente         # N, modo, ítem y rama (0); 3 si N ya t
 node tools/loop.mjs --frenar <k> --motivo "…"   # issue o PR que espera a Benjamin: etiqueta loop:necesita-humano
 node tools/loop.mjs --check             # guardas de este archivo, docs/ROUTINE.md y docs/producto.json
 node tools/smoke.mjs                    # la página en Chromium: escritorio, celular, menos movimiento, es-CL
+node tools/smoke.mjs --solo impresión   # sólo los escenarios con ese texto en el título
 node tools/smoke.mjs --medir            # reescribe docs/linea_base.json (el smoke falla si algo empeora)
 node tools/og.mjs                       # regenera assets/og.jpg (1200×630) desde el hero; fuera de la puerta
 ```
@@ -455,3 +454,16 @@ Las iteraciones 1 a 16 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
 - PR: #18
 - **Siguiente:** iteración 23, CALIDAD: el smoke con los escenarios a la vez.
+
+### 2026-12-23 · Iteración 23 · CALIDAD · Calidad
+
+- **Smoke en paralelo:** cada escenario se registra con `escenario(título, fn)` y corre en su propio
+  contexto, hasta uno por núcleo y máximo cuatro. El informe sale entero y en orden, no mezclado.
+  De 51 a 21 s con cuatro núcleos; los 44 pasos son los mismos.
+- **`--solo <texto>`** corre sólo los escenarios con ese texto en el título. Uno que no existe sale 2 y
+  dice cuáles hay, sin abrir el navegador. La puerta los corre todos.
+- **Prueba:** `tools/smoke.test.mjs`, con un sitio roto: el fallo sale bajo su título y la salida es 1.
+- Skill de turno: `plain-language` (los mensajes del corredor dicen qué falta y qué hay).
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: #19
+- **Siguiente:** iteración 24, EXPANSIÓN: primer pendiente de la hoja de otro eje.
