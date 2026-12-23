@@ -96,7 +96,10 @@
     },
     "track.text": {
       "fila": "Detección en tiempo real",
-      "codigo": "src/ai/calibracion_velocidad.py"
+      "codigo": [
+        "src/ai/calibracion_velocidad.py",
+        "src/web/routes/search.py"
+      ]
     },
     "rules.text": {
       "fila": "Alerta de detección",
@@ -175,6 +178,14 @@
     "Conos, barreras y más (opcional)": "opcional, se enciende por configuración (DEFAULT_AI_MODEL=vocabulario_abierto); si se dice, lo decide Benjamin",
     "PWA instalable": "el PR #3 quitó a propósito todas las menciones al celular",
     "Modo demo": "el PR #3 lo quitó a propósito: «Brunell necesita cámaras para funcionar»"
+  },
+  "horizonte_fuente": "Lo que la página pone «En el horizonte» → su ítem en docs/PRODUCT_LOOP.md de Brunell_Node; --medir anota si sigue abierto y --check falla cuando cierra: deja de ser horizonte.",
+  "horizonte": {
+    "horizon.1": "MARKET-5",
+    "horizon.2": "MARKET-26",
+    "horizon.4": "MARKET-9",
+    "horizon.5": "MARKET-63",
+    "horizon.6": "MARKET-59"
   },
   "etapas_fuente": "Ítems de las etapas de #roadmap contra las fases del plan (§8 de docs/PLAN_CRECIMIENTO.md de Brunell_Node; --medir guarda los IDs de cada fase desde scripts/loop_progress.sh). «id»: un ID de esa fase; hecho si ya no está en «quedan», sin hacer si sigue. «fila»/«codigo»: un hecho fuera de los IDs del plan, respaldado por una fila de «Qué hace» o un archivo de origin/dev. «criterio»: un sin hacer que es un criterio de salida de la fase y no un ID; vale mientras la fase no esté completa.",
   "etapas": {

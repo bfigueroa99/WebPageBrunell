@@ -1,5 +1,5 @@
 {
-  "medido_en": "2026-12-23T17:27:44Z",
+  "medido_en": "2026-12-23T17:30:28Z",
   "commit_dev": "3423da07449c",
   "fecha_dev": "2026-12-23",
   "origen": "checkout",
@@ -25,8 +25,9 @@
     "Bilingüe",
     "Modo demo"
   ],
-  "codigo": { "src/ai/calibracion_velocidad.py": true, "src/ai/counter.py": true, "src/ai/cross_camera.py": true, "src/ai/processor.py": true, "src/core/alert_rules.py": true, "src/core/clip_recorder.py": true, "src/core/incident_email.py": true, "src/core/onvif_discovery.py": true, "src/core/watchdog.py": true, "src/web/routes/clip_shares.py": true, "src/web/routes/reports.py": true, "static/js/modules/heatmap.js": true },
+  "codigo": { "src/ai/calibracion_velocidad.py": true, "src/ai/counter.py": true, "src/ai/cross_camera.py": true, "src/ai/processor.py": true, "src/core/alert_rules.py": true, "src/core/clip_recorder.py": true, "src/core/incident_email.py": true, "src/core/onvif_discovery.py": true, "src/core/watchdog.py": true, "src/web/routes/clip_shares.py": true, "src/web/routes/reports.py": true, "src/web/routes/search.py": true, "static/js/modules/heatmap.js": true },
   "vistas": ["cameras", "dashboard-general", "dashboard-cameras", "reports", "incidents", "zonas", "heatmap", "crosscam", "tracking", "resources", "admin"],
+  "horizonte": { "MARKET-5": true, "MARKET-26": true, "MARKET-9": true, "MARKET-63": true, "MARKET-59": true },
   "tipos_evento": ["loitering", "sudden_movement", "possible_fall", "attribute_alert", "altercation", "abandoned_object", "object_removed", "tailgate", "region_state_change", "detection", "plate_read", "plate_unreadable", "plate_list_match", "unattended_vehicle", "person_near_vehicle", "phone_use", "bark", "scream", "glass_break", "short_stay"],
   "manual": { "rsum.3": "3× = meta M1 del plan (8→24 cámaras)", "li.done": "narrativa; cada ítem cita su ID, fila, código o criterio en docs/afirmaciones.json (etapas)" }
 }

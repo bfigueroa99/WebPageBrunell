@@ -200,6 +200,9 @@ Lo que necesita a un humano. El loop no lo hace: lo anota acá y en su informe.
   `src/ai/cross_camera.py`). ¿Se suman filas al README del producto o se reescriben en la página?
   (`incidents.more`, «además reconoce aglomeraciones … y cambios bruscos de dirección», salió de la
   página: en origin/dev esos tipos sólo tienen etiqueta, ningún detector los emite.)
+- Horizonte (iteración 37): la búsqueda con tus propias palabras ya existe (`MARKET-1`, cuadro «Buscar
+  apariciones» en Seguimiento), así que salió de «En el horizonte» y la dice `track.text`. No tiene fila en
+  «Qué hace» del README del producto. ¿La sumas ahí?
 
 ## Cómo validar
 
@@ -244,21 +247,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 27 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 28 · EXPANSION · Rendimiento y privacidad
-
-- **Intro corta:** de 2,1 a 0,9 s, y el titular ya está en su sitio cuando sube la cortina, en vez de
-  empezar a moverse después. LCP de 4048 y 3952 ms a menos de 200; el titular queda a la vista a los
-  1,5 s (antes 2,8). CLS 0.
-- **Sin destello:** la intro se decide en el script del `<head>`; antes se veía un cuadro de la página y
-  recién después la cubría. La cortina la corre el CSS, así que se retira aunque `main.js` no llegue.
-- **Prueba:** el smoke mide LCP, CLS y cuándo la cortina deja ver el titular (el LCP no mira si algo lo
-  tapa), en escritorio y celular, y carga sin `main.js`. Los cuatro pasos fallan con lo de antes.
-- Skill de turno: `ux-copy` (la intro decía «nodo», que un visitante no conoce: ahora «Encendiendo el equipo»).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #24
-- **Siguiente:** iteración 29, FIDELIDAD: diff del producto desde 3423da07449c.
+Las iteraciones 1 a 28 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 29 · FIDELIDAD · Fidelidad
 
@@ -364,3 +353,17 @@ Las iteraciones 1 a 27 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #32
 - **Siguiente:** 37 FIDELIDAD, con `producto --diff`.
+
+### 2026-12-23 · Iteración 37 · FIDELIDAD · Fidelidad
+
+- `producto --diff`: sin cambios desde la iteración 33. Se revisó «En el horizonte», que ninguna guarda miraba,
+  contra el backlog de origin/dev (`docs/PRODUCT_LOOP.md` y la tabla de mercado del plan).
+- **«Búsqueda con tus propias palabras» ya existe** (`MARKET-1`, `src/web/routes/search.py`, cuadro en la
+  vista Seguimiento). Salió del horizonte y la tarjeta «Cuánto se queda cada uno» la dice, con su ejemplo.
+- Siguen abiertos y se quedan: patentes (`MARKET-5`), video más fluido (`MARKET-26`), sonido (`MARKET-9`),
+  fuego y humo (`MARKET-63`) y color de vehículos (`MARKET-59`): les falta calibrar con casos reales.
+- **Guarda nueva:** `--medir` anota si cada ítem sigue abierto y `--check` falla cuando uno cierra.
+- Skill de turno: `content-translation` (se adapta el ejemplo, no se traduce palabra por palabra: «person in a red jacket», con las comillas de cada idioma).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #33
+- **Siguiente:** 38 EXPANSIÓN, primer pendiente de la Hoja.
