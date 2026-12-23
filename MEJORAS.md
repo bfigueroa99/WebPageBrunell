@@ -452,5 +452,5 @@ Las iteraciones 1 a 18 están en `BITACORA_ARCHIVO.md`.
   cambio.
 - Skill de turno: `on-page-seo` (encabezados, título y descripción revisados: sin saltos de nivel ni nada que corregir).
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
-- PR: pendiente
+- PR: #23
 - **Siguiente:** iteración 28, EXPANSIÓN: primer pendiente de la hoja de otro eje.
