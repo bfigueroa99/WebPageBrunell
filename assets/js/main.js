@@ -82,24 +82,23 @@
 
   /* ---------- Intro ---------- */
 
+  // La cortina la corre el CSS (`introFuera`); aquí sólo se anota que terminó y se deja saltarla.
+  const INTRO_MS = 900;   // el animation-delay de la cortina: corto, detrás espera el titular
   const intro = $('.intro');
-  let seen = false;
-  try { seen = sessionStorage.getItem('bn-intro') === '1'; } catch (e) { /* sin almacenamiento */ }
+  const cortina = intro && root.classList.contains('intro-run') ? intro.getAnimations().find((a) => a.animationName === 'introFuera') : null;
 
   function endIntro() {
-    if (root.classList.contains('intro-done')) return;
     root.classList.add('intro-done');
     try { sessionStorage.setItem('bn-intro', '1'); } catch (e) { /* sin almacenamiento */ }
-    if (intro) setTimeout(() => intro.remove(), reduce ? 0 : 1300);
   }
 
-  if (reduce || seen || !intro) {
-    if (intro) intro.remove();
-    root.classList.add('intro-done', 'intro-skip');
+  if (cortina) {
+    cortina.finished.then(() => intro.remove(), () => intro.remove());
+    setTimeout(endIntro, Math.max(0, INTRO_MS - cortina.currentTime));
+    intro.addEventListener('click', () => { cortina.currentTime = Math.max(INTRO_MS, cortina.currentTime); endIntro(); });
   } else {
-    root.classList.add('intro-run');
-    setTimeout(endIntro, 2100);
-    intro.addEventListener('click', endIntro);
+    if (intro) intro.remove();
+    root.classList.add('intro-done');
   }
 
   /* ---------- Escenas ---------- */

@@ -120,11 +120,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
     animación quieta. Evidencia: hoy sólo `prefers-reduced-motion` los detiene; no hay control en
     la página.
 22. ~~**La 404 sin JavaScript en rutas profundas**~~ hecho en #20 · Descubribilidad.
-23. **El titular pinta antes (LCP < 2,5 s)** · Rendimiento y privacidad. La intro retiene el
-    titular: el elemento más grande pinta a los ~4 s aun sin red. Primera entrega: el smoke mide LCP
-    y CLS con `PerformanceObserver` y falla sobre 2,5 s o 0,1; la intro no oculta el `<h1>` (o se
-    acorta). Evidencia: medido hoy desde disco, LCP 4048 ms a 1280 px y 3952 ms a 390; CLS 0,001
-    y 0,063.
+23. ~~**El titular pinta antes (LCP < 2,5 s)**~~ hecho en #24 · Rendimiento y privacidad.
 24. **CSP sin estilos en línea** · Rendimiento y privacidad. Quitar `style-src-attr
     'unsafe-inline'`: los 33 `style="--d:…"` / `--p` de `index.html` pasan a clases o a
     `data-*` que `main.js` aplica por CSSOM, y `buildVbars()` deja de escribir `style` en
@@ -194,8 +190,8 @@ Lo que necesita a un humano. El loop no lo hace: lo anota acá y en su informe.
 - Quién dispara (`docs/ROUTINE.md`): la rotación de turnos-loops o la Routine propia (creada
   apagada; encenderla es consentir el merge automático), no las dos a la vez: la skill no reclama
   N. Al crearla, la Routine avisó que no guarda conectores MCP: la skill cae a `gh api`. Su
-  prompt aún nombra `/home/user/Brunell_Node`: si la enciendes, la skill manda (el checkout es
-  el que imprime `--medir`).
+  prompt guardado difiere del archivo (comparado el 2026-12-23): todavía dice «PR contra `master`»,
+  de antes de tu decisión de integrar en `dev`. Antes de encenderla, pégale el bloque de `docs/ROUTINE.md`.
 - Promover `dev` a `master` cuando quieras publicar: el loop integra en `dev` (tu decisión del
   2026-12-22) y `master` es la web publicada; nadie más la mueve.
 - «Automatically delete head branches» en el repo (`delete_branch_on_merge:false`).
@@ -263,34 +259,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 18 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-22 · Iteración 19 · CALIDAD · Idiomas
-
-- **Pendientes saltados con motivo:** la cabecera que se oculta con el selector (issue #9) y el
-  separador de miles están en loop5; `i18n-pending` de 3 s sale de la lista: se decidió dejarlo
-  (iteración 15), es la red contra una página en blanco si `i18n.js` no carga.
-- **«Sin traducir» pasa de AVISO a FALLA** (pendiente de Calidad): `tools/check.mjs` tiene
-  `IGUALES_A_PROPOSITO` con las seis claves que se escriben igual en es y en y su motivo
-  («Dashboards», «Roadmap», «Dashboard» ×2, el horario «22:00 – 06:00» y «Monitor»). Cualquier
-  otra clave con el mismo texto en los dos idiomas falla y dice dónde anotarla; una excepción que
-  ya no hace falta, también. Antes, una traducción olvidada salía como un AVISO más entre seis y
-  la puerta seguía verde.
-- **Prueba:** caso nuevo en `tools/check.test.mjs` (fig1 con el texto español en inglés; «Monitor»
-  traducido deja la excepción sobrando); sin el cambio falla.
-- **Routine:** `get_trigger` (sólo lectura) de `trig_01RY3ekYUyVDvTt4SbWpZRao`: el prompt calza
-  con `docs/ROUTINE.md`, cron `31 */6 * * *`, apagada. No se toca (la rotación está en pausa y
-  esta corrida es a mano).
-- **QA activa en Chromium** (esta corrida): contraste de todo el texto, 320 px y texto espaciado,
-  sin JavaScript (0 de 71 textos ocultos), foco visible en 60 paradas, encabezados en orden, CLS
-  0,001 / 0,063; el LCP de ~4 s quedó como ítem 23. El «Saltar al contenido» que se ve en una
-  captura de elemento a 390 px es un artefacto de la captura (el enlace está a −60 px).
-- **Bitácora rotada** otra vez (guarda 8: 41 077 bytes): las iteraciones 8 a 11 pasan a
-  `BITACORA_ARCHIVO.md`.
-- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde (test 36/36).
-- PR: #12
-- **Siguiente:** iteración 20, EXPANSIÓN: la página sin JavaScript (ítem 18) o el LCP (ítem 23),
-  el que no repita eje.
+Las iteraciones 1 a 19 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-22 · Iteración 20 · EXPANSION · Accesibilidad
 
@@ -454,3 +423,17 @@ Las iteraciones 1 a 18 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
 - PR: #23
 - **Siguiente:** iteración 28, EXPANSIÓN: primer pendiente de la hoja de otro eje.
+
+### 2026-12-23 · Iteración 28 · EXPANSION · Rendimiento y privacidad
+
+- **Intro corta:** de 2,1 a 0,9 s, y el titular ya está en su sitio cuando sube la cortina, en vez de
+  empezar a moverse después. LCP de 4048 y 3952 ms a menos de 200; el titular queda a la vista a los
+  1,5 s (antes 2,8). CLS 0.
+- **Sin destello:** la intro se decide en el script del `<head>`; antes se veía un cuadro de la página y
+  recién después la cubría. La cortina la corre el CSS, así que se retira aunque `main.js` no llegue.
+- **Prueba:** el smoke mide LCP, CLS y cuándo la cortina deja ver el titular (el LCP no mira si algo lo
+  tapa), en escritorio y celular, y carga sin `main.js`. Los cuatro pasos fallan con lo de antes.
+- Skill de turno: `ux-copy` (la intro decía «nodo», que un visitante no conoce: ahora «Encendiendo el equipo»).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #24
+- **Siguiente:** iteración 29, FIDELIDAD: diff del producto desde 3423da07449c.

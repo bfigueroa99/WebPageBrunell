@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Política de contenido: sólo lo propio y el script de idioma de abajo (por su
        hash). tools/check.mjs recalcula los hashes y falla si el script cambia sin actualizarlos. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ySvRSwRF1WUM7FR8crw/GM1+o6ozUXnfflhqOWDhTSM='; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-PV/ih741ahh0CUPCUZ9fQ8xCIZ22E6gh/HH6Rn5tUYo='; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Brunell — Cámaras que entienden lo que ven</title>
   <meta name="description" content="Brunell convierte las cámaras que ya tienes en un sistema que detecta, entiende y te avisa cuando algo importa. Todo ocurre en tu propio lugar, sin enviar imágenes a la nube.">
   <meta name="theme-color" content="#161616">
@@ -58,6 +58,11 @@
     (function () {
       var d = document.documentElement, l = null;
       d.classList.add('js');
+      // La intro, una vez por visita: se decide aquí para que cubra desde el primer cuadro. La retira
+      // el CSS, así que se va igual aunque main.js no llegue.
+      var vista = false;
+      try { vista = sessionStorage.getItem('bn-intro') === '1'; } catch (e) {}
+      if (!vista && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('intro-run');
       try { l = new URLSearchParams(location.search).get('lang'); } catch (e) {}
       if (l !== 'es' && l !== 'en') { try { l = localStorage.getItem('bn-lang'); } catch (e) {} }
       if (l !== 'es' && l !== 'en') {
@@ -80,7 +85,7 @@
     <div class="intro__inner">
       <div class="intro__mark"><span>B</span></div>
       <ol class="intro__log">
-        <li data-i18n="intro.1">Encendiendo nodo</li>
+        <li data-i18n="intro.1">Encendiendo el equipo</li>
         <li data-i18n="intro.2">Conectando cámaras</li>
         <li data-i18n="intro.3">Análisis activo</li>
       </ol>
@@ -151,11 +156,11 @@
           <span class="line"><span data-i18n="hero.l2">lo ven todo.</span></span>
           <span class="line line--accent"><span data-i18n="hero.l3">Ahora lo entienden.</span></span>
         </h1>
-        <p class="hero__lede" data-reveal style="--d: .5s" data-i18n="hero.lede">
+        <p class="hero__lede" data-reveal data-i18n="hero.lede">
           Brunell convierte las cámaras que ya tienes en un sistema que detecta, entiende y te avisa cuando algo importa.
           Todo ocurre en tu propio lugar: ninguna imagen viaja a la nube.
         </p>
-        <div class="hero__ctas" data-reveal style="--d: .65s">
+        <div class="hero__ctas" data-reveal>
           <a class="btn btn--primary" href="#contacto" data-i18n="hero.cta1">Solicitar una demo</a>
           <a class="btn btn--ghost" href="#como-funciona" data-i18n="hero.cta2">Ver cómo funciona</a>
         </div>
