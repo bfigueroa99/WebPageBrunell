@@ -199,6 +199,22 @@ function revisarOpenGraph(archivo) {
   if (buf.length > OG_MAX_KB * 1024) falla(archivo, img.linea, `${rel(local)} pesa ${Math.round(buf.length / 1024)} KB (máximo ${OG_MAX_KB})`);
 }
 
+/* Íconos: iOS no usa el SVG y un buscador pide un múltiplo de 48 px. Los genera `node tools/og.mjs --iconos`. */
+function revisarIconos(archivo) {
+  const html = readFileSync(join(raiz, archivo), 'utf8');
+  const enlaces = [...html.matchAll(/<link\s[^>]*rel="(icon|apple-touch-icon)"[^>]*>/g)].map((m) => ({
+    rel: m[1], linea: html.slice(0, m.index).split('\n').length, href: /href="([^"]+)"/.exec(m[0])?.[1] || '', sizes: /sizes="([^"]+)"/.exec(m[0])?.[1] || '',
+  }));
+  for (const [tipo, lado] of [['icon', 192], ['apple-touch-icon', 180]]) {
+    const e = enlaces.find((x) => x.rel === tipo && x.href.endsWith('.png'));
+    if (!e) { falla(archivo, 1, `falta <link rel="${tipo}"> con un PNG de ${lado} px (node tools/og.mjs --iconos)`); continue; }
+    const local = join(raiz, e.href);
+    if (!existsSync(local)) continue;   // el enlace roto ya se avisa aparte
+    const med = medidasImagen(readFileSync(local));
+    if (med?.tipo !== 'png' || med.ancho !== lado || med.alto !== lado || e.sizes !== `${lado}x${lado}`) falla(archivo, e.linea, `${e.href} tiene que ser un PNG de ${lado}×${lado} con sizes="${lado}x${lado}" (mide ${med ? `${med.ancho}×${med.alto}` : 'otra cosa'})`);
+  }
+}
+
 /* Política de contenido (CSP) por <meta http-equiv>: cada página la tiene antes de su primer
    recurso; script-src sin 'unsafe-inline' ni 'unsafe-eval'; cada <script> y <style> en línea
    figura por su hash sha256 (si cambia, la falla dice el hash nuevo); y los hosts que nombra son
@@ -356,7 +372,7 @@ function revisarHtml(ruta) {
 
 for (const h of htmls) revisarHtml(h);
 if (htmls.some((h) => rel(h) === 'index.html') && !jsonLdPorArchivo.get('index.html')) falla('index.html', 1, 'sin <script type="application/ld+json"> (datos estructurados)');
-if (htmls.some((h) => rel(h) === 'index.html')) revisarOpenGraph('index.html');
+if (htmls.some((h) => rel(h) === 'index.html')) { revisarOpenGraph('index.html'); revisarIconos('index.html'); }
 revisarFicha('index.html');
 revisarInicio404();
 

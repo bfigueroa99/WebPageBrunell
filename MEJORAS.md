@@ -125,9 +125,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 31. ~~**El inglés se baja sólo cuando hace falta**~~ hecho en #42 · Rendimiento y privacidad.
 32. ~~**Texto al 200 %**~~ hecho en #44 · Accesibilidad.
 33. ~~**¿Se conecta con otros sistemas?**~~ hecho en #46 · Contenido.
-34. **Ícono para el teléfono y los buscadores** · Descubribilidad. PNG de 180 y 192 px desde
-    `favicon.svg`. Comprobar: `tools/check.mjs` exige las medidas. Evidencia: sólo hay SVG, que iOS
-    no usa.
+34. ~~**Ícono para el teléfono y los buscadores**~~ hecho en #48 · Descubribilidad.
 35. **La navegación dice dónde estás** · Accesibilidad. El enlace de la sección a la vista lleva
     `aria-current` y se distingue, en la cabecera y en el menú del celular. Comprobar: paso del
     smoke que recorre las cinco secciones. Evidencia: hoy ningún enlace cambia al bajar.
@@ -228,6 +226,7 @@ node tools/smoke.mjs                    # la página en Chromium: escritorio, ce
 node tools/smoke.mjs --solo impresión   # sólo los escenarios con ese texto en el título
 node tools/smoke.mjs --capturas <dir>   # la página entera en tres PNG, para mirarla
 node tools/smoke.mjs --medir            # reescribe docs/linea_base.json (el smoke falla si algo empeora)
+node tools/og.mjs --iconos              # regenera assets/icono-180.png e icono-192.png desde favicon.svg
 node tools/og.mjs                       # regenera assets/og.jpg (1200×630) desde el hero; fuera de la puerta
 ```
 
@@ -251,23 +250,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 42 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 43 · CALIDAD · Calidad
-
-- **Quien pide menos movimiento ya no cruza pantallas vacías.** El manifiesto y los tres pasos dejan de
-  quedar fijados al scroll: se leen enteros y seguidos, con el monitor en su estado final. En el celular la
-  sección baja de unas cuatro pantallas a menos de dos.
-- **Monitor en el celular:** la fecha de cada cámara baja al pie y ya no pisa su nombre.
-- **Papel:** las barras de etapa se imprimen con lo que llevan. «Hoy» no se imprime: el estado de cada etapa
-  ya lo dice su etiqueta.
-- **Maqueta:** el reporte dice «último mes», que no envejece, en vez de «septiembre».
-- Routine comparada con `docs/ROUTINE.md`: sigue apagada y con el prompt viejo, ya anotado para Benjamin.
-- **Prueba:** un paso nuevo del smoke para los tres pasos y otro control en la impresión.
-- Skill de turno: `accessibility` (menos movimiento no es la misma página congelada: el contenido que dependía del scroll se muestra entero).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #39
-- **Siguiente:** 44 EXPANSIÓN.
+Las iteraciones 1 a 43 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 44 · EXPANSION · Conversión
 
@@ -373,3 +356,15 @@ Las iteraciones 1 a 42 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #47
 - **Siguiente:** 52 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 52 · EXPANSION · Descubribilidad
+
+- **Dos PNG desde `favicon.svg`:** 180 px para «Añadir a pantalla de inicio» del iPhone, a sangre porque iOS
+  pinta de negro lo transparente, y 192 px (múltiplo de 48) para buscadores y Android. La pestaña sigue con el SVG.
+- **Se generan solos:** `node tools/og.mjs --iconos`, con la letra del sitio.
+- **Guarda:** `check` exige los dos con sus medidas; prueba en `check.test.mjs`. Sin manifiesto: la página no es
+  una aplicación instalable.
+- Skill de turno: `brand-voice` (la marca se saca de lo que ya existe, `favicon.svg`, sin dibujar otra).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #48
+- **Siguiente:** 53 FIDELIDAD.
