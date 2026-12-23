@@ -120,10 +120,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 26. ~~**Qué significa cada incidente, en el celular**~~ hecho en #32 · Contenido.
 27. ~~**Cada pregunta con su enlace**~~ hecho en #34 · Descubribilidad.
 28. ~~**Colores forzados (alto contraste de Windows)**~~ hecho en #36 · Accesibilidad.
-29. **Ficha de datos estructurados al día** · Descubribilidad. El JSON-LD `SoftwareApplication` gana
-    `url`, `image` y `operatingSystem` (sólo lo que esté en el README del producto) y una guarda que
-    compare `description` con la meta. Sin `FAQPage`: Google dejó de mostrarlo el 2026-05-07.
-    Evidencia: `schema-markup` de skillsf99.
+29. ~~**Ficha de datos estructurados al día**~~ hecho en #38 · Descubribilidad.
 30. **El correo de la demo ya viene escrito** · Conversión. `body` del `mailto:` con lo que hace falta
     para responder (lugar, cuántas cámaras, horario), en es y en. Comprobar: smoke. Evidencia: hoy
     lleva sólo el asunto.
@@ -261,23 +258,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 32 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 33 · FIDELIDAD · Fidelidad
-
-- `producto --diff`: sin cambios en README ni ROADMAP desde la iteración 29. Se leyeron las frases en
-  absoluto («ninguna», «solo», «nunca») contra el código de origin/dev y cuatro decían de más:
-- **`faq3.a` y `privacy.check2`:** el correo de incidentes, que cada usuario activa, adjunta la foto con las
-  demás personas tapadas (`src/core/incident_email.py`). Se dice, y «de fábrica» en la lista.
-- **`manifesto.text`:** «te habla solo cuando de verdad importa» contradecía a `faq10.a` (de entrada avisa
-  de cada detección). Ahora «te avisa cuando algo importa».
-- **`tab3.desc`:** `evaluar_caida` mira que alguien de pie quede tendido, no que no se levante.
-- **`rtype.6d`:** «en una sola página» no tiene respaldo; ahora «de un vistazo».
-- `hero.lede` («ninguna imagen viaja a la nube») se queda: el producto no usa nube y `privacy.lede` acota.
-- Skill de turno: `brand-voice` (el perfil de la página es frase corta y mecanismo antes que adjetivo; «solo cuando de verdad importa» era justo lo contrario).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #29
-- **Siguiente:** 34 EXPANSIÓN, primer pendiente de la Hoja.
+Las iteraciones 1 a 33 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 34 · EXPANSION · Accesibilidad
 
@@ -383,3 +364,15 @@ Las iteraciones 1 a 32 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #37
 - **Siguiente:** 42 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 42 · EXPANSION · Descubribilidad
+
+- **El JSON-LD gana `url` e `image`**, los mismos de la tarjeta para compartir.
+- **Sin `operatingSystem`:** el README del producto habla de Docker o Python, no de sistemas operativos, y la
+  página no lo inventa.
+- **Guarda:** `check` falla si la ficha y las metas difieren en dirección, imagen o descripción. Cuando
+  Benjamin elija el dominio, el cambio no puede quedar a medias. Prueba en `check.test.mjs`.
+- Skill de turno: `plain-language` (los nombres de `featureList` ya son los del README; se dejan los términos técnicos porque ahí se buscan).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #38
+- **Siguiente:** 43 CALIDAD.

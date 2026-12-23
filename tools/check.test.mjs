@@ -164,6 +164,13 @@ test('JSON-LD: falta, no es JSON, sin @type o con precio', async () => {
     r = correr(dir);
     assert.equal(r.rc, 1);
     assert.match(r.out, /^FALLA index\.html:\d+ JSON-LD con offers, price: el producto no publica precios ni reseñas/m);
+
+    // La ficha y las metas dicen lo mismo: dirección, imagen y descripción.
+    writeFileSync(ruta, original.replace('<meta name="description" content="Brunell', '<meta name="description" content="Hoy Brunell').replace(/ +"url": .*\n/, ''));
+    r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ JSON-LD: "description" distinto de <meta description>/m);
+    assert.match(r.out, /^FALLA index\.html:\d+ JSON-LD: "url" distinto de <meta og:url> \(falta\)/m);
   });
 });
 

@@ -685,3 +685,19 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #28
 - **Siguiente:** 33 FIDELIDAD, con `producto --diff`.
+
+### 2026-12-23 · Iteración 33 · FIDELIDAD · Fidelidad
+
+- `producto --diff`: sin cambios en README ni ROADMAP desde la iteración 29. Se leyeron las frases en
+  absoluto («ninguna», «solo», «nunca») contra el código de origin/dev y cuatro decían de más:
+- **`faq3.a` y `privacy.check2`:** el correo de incidentes, que cada usuario activa, adjunta la foto con las
+  demás personas tapadas (`src/core/incident_email.py`). Se dice, y «de fábrica» en la lista.
+- **`manifesto.text`:** «te habla solo cuando de verdad importa» contradecía a `faq10.a` (de entrada avisa
+  de cada detección). Ahora «te avisa cuando algo importa».
+- **`tab3.desc`:** `evaluar_caida` mira que alguien de pie quede tendido, no que no se levante.
+- **`rtype.6d`:** «en una sola página» no tiene respaldo; ahora «de un vistazo».
+- `hero.lede` («ninguna imagen viaja a la nube») se queda: el producto no usa nube y `privacy.lede` acota.
+- Skill de turno: `brand-voice` (el perfil de la página es frase corta y mecanismo antes que adjetivo; «solo cuando de verdad importa» era justo lo contrario).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #29
+- **Siguiente:** 34 EXPANSIÓN, primer pendiente de la Hoja.
