@@ -591,3 +591,17 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
 - PR: #21
 - **Siguiente:** iteración 26, EXPANSIÓN: primer pendiente de la hoja de otro eje.
+
+### 2026-12-23 · Iteración 26 · EXPANSION · Accesibilidad
+
+- **Dos escenarios nuevos** (escritorio es y celular en): `Tab` recorre la página entera y cada control
+  tiene que recibir el foco en orden, a la vista, sin nada encima y con su anillo completo; al final el
+  foco sale de la página (sin trampas). Después sigue cada enlace interno y mira que el título de la
+  sección quede bajo la cabecera.
+- **Encontró dos cortes:** en el celular, las pestañas de incidentes y del panel recortaban el anillo por
+  arriba y por abajo; en escritorio, un control al borde inferior lo dejaba fuera de la pantalla.
+  Arreglados con 6 px de aire en las dos cintas y `scroll-padding` abajo.
+- Skill de turno: `broken-links` (cada enlace interno se sigue y se mira dónde deja la pantalla).
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: #22
+- **Siguiente:** iteración 27, CALIDAD: primer pendiente de la lista.

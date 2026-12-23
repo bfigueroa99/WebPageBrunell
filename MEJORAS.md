@@ -149,8 +149,6 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 
 Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquiera. En orden.
 
-- En un teléfono bajo (320×640) la portada no cabe: la línea «Brunell — Vigilancia…» queda debajo de la
-  cabecera y el titular encima del rótulo de la cámara. Falta mirar 375×667 y el teléfono acostado.
 - `tools/publicado.mjs` (commit_dev publicado contra master) cuando Pages esté activo.
 - Alcance de las afirmaciones: fuera de `docs/afirmaciones.json` quedan las `faq*.q`, los títulos y el
   `featureList` del JSON-LD. Y `codigo` prueba que el archivo existe, no que diga lo que la frase afirma.
@@ -158,8 +156,7 @@ Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquie
 - Impresión: se pierden el relleno de las barras de etapa y «Hoy» de la línea de tiempo.
 - Si `main.js` no llega (red cortada, error), la clase `js` deja ocultos los textos con
   `data-reveal`: la página tiene que mostrarse igual.
-- Celular: la hora de cada cámara del monitor se pisa con su nombre («CAM 01 · ENTRANCE 16:47:49»), y
-  la «g» de «Now they get it.» sale cortada por abajo.
+- Celular: la hora de cada cámara del monitor se pisa con su nombre («CAM 01 · ENTRANCE 16:47:49»).
 - Maqueta del panel: «Actividad de zonas · septiembre» quedó vieja (la hoja dice diciembre).
 - Menos movimiento: el manifiesto (230vh) y los tres pasos (320vh) siguen fijados al scroll y dejan
   pantallas vacías.
@@ -249,21 +246,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 25 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 26 · EXPANSION · Accesibilidad
-
-- **Dos escenarios nuevos** (escritorio es y celular en): `Tab` recorre la página entera y cada control
-  tiene que recibir el foco en orden, a la vista, sin nada encima y con su anillo completo; al final el
-  foco sale de la página (sin trampas). Después sigue cada enlace interno y mira que el título de la
-  sección quede bajo la cabecera.
-- **Encontró dos cortes:** en el celular, las pestañas de incidentes y del panel recortaban el anillo por
-  arriba y por abajo; en escritorio, un control al borde inferior lo dejaba fuera de la pantalla.
-  Arreglados con 6 px de aire en las dos cintas y `scroll-padding` abajo.
-- Skill de turno: `broken-links` (cada enlace interno se sigue y se mira dónde deja la pantalla).
-- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
-- PR: #22
-- **Siguiente:** iteración 27, CALIDAD: primer pendiente de la lista.
+Las iteraciones 1 a 26 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 27 · CALIDAD · Calidad
 
@@ -372,3 +355,16 @@ Las iteraciones 1 a 25 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #30
 - **Siguiente:** 35 CALIDAD: la portada en teléfonos bajos.
+
+### 2026-12-23 · Iteración 35 · CALIDAD · Calidad
+
+- **La portada crece** en vez de meterse bajo la cabecera y el rótulo de la cámara. Pasaba en iPhone SE,
+  360×640 y también en un portátil de 640 px de alto. En teléfonos bajos el rótulo se esconde.
+- **«Now they get it.»** ya no sale con la «g» cortada: el recorte era de una animación que ya no existe.
+- **Prueba:** paso nuevo del smoke en seis tamaños y dos idiomas; con el CSS anterior fallan cinco.
+- **Línea base** fijada con `--forzar`: 14 controles chicos pasan a 0 (la 34 no alcanzó a escribirlo); los
+  bytes suben 2 % por lo sumado entre la 22 y la 34.
+- Skill de turno: `frontend-design` (mirar la portada como lo primero que se ve, en cada tamaño: así apareció que en 1280×640 también chocaba).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #31
+- **Siguiente:** 36 EXPANSIÓN, primer pendiente de la Hoja.

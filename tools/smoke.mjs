@@ -656,6 +656,29 @@ escenario('Celular 320×640, ?lang=es, reflujo y texto espaciado (WCAG 1.4.10 y 
   await page.context().close();
 });
 
+escenario('Portada en ventanas bajas', async (abrir) => {
+  const page = await abrir({ viewport: { width: 1280, height: 640 } });
+  await page.goto(`${base}/`);
+  await esperaIntro(page);
+  for (const [width, height] of [[320, 568], [360, 640], [375, 667], [667, 375], [1024, 600], [1280, 640]]) {
+    await step(page, `${width}×${height}, es y en: nada de la portada se encima`, async () => {
+      await page.setViewportSize({ width, height });
+      const choques = [];
+      for (const lang of ['es', 'en']) {
+        await page.evaluate((l) => { scrollTo({ top: 0, behavior: 'instant' }); document.querySelector(`.header [data-lang="${l}"]`).click(); }, lang);
+        await page.waitForFunction((l) => document.documentElement.lang === l && !document.documentElement.classList.contains('lang-fade'), lang);
+        choques.push(...await page.evaluate(() => {
+          const caja = (s) => { const e = document.querySelector(s); return e && e.getClientRects().length ? { s, ...e.getBoundingClientRect().toJSON() } : null; };
+          const pilas = ['.header', '.hud__row--top', '.hero .eyebrow', '.hero__title', '.hero__lede', '.hero__ctas', '.hero .pausa'].map(caja).filter(Boolean);
+          return pilas.slice(1).flatMap((b, i) => (b.top < pilas[i].bottom - 1 ? [`${b.s} sobre ${pilas[i].s} (${Math.round(pilas[i].bottom - b.top)} px, ${document.documentElement.lang})`] : []));
+        }));
+      }
+      if (choques.length) throw new Error(choques.join(' · '));
+    });
+  }
+  await page.context().close();
+});
+
 escenario('Celular 390×844, sin JavaScript', async (abrir) => {
   // Quien no corre JS (un lector, un rastreador, un navegador endurecido) recibe la página entera.
   // page.evaluate sí corre con javaScriptEnabled: false: sólo se apagan los scripts de la página.

@@ -1,9 +1,9 @@
 {
   "medido_en": "2026-12-23",
   "escenario": "celular 390×844, es, menos movimiento",
-  "bytes": 281124,
+  "bytes": 288281,
   "peticiones": 8,
-  "controles_bajo_44px": 14,
+  "controles_bajo_44px": 0,
   "textos_bajo_contraste": 0,
   "imagenes_sin_alt": 0,
   "cls": 0
