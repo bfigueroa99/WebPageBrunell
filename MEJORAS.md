@@ -165,10 +165,8 @@ Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquie
   el `commit_dev` de dev y el nuevo) y `smoke --capturas` (3 PNG). Hasta que existan, la skill da
   los comandos a mano.
 - `tools/publicado.mjs` (commit_dev publicado contra master) cuando Pages esté activo.
-- Alcance parcial de las afirmaciones: fuera de `docs/afirmaciones.json` quedan `hero.lede`, los
-  `step*.text`, privacidad, las `faq*.q` y el `featureList` del JSON-LD. Y `codigo` prueba que el
-  archivo existe, no que diga lo que la frase afirma: una cifra («5 tipos») necesita una fila que
-  la dé.
+- Alcance de las afirmaciones: fuera de `docs/afirmaciones.json` quedan las `faq*.q`, los títulos y el
+  `featureList` del JSON-LD. Y `codigo` prueba que el archivo existe, no que diga lo que la frase afirma.
 - `fondoP95` mide con la escena congelada (menos movimiento); con animación puede ser peor.
 - Impresión: se pierden el relleno de las barras de etapa y «Hoy» de la línea de tiempo.
 - Si `main.js` no llega (red cortada, error), la clase `js` deja ocultos los textos con
@@ -178,6 +176,8 @@ Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquie
 - Maqueta del panel: «Actividad de zonas · septiembre» quedó vieja (la hoja dice diciembre).
 - Menos movimiento: el manifiesto (230vh) y los tres pasos (320vh) siguen fijados al scroll y dejan
   pantallas vacías.
+- Las 11 vistas y las formas de reporte parecen botones (píldora con borde) y no hacen nada: darles
+  forma de etiqueta, o que las que están en la maqueta abran su pestaña.
 
 ## Pendiente de Benjamin
 
@@ -259,27 +259,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 19 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-22 · Iteración 20 · EXPANSION · Accesibilidad
-
-- **Línea base con trinquete** (hoja de ruta, ítem 11; la expansión anterior fue de Rendimiento y
-  el 11 es el primero de otro eje): el último escenario del smoke mide la página en el celular
-  (390 px, es, menos movimiento) y la compara con `docs/linea_base.json`. Falla si algo empeora:
-  peticiones propias, controles bajo 44 px, textos bajo contraste, imágenes sin `alt` (sin
-  margen), CLS (+0,02) y bytes propios (+10 %, porque el contenido crece a propósito). Si algo
-  mejora, avisa que se fije con `node tools/smoke.mjs --medir`, que reescribe el archivo.
-- **Medido hoy:** 202 294 bytes en 6 peticiones, 14 controles bajo 44 px, 0 textos bajo contraste,
-  0 imágenes sin `alt`, CLS 0. Tres corridas seguidas dan los mismos bytes (la primera versión
-  sumaba antes de que llegaran los cuerpos y daba 96 KB o 112 KB).
-- **Prueba:** sobre una copia con una imagen sin `alt` y un botón de 30 px, el paso falla con
-  «peticiones 7 (base 6) · controles_bajo_44px 15 (base 14) · imagenes_sin_alt 1 (base 0)».
-- **Hoja repuesta** a 8 con el ítem 25 (los 14 controles bajo 44 px, que la línea base hace
-  visibles).
-- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
-- PR: #12
-- **Siguiente:** iteración 21, FIDELIDAD: diff del producto y revisión de las afirmaciones; si
-  el producto no cambió, la próxima mejora de más valor con evidencia.
+Las iteraciones 1 a 20 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-22 · Iteración 21 · FIDELIDAD · Fidelidad
 
@@ -437,3 +417,18 @@ Las iteraciones 1 a 19 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #24
 - **Siguiente:** iteración 29, FIDELIDAD: diff del producto desde 3423da07449c.
+
+### 2026-12-23 · Iteración 29 · FIDELIDAD · Fidelidad
+
+- **Once vistas:** la app sumó «Zonas» (fotos y video por zona) y la página decía diez, «todas en vivo»,
+  que no vale para reportes ni administración. Ahora: «11 vistas en una sola app», con «Zonas».
+- **El clip:** el paso 3 lo prometía también para un altercado, y `clip_recorder.py` sólo graba los
+  incidentes de merodeo, movimiento súbito, posible caída y detección. Corregido en es y en.
+- **Regla nueva:** `--medir` guarda las pestañas de la app y `--check` compara la lista y el número.
+- **Más frases con fuente:** 19 claves nuevas en `docs/afirmaciones.json` (portada, pasos, panel,
+  reportes y privacidad), todas con su fila.
+- **Diff del producto** 686deb06156c..3423da07449c: `SEC-260`, nada que cambie una frase.
+- Skill de turno: `accessibility-engineering` (las píldoras que parecen botones y no lo son: anotadas en Calidad).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #25
+- **Siguiente:** iteración 30, EXPANSIÓN: primer pendiente de la hoja de otro eje.
