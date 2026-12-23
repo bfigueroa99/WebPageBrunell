@@ -369,3 +369,36 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
     completar aunque la Fase 1 también esté en curso.
 - **Siguiente:** iteración 17, FIDELIDAD: los ítems de las etapas de `#roadmap` contra el producto
   («Modo de demostración y guía en inglés», marcado hecho, nombra lo que el PR #3 quitó).
+
+### 2026-12-22 · Iteración 17 · FIDELIDAD · Fidelidad
+
+- **Diff del producto:** origin/dev sigue en 8db3b5dd37b6 desde la iteración 12; README y
+  ROADMAP sin cambios. Cifras al día (1630, 85 %, 7-5-9-3, «Hoy» 47 %).
+- **Ítems de las etapas con su ID del plan** (hoja de ruta, ítem 20): `etapas` en
+  `docs/afirmaciones.json` da a cada `stageN.iM` de `#roadmap` su fase y el ID de §8 de
+  `docs/PLAN_CRECIMIENTO.md` del producto. `producto --check` falla si un ítem sin hacer cita un ID
+  que ya no está en `quedan` de su fase, si uno hecho cita uno que sigue ahí, si la marca de la
+  página no calza o si un ítem no tiene ID. Así, cuando `BUG-29-raíz`, `PERF-12/13` o
+  `REACH-2/3` cierren, la próxima corrida lo ve.
+- **Lo que encontró, contra el panel** (Fase 0 queda `BUG-29-raíz`; Fase 1 `PERF-12`, `PERF-13`;
+  Fase 3 `REACH-2`, `REACH-3`):
+  - «Revisión automática de cada mejora antes de publicarla» estaba sin hacer, pero
+    `REACH-1-bloqueador` cerró el 2026-10-15 (decisión de Benjamin: la puerta es local). Ahora
+    hecha; sale de Pendiente de Benjamin la pregunta que lo dejaba abierto.
+  - «Instalación en un solo paso» estaba hecha, pero `REACH-3` sigue abierto (instalador y guía
+    en inglés listos, faltan artefactos publicados). Ahora «Instalación en un solo paso, con guía
+    en inglés», sin hacer.
+  - «Modo de demostración y guía en inglés», hecho, nombraba el modo demo que el PR #3 quitó, y
+    su guía es de `REACH-3`: sale.
+  - Se dejan: «Prueba de funcionamiento continuo de 24 horas» (`BUG-29-raíz`, salida de la Fase 0
+    «soak 24 h»), 8 → 24 cámaras (`PERF-13`) y hasta 48 con GPU (`PERF-12`), versiones publicadas
+    (`REACH-2`), y los cinco de «Plataforma completa» (Fase 2 completa).
+- **Prueba:** casos nuevos en `tools/producto.test.mjs` (un ID que cierra, uno que se reabre, un
+  ítem sin ID, una marca que no calza); el panel de mentira lista ahora los `quedan` reales. Sin
+  la guarda el caso falla.
+- **Hoja repuesta** a 8 con el ítem 23 (LCP de ~4 s por la intro, medido hoy); medido y en regla:
+  foco visible (#7c92ee, 2 px) en todas las paradas.
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde (test 34/34).
+- PR: #12
+- **Siguiente:** iteración 18, EXPANSIÓN: la página sin JavaScript (ítem 18) o pausar lo que se
+  mueve (ítem 21), el que no repita eje.

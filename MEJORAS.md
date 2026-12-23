@@ -267,40 +267,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 16 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-22 · Iteración 17 · FIDELIDAD · Fidelidad
-
-- **Diff del producto:** origin/dev sigue en 8db3b5dd37b6 desde la iteración 12; README y
-  ROADMAP sin cambios. Cifras al día (1630, 85 %, 7-5-9-3, «Hoy» 47 %).
-- **Ítems de las etapas con su ID del plan** (hoja de ruta, ítem 20): `etapas` en
-  `docs/afirmaciones.json` da a cada `stageN.iM` de `#roadmap` su fase y el ID de §8 de
-  `docs/PLAN_CRECIMIENTO.md` del producto. `producto --check` falla si un ítem sin hacer cita un ID
-  que ya no está en `quedan` de su fase, si uno hecho cita uno que sigue ahí, si la marca de la
-  página no calza o si un ítem no tiene ID. Así, cuando `BUG-29-raíz`, `PERF-12/13` o
-  `REACH-2/3` cierren, la próxima corrida lo ve.
-- **Lo que encontró, contra el panel** (Fase 0 queda `BUG-29-raíz`; Fase 1 `PERF-12`, `PERF-13`;
-  Fase 3 `REACH-2`, `REACH-3`):
-  - «Revisión automática de cada mejora antes de publicarla» estaba sin hacer, pero
-    `REACH-1-bloqueador` cerró el 2026-10-15 (decisión de Benjamin: la puerta es local). Ahora
-    hecha; sale de Pendiente de Benjamin la pregunta que lo dejaba abierto.
-  - «Instalación en un solo paso» estaba hecha, pero `REACH-3` sigue abierto (instalador y guía
-    en inglés listos, faltan artefactos publicados). Ahora «Instalación en un solo paso, con guía
-    en inglés», sin hacer.
-  - «Modo de demostración y guía en inglés», hecho, nombraba el modo demo que el PR #3 quitó, y
-    su guía es de `REACH-3`: sale.
-  - Se dejan: «Prueba de funcionamiento continuo de 24 horas» (`BUG-29-raíz`, salida de la Fase 0
-    «soak 24 h»), 8 → 24 cámaras (`PERF-13`) y hasta 48 con GPU (`PERF-12`), versiones publicadas
-    (`REACH-2`), y los cinco de «Plataforma completa» (Fase 2 completa).
-- **Prueba:** casos nuevos en `tools/producto.test.mjs` (un ID que cierra, uno que se reabre, un
-  ítem sin ID, una marca que no calza); el panel de mentira lista ahora los `quedan` reales. Sin
-  la guarda el caso falla.
-- **Hoja repuesta** a 8 con el ítem 23 (LCP de ~4 s por la intro, medido hoy); medido y en regla:
-  foco visible (#7c92ee, 2 px) en todas las paradas.
-- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde (test 34/34).
-- PR: #12
-- **Siguiente:** iteración 18, EXPANSIÓN: la página sin JavaScript (ítem 18) o pausar lo que se
-  mueve (ítem 21), el que no repita eje.
+Las iteraciones 1 a 17 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-22 · Iteración 18 · EXPANSION · Rendimiento y privacidad
 
@@ -490,3 +457,17 @@ Las iteraciones 1 a 16 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
 - PR: #21
 - **Siguiente:** iteración 26, EXPANSIÓN: primer pendiente de la hoja de otro eje.
+
+### 2026-12-23 · Iteración 26 · EXPANSION · Accesibilidad
+
+- **Dos escenarios nuevos** (escritorio es y celular en): `Tab` recorre la página entera y cada control
+  tiene que recibir el foco en orden, a la vista, sin nada encima y con su anillo completo; al final el
+  foco sale de la página (sin trampas). Después sigue cada enlace interno y mira que el título de la
+  sección quede bajo la cabecera.
+- **Encontró dos cortes:** en el celular, las pestañas de incidentes y del panel recortaban el anillo por
+  arriba y por abajo; en escritorio, un control al borde inferior lo dejaba fuera de la pantalla.
+  Arreglados con 6 px de aire en las dos cintas y `scroll-padding` abajo.
+- Skill de turno: `broken-links` (cada enlace interno se sigue y se mira dónde deja la pantalla).
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: pendiente
+- **Siguiente:** iteración 27, CALIDAD: primer pendiente de la lista.
