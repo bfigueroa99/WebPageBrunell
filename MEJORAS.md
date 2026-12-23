@@ -131,8 +131,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 37. ~~**Dibuja tu propia zona**~~ hecho en #56 · Contenido.
 38. ~~**Las escenas gastan sólo lo que se ve**~~ hecho en #54 · Rendimiento y privacidad.
 39. ~~**La demo a mano a mitad de camino**~~ hecho en #58 · Conversión.
-40. **¿Cada persona elige qué avisos recibe?** · Contenido. Pregunta nueva: por tipo, cámara, días y
-    horas. Evidencia: `src/core/preferencias_aviso.py` (`MARKET-86`).
+40. ~~**¿Cada persona elige qué avisos recibe?**~~ hecho en #60 · Contenido.
 41. **La vista previa del enlace en inglés** · Idiomas. `og:locale:alternate` y una segunda imagen
     1200×630 en inglés para quien comparte `?lang=en`, hasta donde una página estática lo permita.
     Evidencia: `tools/og.mjs` sólo hace la española.
@@ -254,19 +253,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 54 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 55 · CALIDAD · Calidad
-
-- **`tools/publicado.mjs` se saltó** (Pages apagado) y se tomó la lentitud de `node --test`.
-- **La causa no era el producto falso de las pruebas:** `--medir` lanzaba dos git por cada ruta que citan las
-  afirmaciones, unos 80 procesos. Ahora un solo `git cat-file --batch` las lee todas (`leerVarios`).
-- **Medido:** `--medir` de 3,9 a 2,1 s, `producto.test.mjs` de 26 a 10 s, con el mismo resultado byte a byte.
-- La medición de INP pasa de tres vueltas a dos: sigue valiendo la mejor y ahorra unos 5 s de smoke.
-- Skill de turno: `broken-links` (su regla de leer cada destino una vez es la del cambio: un solo git para todas las rutas citadas).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #51
-- **Siguiente:** 56 EXPANSIÓN.
+Las iteraciones 1 a 55 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 56 · EXPANSION · Contenido
 
@@ -376,3 +363,15 @@ Las iteraciones 1 a 54 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #59
 - **Siguiente:** 64 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 64 · EXPANSION · Contenido
+
+- **Pregunta nueva, es y en,** después de «¿Me avisa cada vez que detecta algo?»: tipos, cámaras, días y horas por
+  persona.
+- **Dice los dos límites:** vale para el correo y el navegador (así lo dice la app), y hay avisos que nadie puede
+  silenciar (`INSILENCIABLES`).
+- **Fuente:** `src/core/preferencias_aviso.py`, con sus señas.
+- Skill de turno: `click-path-audit` (seguir el camino de un aviso hasta la persona mostró que el filtro vale para correo y navegador, no para la campana).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #60
+- **Siguiente:** 65 FIDELIDAD.

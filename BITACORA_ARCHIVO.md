@@ -976,3 +976,15 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #50
 - **Siguiente:** 55 CALIDAD.
+
+### 2026-12-23 · Iteración 55 · CALIDAD · Calidad
+
+- **`tools/publicado.mjs` se saltó** (Pages apagado) y se tomó la lentitud de `node --test`.
+- **La causa no era el producto falso de las pruebas:** `--medir` lanzaba dos git por cada ruta que citan las
+  afirmaciones, unos 80 procesos. Ahora un solo `git cat-file --batch` las lee todas (`leerVarios`).
+- **Medido:** `--medir` de 3,9 a 2,1 s, `producto.test.mjs` de 26 a 10 s, con el mismo resultado byte a byte.
+- La medición de INP pasa de tres vueltas a dos: sigue valiendo la mejor y ahorra unos 5 s de smoke.
+- Skill de turno: `broken-links` (su regla de leer cada destino una vez es la del cambio: un solo git para todas las rutas citadas).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #51
+- **Siguiente:** 56 EXPANSIÓN.
