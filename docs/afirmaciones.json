@@ -294,7 +294,9 @@
     "foolproof",
     "24/7",
     "sin falsas alarmas",
-    "no false alarms"
+    "no false alarms",
+    "cada imagen",
+    "every frame"
   ],
   "senas_fuente": "Lo que cada ruta de «codigo» tiene que seguir diciendo en origin/dev para respaldar la frase: que el archivo exista no prueba que todavía haga eso. `--medir` las busca tal cual y `--check` falla con la que falte. Es una alarma para releer la frase, no una prueba de que funcione.",
   "senas": {
@@ -384,5 +386,24 @@
     "views.4": "nav.reports",
     "views.5": "nav.incidents",
     "views.11": "nav.zonas"
+  },
+  "titulos_fuente": "Cada título (h2, h3) de esas secciones, con la afirmación que lo respalda; o «retórico: …» si no dice nada del producto. `producto --check` falla si a uno le falta, o si su afirmación ya no está.",
+  "titulos": {
+    "story.title": "step2.text",
+    "step1.title": "step1.text",
+    "step2.title": "step2.text",
+    "step3.title": "step3.text",
+    "incidents.title": "incidents.lede",
+    "dash.title": "dash.lede",
+    "reports.headline": "reports.lede",
+    "cap.title": "cap.lede",
+    "heat.title": "heat.text",
+    "multi.title": "multi.text",
+    "track.title": "track.text",
+    "rules.title": "rules.text",
+    "roles.title": "roles.text",
+    "share.title": "share.text",
+    "privacy.title": "privacy.lede",
+    "faq.title": "retórico: presenta las preguntas"
   }
 }

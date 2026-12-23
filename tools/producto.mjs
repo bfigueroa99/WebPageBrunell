@@ -457,13 +457,14 @@ const CLAVE_INCIDENTE = /^(inc\.\d+|tab\d+\.name|kpi\.loiter)$/;
 const CLAVE_AFIRMACION = /(\.desc|\.text|\.lede|\.check\d+|\.a|\.more)$|^fig\d+$|^rtype\.\d+d$/;
 
 /** Claves data-i18n de afirmaciones: las de esas secciones y las de las cifras (.figures). */
-function clavesAfirmacion(html) {
+function clavesAfirmacion(html, titulos = false) {
   const trozos = SECCIONES_AFIRMACIONES.map((id) => {
     const i = html.indexOf(`id="${id}"`);
     return i < 0 ? '' : html.slice(i, html.indexOf('</section>', i));
   });
   const f = html.indexOf('class="figures');
   if (f >= 0) trozos.push(html.slice(f, html.indexOf('</section>', f)));
+  if (titulos) return new Set(trozos.flatMap((t) => [...t.matchAll(/<h[23]\b[^>]*data-i18n="([^"]+)"/g)].map((m) => m[1])));
   const claves = new Set();
   for (const t of trozos) for (const m of t.matchAll(/data-i18n="([^"]+)"/g)) if (CLAVE_AFIRMACION.test(m[1])) claves.add(m[1]);
   return claves;
@@ -475,13 +476,20 @@ function evaluarAfirmaciones(j, html) {
   let fallas = 0;
   const mal = (m) => { fallas++; lineas.push(`✗ ${m}`); };
   if (!existsSync(RUTA_AFIRMACIONES)) { mal('falta docs/afirmaciones.json'); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
-  let a, noSeDice, noSePromete, incidentes, vistas, horizonte, ficha, senas, nombresPagina;
-  try { ({ afirmaciones: a, incidentes = {}, vistas = {}, horizonte = {}, ficha = {}, senas = {}, nombres: nombresPagina = {}, no_se_promete: noSePromete = [], no_se_dice: noSeDice = {} } = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8'))); } catch (e) { mal(`docs/afirmaciones.json ilegible: ${e.message}`); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
+  let a, titulos, noSeDice, noSePromete, incidentes, vistas, horizonte, ficha, senas, nombresPagina;
+  try { ({ afirmaciones: a, titulos = {}, incidentes = {}, vistas = {}, horizonte = {}, ficha = {}, senas = {}, nombres: nombresPagina = {}, no_se_promete: noSePromete = [], no_se_dice: noSeDice = {} } = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8'))); } catch (e) { mal(`docs/afirmaciones.json ilegible: ${e.message}`); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
   if (!a || typeof a !== 'object') { mal('docs/afirmaciones.json sin el objeto "afirmaciones"'); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
   const filas = new Set(j.que_hace);
   const enPagina = clavesAfirmacion(html);
   let conFila = 0, sinFila = 0;
   for (const clave of enPagina) if (!(clave in a)) mal(`afirmación ${clave} (index.html:${linea(html, html.indexOf(`data-i18n="${clave}"`))}) sin fuente en docs/afirmaciones.json`);
+  const enTitulos = clavesAfirmacion(html, true);
+  for (const k of enTitulos) {
+    const donde = `título ${k} (index.html:${linea(html, html.indexOf(`data-i18n="${k}"`))})`;
+    if (!titulos[k]) mal(`${donde} sin la afirmación que lo respalda en "titulos" de docs/afirmaciones.json`);
+    else if (!titulos[k].startsWith('retórico: ') && !(titulos[k] in a)) mal(`${donde} se apoya en ${titulos[k]}, que ya no es una afirmación`);
+  }
+  for (const k of Object.keys(titulos)) if (!enTitulos.has(k)) mal(`título ${k} de docs/afirmaciones.json ya no está en la página`);
   for (const [clave, e] of Object.entries(a)) {
     if (!enPagina.has(clave)) { mal(`afirmación ${clave} en docs/afirmaciones.json ya no está en la página`); continue; }
     for (const r of [].concat(e.codigo || [])) {

@@ -66,7 +66,7 @@ window.BrunellI18n = {
     'step1.title': 'Use the cameras you already have.',
     'step1.text': 'Brunell runs on a computer inside your premises and connects to your network cameras. It can even find them on its own. You see your whole site on a single screen.',
     'step2.kicker': 'Understand',
-    'step2.title': 'Every frame, analyzed instantly.',
+    'step2.title': 'It understands what’s happening, in real time.',
     'step2.text': 'Artificial intelligence recognizes people and vehicles, follows their path and counts how many come in, go out or stay in each zone you define.',
     'step3.kicker': 'Alert',
     'step3.title': 'It speaks up when it matters.',
