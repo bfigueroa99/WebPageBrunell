@@ -3,7 +3,10 @@
    lo que un visitante toca (intro, pestañas, preguntas, cambio de idioma, contadores, menú
    del celular), en escritorio y en celular, con y sin «reducir movimiento».
 
-     node tools/smoke.mjs [--raiz <dir>] [--medir [--forzar]]
+     node tools/smoke.mjs [--raiz <dir>] [--solo <texto>] [--medir [--forzar]]
+
+   Los escenarios corren a la vez, hasta uno por núcleo (máximo cuatro). `--solo` deja los que
+   llevan ese texto en el título, para trabajar en uno; la puerta los corre todos.
 
    Línea base: el último escenario mide la página en el celular (bytes y peticiones propias,
    controles bajo 44 px, textos bajo contraste, imágenes sin alt, CLS) y la compara con
@@ -24,6 +27,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
+import { availableParallelism } from 'node:os';
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -31,6 +35,7 @@ const args = process.argv.slice(2);
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 && args[i + 1] != null ? args[i + 1] : null; };
 const raiz = resolve(opt('--raiz') || join(dirname(fileURLToPath(import.meta.url)), '..'));
 const CHROMIUM_CONOCIDO = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+const solo = opt('--solo');
 const t0 = Date.now();
 
 const MIME = {
@@ -95,28 +100,19 @@ function elegirChromium() {
   return { executablePath: undefined, probadas };
 }
 
-const server = await serve();
-const base = `http://127.0.0.1:${server.address().port}`;
-const { chromium } = await loadPlaywright();
-const { executablePath, probadas } = elegirChromium();
-let browser;
-try {
-  browser = await chromium.launch({ executablePath });
-} catch (e) {
-  console.error(`Falta Chromium: ${e.message.split('\n')[0]} (probé: ${probadas.join(', ')})`);
-  server.close();
-  process.exit(2);
-}
-
+let base, browser;   // se llenan al correr, abajo: sin escenarios que correr no se abre nada
 let fallos = 0;
-const fail = (msg) => { fallos++; console.log(`  ✗ ${msg}`); };
+const escenarios = [];
+/** Un escenario abre sus pestañas con el `abrir` que recibe: así su informe no se mezcla con otro. */
+const escenario = (titulo, fn) => escenarios.push({ titulo, fn });
 
 /** Pestaña que anota todo error y corta cualquier salida a internet. */
-async function abrir(contextOptions = {}) {
+async function abrir(contextOptions = {}, anotar = console.log) {
   const context = await browser.newContext({ reducedMotion: 'no-preference', ...contextOptions });
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
   page.errors = [];
+  page.anotar = anotar;
   page.on('pageerror', (e) => page.errors.push(`excepción: ${e.message}`));
   page.on('console', (m) => m.type() === 'error' && page.errors.push(`consola: ${m.text()}`));
   await page.route('**/*', (r) => {
@@ -139,8 +135,8 @@ async function step(page, name, fn) {
     errs.push(e.message.split('\n')[0]);
   }
   errs.unshift(...page.errors.slice(before));
-  if (errs.length) fail(`${name}: ${errs.join(' | ')}`);
-  else console.log(`  ✓ ${name}`);
+  if (errs.length) { fallos++; page.anotar(`  ✗ ${name}: ${errs.join(' | ')}`); }
+  else page.anotar(`  ✓ ${name}`);
 }
 
 const esperaIntro = async (page) => {
@@ -340,8 +336,7 @@ const centrar = (page, sel) => page.evaluate((s) => document.querySelector(s).sc
 const escritorio = { viewport: { width: 1280, height: 800 } };
 const celular = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 
-console.log('Escritorio 1280×800, ?lang=es');
-{
+escenario('Escritorio 1280×800, ?lang=es', async (abrir) => {
   const page = await abrir(escritorio);
   await step(page, 'escritorio es: carga sin errores', async () => {
     await page.goto(`${base}/?lang=es`);
@@ -488,10 +483,9 @@ console.log('Escritorio 1280×800, ?lang=es');
     await contadoresListos(page);
   });
   await page.context().close();
-}
+});
 
-console.log('Celular 390×844, ?lang=en');
-{
+escenario('Celular 390×844, ?lang=en', async (abrir) => {
   const page = await abrir(celular);
   await step(page, 'celular en: carga sin errores', async () => {
     await page.goto(`${base}/?lang=en`);
@@ -562,10 +556,9 @@ console.log('Celular 390×844, ?lang=en');
     if (malos.length) throw new Error(malos.join(' · '));
   });
   await page.context().close();
-}
+});
 
-console.log('Celular 390×844, ?lang=es, menos movimiento');
-{
+escenario('Celular 390×844, ?lang=es, menos movimiento', async (abrir) => {
   const page = await abrir({ ...celular, reducedMotion: 'reduce' });
   await step(page, 'celular es (menos movimiento): sin intro y con todo en su sitio', async () => {
     await page.goto(`${base}/?lang=es`);
@@ -606,10 +599,9 @@ console.log('Celular 390×844, ?lang=es, menos movimiento');
     if (d > 0) throw new Error(`desborda ${d} px`);
   });
   await page.context().close();
-}
+});
 
-console.log('Celular 320×640, ?lang=es, reflujo y texto espaciado (WCAG 1.4.10 y 1.4.12)');
-{
+escenario('Celular 320×640, ?lang=es, reflujo y texto espaciado (WCAG 1.4.10 y 1.4.12)', async (abrir) => {
   const page = await abrir({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   await step(page, '320 px: carga y no desborda', async () => {
     await page.goto(`${base}/?lang=es`);
@@ -628,10 +620,9 @@ console.log('Celular 320×640, ?lang=es, reflujo y texto espaciado (WCAG 1.4.10 
     if (cortados.length) throw new Error(cortados.join(' · '));
   });
   await page.context().close();
-}
+});
 
-console.log('Celular 390×844, sin JavaScript');
-{
+escenario('Celular 390×844, sin JavaScript', async (abrir) => {
   // Quien no corre JS (un lector, un rastreador, un navegador endurecido) recibe la página entera.
   // page.evaluate sí corre con javaScriptEnabled: false: sólo se apagan los scripts de la página.
   const page = await abrir({ ...celular, javaScriptEnabled: false });
@@ -667,10 +658,9 @@ console.log('Celular 390×844, sin JavaScript');
     if (r.muertos.length) throw new Error(`controles que no hacen nada sin JavaScript: ${r.muertos.join(' · ')}`);
   });
   await page.context().close();
-}
+});
 
-console.log('Celular 390×844, una ruta que no existe');
-{
+escenario('Celular 390×844, una ruta que no existe', async (abrir) => {
   const page = await abrir({ ...celular, locale: 'es-CL' });
   await step(page, '404: la ruta /no/existe/ muestra la página propia', async () => {
     const antes = page.errors.length;
@@ -706,10 +696,9 @@ console.log('Celular 390×844, una ruta que no existe');
     if (malos.length) throw new Error(malos.join(' · '));
   });
   await page.context().close();
-}
+});
 
-console.log('Escritorio 1280×800, impresión');
-{
+escenario('Escritorio 1280×800, impresión', async (abrir) => {
   const page = await abrir({ ...escritorio, reducedMotion: 'reduce' });
   await step(page, 'impresión: PDF A4 de pocas hojas y liviano', async () => {
     await page.goto(`${base}/?lang=es`);
@@ -746,10 +735,9 @@ console.log('Escritorio 1280×800, impresión');
     if (await page.locator('#preguntas details[open]').count()) throw new Error('después de imprimir las preguntas siguen abiertas');
   });
   await page.context().close();
-}
+});
 
-console.log('Escritorio sin ?lang, locale es-CL');
-{
+escenario('Escritorio sin ?lang, locale es-CL', async (abrir) => {
   const page = await abrir({ ...escritorio, locale: 'es-CL' });
   await step(page, 'escritorio es-CL: arranca en español', async () => {
     await page.goto(`${base}/`);
@@ -758,10 +746,9 @@ console.log('Escritorio sin ?lang, locale es-CL');
     if (lang !== 'es') throw new Error(`html[lang] = ${lang}`);
   });
   await page.context().close();
-}
+});
 
-console.log('Línea base: celular 390×844, ?lang=es, menos movimiento');
-{
+escenario('Línea base: celular 390×844, ?lang=es, menos movimiento', async (abrir) => {
   const RUTA_BASE = join(raiz, 'docs', 'linea_base.json');
   const page = await abrir({ ...celular, reducedMotion: 'reduce' });
   const cuerpos = new Map();   // url → promesa del tamaño (una vez por recurso)
@@ -795,7 +782,7 @@ console.log('Línea base: celular 390×844, ?lang=es, menos movimiento');
       const peores = previa ? Object.entries(medido).filter(([k, v]) => typeof previa[k] === 'number' && v > previa[k]).map(([k, v]) => `${k} ${previa[k]} → ${v}`) : [];
       if (peores.length && !args.includes('--forzar')) throw new Error(`no reescribo docs/linea_base.json: empeora ${peores.join(', ')} (con --forzar, y el motivo en la bitácora)`);
       writeFileSync(RUTA_BASE, JSON.stringify({ medido_en: new Date().toISOString().slice(0, 10), escenario: 'celular 390×844, es, menos movimiento', ...medido }, null, 2) + '\n');
-      console.log(`    escrito docs/linea_base.json: ${JSON.stringify(medido)}`);
+      page.anotar(`    escrito docs/linea_base.json: ${JSON.stringify(medido)}`);
       return;
     }
     if (!previa) throw new Error('falta docs/linea_base.json: node tools/smoke.mjs --medir');
@@ -808,11 +795,51 @@ console.log('Línea base: celular 390×844, ?lang=es, menos movimiento');
       if (v > tope) peor.push(`${k} ${v} (base ${b[k]}${tolerancia[k] ? `, tope ${Math.round(tope * 1000) / 1000}` : ''})`);
       else if (v < b[k]) mejor.push(`${k} ${b[k]} → ${v}`);
     }
-    if (mejor.length) console.log(`    AVISO mejoró (${mejor.join(', ')}): fijarlo con node tools/smoke.mjs --medir`);
+    if (mejor.length) page.anotar(`    AVISO mejoró (${mejor.join(', ')}): fijarlo con node tools/smoke.mjs --medir`);
     if (peor.length) throw new Error(`empeoró: ${peor.join(' · ')}`);
   });
   await page.context().close();
+});
+
+/* ---------- Correr ---------- */
+
+// Todos a la vez, cada uno en su contexto y con su informe aparte: se imprimen enteros y en orden.
+// Los turnos libres no pasan de los núcleos: con más, las animaciones llegan tarde y un paso falla
+// por la máquina y no por la página.
+const elegidos = solo ? escenarios.filter((e) => e.titulo.toLowerCase().includes(solo.toLowerCase())) : escenarios;
+if (!elegidos.length) {
+  console.error(`Ningún escenario se llama «${solo}». Hay: ${escenarios.map((e) => e.titulo).join(' · ')}`);
+  process.exit(2);
 }
+const server = await serve();
+base = `http://127.0.0.1:${server.address().port}`;
+const { chromium } = await loadPlaywright();
+const { executablePath, probadas } = elegirChromium();
+try {
+  browser = await chromium.launch({ executablePath });
+} catch (e) {
+  console.error(`Falta Chromium: ${e.message.split('\n')[0]} (probé: ${probadas.join(', ')})`);
+  server.close();
+  process.exit(2);
+}
+const informes = elegidos.map(() => null);
+let proximo = 0, impresos = 0;
+async function turno() {
+  while (proximo < elegidos.length) {
+    const k = proximo++;
+    const lineas = [elegidos[k].titulo];
+    const anotar = (l) => lineas.push(l);
+    try {
+      await elegidos[k].fn((opciones) => abrir(opciones, anotar));
+    } catch (e) {
+      fallos++;
+      anotar(`  ✗ el escenario se cortó: ${e.message.split('\n')[0]}`);
+    }
+    informes[k] = lineas;
+    while (informes[impresos]) console.log(informes[impresos++].join('\n'));
+  }
+}
+await Promise.all(Array.from({ length: Math.max(1, Math.min(4, availableParallelism())) }, turno));
 
 await browser.close();
 server.close();
