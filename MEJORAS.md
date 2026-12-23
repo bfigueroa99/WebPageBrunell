@@ -117,9 +117,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 23. ~~**El titular pinta antes (LCP < 2,5 s)**~~ hecho en #24 · Rendimiento y privacidad.
 24. ~~**CSP sin estilos en línea**~~ hecho en #28 · Rendimiento y privacidad.
 25. ~~**Controles de 44 px en el celular**~~ hecho en #30 · Accesibilidad.
-26. **Qué significa cada incidente, en el celular** · Contenido. Bajo 900 px `.itab__desc` es
-    `display: none`: «Una persona cae y no se levanta» no se lee en ningún lado. Mostrar la del
-    incidente elegido bajo las pestañas. Comprobar: paso del smoke. Evidencia: `styles.css`.
+26. ~~**Qué significa cada incidente, en el celular**~~ hecho en #32 · Contenido.
 27. **Cada pregunta con su enlace** · Descubribilidad. Un `id` por pregunta y, al llegar con ese ancla,
     la pregunta abierta. Comprobar: el smoke entra por `#pregunta-internet`. Evidencia: hoy sólo
     existe `#preguntas`.
@@ -246,21 +244,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 26 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 27 · CALIDAD · Calidad
-
-- **Miles:** «1741» pasa a «1.741» en español y «1,741» en inglés, en el contador y en «Más de 1.740».
-  `runCounter` lo escribe según el idioma y lo rehace al cambiarlo; `producto.mjs --aplicar` y `--check`
-  usan el mismo formato.
-- **Impresión:** quien imprimía sin haber bajado sacaba «0 %» y «0» en las cifras. `beforeprint` las pone
-  en su valor.
-- **Pruebas:** el smoke cambia de idioma y mira el separador, e imprime sin bajar; las dos fallan sin el
-  cambio.
-- Skill de turno: `on-page-seo` (encabezados, título y descripción revisados: sin saltos de nivel ni nada que corregir).
-- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
-- PR: #23
-- **Siguiente:** iteración 28, EXPANSIÓN: primer pendiente de la hoja de otro eje.
+Las iteraciones 1 a 27 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 28 · EXPANSION · Rendimiento y privacidad
 
@@ -368,3 +352,15 @@ Las iteraciones 1 a 26 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #31
 - **Siguiente:** 36 EXPANSIÓN, primer pendiente de la Hoja.
+
+### 2026-12-23 · Iteración 36 · EXPANSION · Contenido
+
+- **Bajo las pestañas** se lee qué es el incidente elegido, en los dos idiomas; hasta ahora sólo en escritorio.
+  Es además la descripción de la escena para el lector de pantalla (`aria-describedby`).
+- **Error corregido:** el pase automático usaba `scrollIntoView`, y si las pestañas ya habían quedado arriba
+  se llevaba la página de vuelta mientras alguien miraba la escena. Ahora se desplaza sólo la fila.
+- **Prueba:** el smoke elige tres incidentes y comprueba texto, pestaña entera y que la página no se mueva.
+- Skill de turno: `click-path-audit` (seguir lo que hace cada pestaña mostró que `scrollIntoView` también movía la página).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #32
+- **Siguiente:** 37 FIDELIDAD, con `producto --diff`.

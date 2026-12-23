@@ -796,6 +796,8 @@ main, .footer { transition: opacity 0.2s ease; }
 .itab__bar { position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; overflow: hidden; }
 .itab__bar i { display: block; height: 100%; background: var(--signal); transform-origin: left; transform: scaleX(0); }
 
+.incidents__desc { display: none; }
+
 .incidents__screen {
   position: relative;
   aspect-ratio: 16 / 10;
@@ -1253,6 +1255,7 @@ main, .footer { transition: opacity 0.2s ease; }
   .itab__num { padding: 0; }
   .itab__name { font-size: 16px; }
   .itab__desc, .itab__bar { display: none; }
+  .incidents__desc { display: block; margin-top: 14px; min-height: 2lh; color: var(--fg-2); text-wrap: pretty; }
   .incidents__screen { aspect-ratio: 4 / 3; }
 
   .privacy__grid { grid-template-columns: 1fr; }
@@ -1334,7 +1337,7 @@ main, .footer { transition: opacity 0.2s ease; }
     animation: none !important;
     transition: none !important;
   }
-  [aria-hidden="true"], canvas, .header, .accesos, .skip-link, .hero__media, .dash, .dtabs, .incidents__screen,
+  [aria-hidden="true"], canvas, .header, .accesos, .skip-link, .hero__media, .dash, .dtabs, .incidents__screen, .incidents__desc,
   .footer__nav, .footer__brand, .pausa, .btn, .card__visual { display: none !important; }
   .card { min-height: 0 !important; grid-row: auto !important; }
 

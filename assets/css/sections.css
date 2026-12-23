@@ -645,7 +645,7 @@
   html:not(.js) .incidents__tabs { display: grid; }
   html:not(.js) .itab { flex: auto; grid-template-columns: auto 1fr; border-radius: 18px; color: var(--fg); pointer-events: none; }
   html:not(.js) .itab__desc { display: block; max-height: none; opacity: 1; overflow: visible; }
-  html:not(.js) .itab__bar { display: none; }
+  html:not(.js) :is(.itab__bar, .incidents__desc) { display: none; }
   html:not(.js) .mini-bars i { transform: none; }
 }
 @media screen and (max-width: 900px) {
