@@ -125,12 +125,14 @@ function revisarLocal(archivo, lineaN, valor, baseDir, donde) {
     tiene publicados (precios, ofertas, notas, reseñas): la página no inventa. */
 const CLAVES_LD_PROHIBIDAS = ['offers', 'price', 'priceCurrency', 'aggregateRating', 'review'];
 const jsonLdPorArchivo = new Map();
+const fichaPorArchivo = new Map();
 function revisarJsonLd(archivo, lineaN, texto) {
   jsonLdPorArchivo.set(archivo, (jsonLdPorArchivo.get(archivo) || 0) + 1);
   let datos;
   try { datos = JSON.parse(texto); } catch (e) { return falla(archivo, lineaN, `JSON-LD que no es JSON (${e.message})`); }
   if (!/^https?:\/\/schema\.org\/?$/.test(datos['@context'] || '')) falla(archivo, lineaN, 'JSON-LD sin "@context": "https://schema.org"');
   if (!datos['@type']) falla(archivo, lineaN, 'JSON-LD sin "@type"');
+  if (datos.name) fichaPorArchivo.set(archivo, { datos, linea: lineaN });
   const prohibidas = [];
   const recorrer = (v) => {
     if (Array.isArray(v)) return v.forEach(recorrer);
@@ -166,6 +168,14 @@ function revisarInicio404() {
   if (!url) return;   // ya lo dice revisarOpenGraph
   const ruta = new URL(url).pathname;
   for (const i of iniciosPor404) if (i.href !== ruta) falla(i.archivo, i.linea, `el enlace al inicio es "${i.href}" y sin JavaScript tiene que ser "${ruta}", la ruta de og:url`);
+}
+/** La ficha repite la dirección, la imagen y la descripción de las metas: si una cambia, cambian las dos. */
+function revisarFicha(archivo) {
+  const ficha = fichaPorArchivo.get(archivo), metas = metasPorArchivo.get(archivo) || new Map();
+  if (!ficha) return;
+  for (const [campo, meta] of [['url', 'og:url'], ['image', 'og:image'], ['description', 'description']]) {
+    if (ficha.datos[campo] !== metas.get(meta)?.content) falla(archivo, ficha.linea, `JSON-LD: "${campo}" distinto de <meta ${meta}> (${ficha.datos[campo] || 'falta'})`);
+  }
 }
 function revisarOpenGraph(archivo) {
   const metas = metasPorArchivo.get(archivo) || new Map();
@@ -347,6 +357,7 @@ function revisarHtml(ruta) {
 for (const h of htmls) revisarHtml(h);
 if (htmls.some((h) => rel(h) === 'index.html') && !jsonLdPorArchivo.get('index.html')) falla('index.html', 1, 'sin <script type="application/ld+json"> (datos estructurados)');
 if (htmls.some((h) => rel(h) === 'index.html')) revisarOpenGraph('index.html');
+revisarFicha('index.html');
 revisarInicio404();
 
 /* ---------- 3b. Hosts externos en el CSS ---------- */
