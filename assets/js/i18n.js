@@ -317,6 +317,8 @@ window.BrunellI18n = {
     'faq7.q': 'What language is it in?',
     'faq7.a': 'Spanish and English. Switch with one click, without losing what you’re looking at.',
 
+    'invita.dash': 'This is sample data. In a demo you see your own cameras’ data.',
+    'invita.faq': 'Can’t find your question? Let’s go over it together in a demo.',
     'cta.title': 'See what your cameras<br>aren’t telling you.',
     'cta.button': 'Request a demo',
     'cta.subject': 'I’d like to learn more about Brunell',

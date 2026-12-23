@@ -130,9 +130,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 36. ~~**¿Cuánto tiempo se guardan los videos?**~~ hecho en #52 · Contenido.
 37. ~~**Dibuja tu propia zona**~~ hecho en #56 · Contenido.
 38. ~~**Las escenas gastan sólo lo que se ve**~~ hecho en #54 · Rendimiento y privacidad.
-39. **La demo a mano a mitad de camino** · Conversión. Tras los dashboards y tras las preguntas, el mismo
-    botón de demo con una línea de contexto. Comprobar: smoke. Evidencia: en escritorio, entre la
-    portada y el final sólo está el de la cabecera.
+39. ~~**La demo a mano a mitad de camino**~~ hecho en #58 · Conversión.
 40. **¿Cada persona elige qué avisos recibe?** · Contenido. Pregunta nueva: por tipo, cámara, días y
     horas. Evidencia: `src/core/preferencias_aviso.py` (`MARKET-86`).
 41. **La vista previa del enlace en inglés** · Idiomas. `og:locale:alternate` y una segunda imagen
@@ -259,20 +257,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 52 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 53 · FIDELIDAD · Fidelidad
-
-- **Producto sin commits nuevos** desde la 49 (`e1d7f97b6a23`): se releyeron los títulos, que nadie contrastaba.
-- **«Cada imagen, analizada al instante» no era cierto:** Brunell salta cuadros si no hay movimiento, si el equipo
-  va cargado o si nadie mira esa cámara (`motion_gate_enabled`, `frame_skip`, `viewer_idle_frame_skip`). Ahora
-  dice «Entiende lo que pasa, en tiempo real», como el README.
-- **Guarda:** `producto --check` pide para cada título la afirmación que lo respalda (`titulos`) y rechaza «cada
-  imagen» y «every frame». Cierra el pendiente de Calidad sobre los títulos sin fuente.
-- Skill de turno: `accessibility` (los niveles h2 y h3 de cada sección siguen en orden tras el cambio).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #49
-- **Siguiente:** 54 EXPANSIÓN.
+Las iteraciones 1 a 53 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 54 · EXPANSION · Accesibilidad
 
@@ -379,3 +364,16 @@ Las iteraciones 1 a 52 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #57
 - **Siguiente:** 62 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 62 · EXPANSION · Conversión
+
+- **Dos invitaciones con el mismo botón de la portada:** tras los dashboards («Estos datos son de ejemplo. En una demo
+  ves los de tus propias cámaras») y tras las preguntas («¿Tu pregunta no está aquí? La vemos juntos en una demo»).
+- **Cada una responde a lo que se acaba de ver;** ninguna promete plazos ni precios.
+- **Llevan a `#contacto`,** no a otro `mailto:`: el destinatario sigue pendiente de Benjamin (#6) y vive en un solo
+  lugar.
+- **Prueba:** el smoke toca los dos botones y espera llegar al contacto.
+- Skill de turno: `plain-language` (cada línea dice qué gana quien pide la demo, en una frase corta y sin urgencia inventada).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #58
+- **Siguiente:** 63 CALIDAD.

@@ -550,6 +550,18 @@ escenario('Escritorio 1280×800, ?lang=es', async (abrir) => {
         .catch(async () => { throw new Error(`en #${id} marca «${await page.locator('.nav a[aria-current]').allTextContents()}»`); });
     }
   });
+  await step(page, 'la demo está a mano tras los dashboards y tras las preguntas, y lleva al contacto', async () => {
+    const n = await page.locator('.invita .btn').count();
+    if (n !== 2) throw new Error(`hay ${n} invitaciones, no 2`);
+    for (const id of ['dashboards', 'preguntas']) {
+      await page.evaluate(() => { history.replaceState(null, '', location.pathname + location.search); });
+      const boton = page.locator(`#${id} .invita .btn`);
+      await boton.scrollIntoViewIfNeeded();
+      await boton.click();
+      await page.waitForFunction(() => { const r = document.querySelector('#contacto').getBoundingClientRect(); return location.hash === '#contacto' && r.top < innerHeight / 2 && r.bottom > 0; }, null, { timeout: 6000 })
+        .catch(() => { throw new Error(`el botón de #${id} no llega al contacto`); });
+    }
+  });
   await page.context().close();
 });
 
