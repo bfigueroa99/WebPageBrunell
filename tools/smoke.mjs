@@ -485,8 +485,8 @@ escenario('Escritorio 1280×800, ?lang=es', async (abrir) => {
   });
   const correo = () => page.evaluate(() => {
     const a = document.querySelector('[data-i18n-body]'), u = new URL(a.href);
-    const l = document.documentElement.lang, d = window.BrunellI18n[l];
-    return { html: a.getAttribute('href'), asunto: u.searchParams.get('subject') === d['cta.subject'], mensaje: u.searchParams.get('body') === d['cta.body'].replace(/\n/g, '\r\n'), largo: a.href.length };
+    const d = document.documentElement.lang === 'en' ? window.BrunellI18n.en : { 'cta.subject': 'Quiero conocer Brunell', 'cta.body': null };
+    return { html: a.getAttribute('href'), asunto: u.searchParams.get('subject') === d['cta.subject'], mensaje: d['cta.body'] === null || u.searchParams.get('body') === d['cta.body'].replace(/\n/g, '\r\n'), largo: a.href.length };
   });
   const correoBien = async (l) => {
     const r = await correo();
@@ -496,14 +496,17 @@ escenario('Escritorio 1280×800, ?lang=es', async (abrir) => {
   const correoOriginal = (/href="(mailto:[^"]+)"/.exec(readFileSync(join(raiz, 'index.html'), 'utf8')) || [])[1]?.replaceAll('&amp;', '&');
   await step(page, 'escritorio es: el correo de la demo ya viene escrito, igual sin JavaScript', async () => {
     await correoBien('español');
-    if (decodeURIComponent((await correo()).html) !== decodeURIComponent(correoOriginal)) throw new Error('el mensaje de index.html no es el de i18n.js');
+    if (decodeURIComponent((await correo()).html) !== decodeURIComponent(correoOriginal)) throw new Error('el mensaje en español no es el de index.html');
+  });
+  await step(page, 'escritorio es: el inglés no se baja hasta que alguien lo elige', async () => {
+    if (await page.evaluate(() => performance.getEntriesByType('resource').some((r) => r.name.endsWith('i18n.js')))) throw new Error('i18n.js se pidió con la página en español');
   });
   await step(page, 'escritorio es: cambio a inglés', async () => {
     await page.locator('.header .lang [data-lang="en"]').click();
     await page.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 5000 });
     const r = await page.evaluate(() => ({
       title: document.title,
-      esperado: window.BrunellI18n.en['meta.title'],
+      esperado: window.BrunellI18n?.en['meta.title'],
       url: location.href,
       guardado: (() => { try { return localStorage.getItem('bn-lang'); } catch { return null; } })(),
       href: document.querySelector('[data-i18n-subject]')?.getAttribute('href') || '',
@@ -734,6 +737,23 @@ for (const javaScriptEnabled of [true, false]) {
     await page.context().close();
   });
 }
+
+escenario('Celular 390×844, en inglés pero sin i18n.js', async (abrir) => {
+  const page = await abrir(celular);
+  await step(page, 'sin i18n.js: queda en español, a la vista, y se puede volver a pedir el inglés', async () => {
+    let cortado = true;
+    await page.route('**/i18n.js', (r) => (cortado ? r.abort() : r.continue()));
+    await page.goto(`${base}/?lang=en`);
+    await page.waitForFunction(() => document.documentElement.lang === 'es' && !document.documentElement.classList.contains('i18n-pending'), null, { timeout: 4000 });
+    if (!(await page.locator('#cta-title').textContent()).includes('Mira')) throw new Error('el texto no quedó en español');
+    await esperaIntro(page);
+    cortado = false;
+    await page.locator('.header .lang [data-lang="en"]').click();
+    await page.waitForFunction(() => document.documentElement.lang === 'en' && document.querySelector('#cta-title').textContent.includes('See'), null, { timeout: 4000 });
+    for (let i = page.errors.length - 1; i >= 0; i--) if (/ERR_FAILED/.test(page.errors[i])) page.errors.splice(i, 1);
+  });
+  await page.context().close();
+});
 
 escenario('Portada en ventanas bajas', async (abrir) => {
   const page = await abrir({ viewport: { width: 1280, height: 640 } });

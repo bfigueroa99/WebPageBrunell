@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Política de contenido: sólo lo propio y el script de idioma de abajo (por su
        hash). tools/check.mjs recalcula los hashes y falla si el script cambia sin actualizarlos. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ab1F30V/s5DImPKHYgynBDjD3ehoyuhJAHPAUEwo5Oc='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FclDlRuTvTtOEHzOsSqrmr5kfj3+UphnW15liZPb3+k='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Brunell — Cámaras que entienden lo que ven</title>
   <meta name="description" content="Brunell convierte las cámaras que ya tienes en un sistema que detecta, entiende y te avisa cuando algo importa. Todo ocurre en tu propio lugar, sin enviar imágenes a la nube.">
   <meta name="theme-color" content="#161616">
@@ -75,6 +75,11 @@
       if (l !== 'es') {
         d.classList.add('i18n-pending');
         setTimeout(function () { d.classList.remove('i18n-pending'); }, 3000);
+        // El inglés se baja sólo aquí, o cuando alguien lo elige (main.js): quien lee en español no lo paga.
+        var s = document.createElement('script');
+        s.src = 'assets/js/i18n.js';
+        s.onerror = function () { s.remove(); };
+        document.head.appendChild(s);
       }
       // Si main.js no llega o se corta a medias, la página queda como sin JavaScript: entera.
       addEventListener('load', function () {
@@ -770,7 +775,6 @@
     <p class="footer__legal">© <span data-year>2026</span> <span data-i18n="footer.legal">Brunell. Vigilancia inteligente, local y privada.</span></p>
   </footer>
 
-  <script src="assets/js/i18n.js" defer></script>
   <script src="assets/js/scene.js" defer></script>
   <script src="assets/js/main.js" defer></script>
 </body>

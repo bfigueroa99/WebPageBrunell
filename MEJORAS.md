@@ -122,9 +122,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 28. ~~**Colores forzados (alto contraste de Windows)**~~ hecho en #36 · Accesibilidad.
 29. ~~**Ficha de datos estructurados al día**~~ hecho en #38 · Descubribilidad.
 30. ~~**El correo de la demo ya viene escrito**~~ hecho en #40 · Conversión.
-31. **El inglés se baja sólo cuando hace falta** · Rendimiento y privacidad. `i18n.js` (15 KB) se pide
-    también a quien lee en español. Comprobar: el smoke cuenta peticiones con `?lang=es`. Evidencia:
-    `<script defer>` fijo en `index.html`.
+31. ~~**El inglés se baja sólo cuando hace falta**~~ hecho en #42 · Rendimiento y privacidad.
 32. **Texto al 200 %** · Accesibilidad. WCAG 1.4.4: con la letra del navegador al doble nada se corta.
     Comprobar: paso del smoke. Evidencia: los tamaños van en `px`, que ignoran esa preferencia.
 33. **¿Se conecta con otros sistemas?** · Contenido. Pregunta nueva. Evidencia: fila «100% local /
@@ -250,21 +248,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 36 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 37 · FIDELIDAD · Fidelidad
-
-- `producto --diff`: sin cambios desde la iteración 33. Se revisó «En el horizonte», que ninguna guarda miraba,
-  contra el backlog de origin/dev (`docs/PRODUCT_LOOP.md` y la tabla de mercado del plan).
-- **«Búsqueda con tus propias palabras» ya existe** (`MARKET-1`, `src/web/routes/search.py`, cuadro en la
-  vista Seguimiento). Salió del horizonte y la tarjeta «Cuánto se queda cada uno» la dice, con su ejemplo.
-- Siguen abiertos y se quedan: patentes (`MARKET-5`), video más fluido (`MARKET-26`), sonido (`MARKET-9`),
-  fuego y humo (`MARKET-63`) y color de vehículos (`MARKET-59`): les falta calibrar con casos reales.
-- **Guarda nueva:** `--medir` anota si cada ítem sigue abierto y `--check` falla cuando uno cierra.
-- Skill de turno: `content-translation` (se adapta el ejemplo, no se traduce palabra por palabra: «person in a red jacket», con las comillas de cada idioma).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #33
-- **Siguiente:** 38 EXPANSIÓN, primer pendiente de la Hoja.
+Las iteraciones 1 a 37 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 38 · EXPANSION · Descubribilidad
 
@@ -372,3 +356,16 @@ Las iteraciones 1 a 36 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #41
 - **Siguiente:** 46 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 46 · EXPANSION · Rendimiento y privacidad
+
+- **Quien lee en español ya no baja `i18n.js`:** una petición y 16 KB menos. En inglés, el script del `<head>`
+  lo pide apenas se sabe el idioma; y si alguien cambia a inglés a media página, se baja en ese momento.
+- **Si no llega, la página queda en español** y `lang` lo dice; tocar «EN» lo vuelve a intentar.
+- El asunto y el mensaje del correo en español salen del propio HTML, sin copia en `i18n.js`.
+- **Prueba:** el smoke mira que en español no se pida, y un escenario nuevo corta `i18n.js` y lo repone. La
+  línea base baja a lo medido.
+- Skill de turno: `schema-markup` (la ficha sigue en español con `inLanguage` de los dos: el cambio no la toca).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #42
+- **Siguiente:** 47 CALIDAD.
