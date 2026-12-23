@@ -115,6 +115,8 @@ const escenario = (titulo, fn) => escenarios.push({ titulo, fn });
 async function abrir(contextOptions = {}, anotar = console.log) {
   const context = await browser.newContext({ reducedMotion: 'no-preference', ...contextOptions });
   const page = await context.newPage();
+  /** Lo que un [data-count] tiene que mostrar al terminar, con los miles de cada idioma. */
+  await page.addInitScript(() => { window.cifraFinal = (el) => Number(el.dataset.count).toLocaleString(document.documentElement.lang === 'en' ? 'en-US' : 'es-CL', { useGrouping: 'always' }) + (el.dataset.suffix || ''); });
   page.setDefaultTimeout(10000);
   page.errors = [];
   page.anotar = anotar;
@@ -151,7 +153,7 @@ const esperaIntro = async (page) => {
 // En la emulación de celular, innerWidth crece con el contenido; clientWidth es el ancho real de la pantalla.
 const desborde = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const contadoresListos = (page, sel = '[data-count]') => page.waitForFunction(
-  (s) => Array.from(document.querySelectorAll(s)).every((el) => el.textContent === el.dataset.count + (el.dataset.suffix || '')),
+  (s) => Array.from(document.querySelectorAll(s)).every((el) => el.textContent === window.cifraFinal(el)),
   sel, { timeout: 5000 });
 /** Contraste WCAG más bajo entre los elementos de `sel` (o `null` si no hay): mezcla el color del
     texto con el primer fondo opaco hacia arriba, o con el de body. */
@@ -487,6 +489,14 @@ escenario('Escritorio 1280×800, ?lang=es', async (abrir) => {
     await centrar(page, '#roadmap .roadmap__summary');
     await contadoresListos(page);
   });
+  await step(page, 'escritorio: los miles se escriben como en cada idioma, también al cambiarlo', async () => {
+    for (const [lang, re] of [['en', /^\d,\d{3}$/], ['es', /^\d\.\d{3}$/]]) {
+      await page.evaluate((l) => document.querySelector(`.lang [data-lang="${l}"]`).click(), lang);
+      await page.waitForFunction((l) => document.documentElement.lang === l, lang, { timeout: 5000 });
+      const v = (await page.locator('[data-cifra="backlog.cerrados"][data-count]').textContent()).trim();
+      if (!re.test(v)) throw new Error(`en ${lang} dice «${v}»`);
+    }
+  });
   await page.context().close();
 });
 
@@ -571,7 +581,7 @@ escenario('Celular 390×844, ?lang=es, menos movimiento', async (abrir) => {
     const r = await page.evaluate(() => ({
       intro: document.querySelectorAll('.intro').length,
       done: document.documentElement.classList.contains('intro-done'),
-      pendientes: Array.from(document.querySelectorAll('[data-count]')).filter((el) => el.textContent !== el.dataset.count + (el.dataset.suffix || '')).map((el) => el.textContent),
+      pendientes: Array.from(document.querySelectorAll('[data-count]')).filter((el) => el.textContent !== window.cifraFinal(el)).map((el) => el.textContent),
     }));
     if (r.intro) throw new Error('la intro sigue en el DOM');
     if (!r.done) throw new Error('html no tiene intro-done al cargar');
@@ -650,7 +660,7 @@ escenario('Celular 390×844, sin JavaScript', async (abrir) => {
       }
       return {
         ocultos,
-        cifras: [...document.querySelectorAll('[data-count]')].filter((e) => e.textContent !== e.dataset.count + (e.dataset.suffix || '')).map((e) => e.textContent),
+        cifras: [...document.querySelectorAll('[data-count]')].filter((e) => e.textContent !== Number(e.dataset.count).toLocaleString('es-CL', { useGrouping: 'always' }) + (e.dataset.suffix || '')).map((e) => e.textContent),
         tapado: [...document.querySelectorAll('.intro, .cursor')].filter((e) => getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && Number(getComputedStyle(e).opacity) > 0).map((e) => e.className),
         demo: document.querySelector('#contacto .btn').getBoundingClientRect().height,
         muertos: [...document.querySelectorAll('button')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).pointerEvents !== 'none').map((e) => e.getAttribute('aria-label') || e.textContent.replace(/\s+/g, ' ').trim()),
@@ -837,6 +847,15 @@ escenario('Escritorio sin ?lang, locale es-CL', async (abrir) => {
     await page.waitForLoadState('load');
     const lang = await page.evaluate(() => document.documentElement.lang);
     if (lang !== 'es') throw new Error(`html[lang] = ${lang}`);
+  });
+  await step(page, 'escritorio es-CL: impresa sin haber bajado, las cifras salen con su número', async () => {
+    const malas = await page.evaluate(() => {
+      window.dispatchEvent(new Event('beforeprint'));
+      const m = [...document.querySelectorAll('[data-count]')].filter((el) => el.textContent !== window.cifraFinal(el)).map((el) => el.textContent);
+      window.dispatchEvent(new Event('afterprint'));
+      return m;
+    });
+    if (malas.length) throw new Error(malas.join(', '));
   });
   await page.context().close();
 });
