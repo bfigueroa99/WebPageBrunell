@@ -131,9 +131,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 37. **Dibuja tu propia zona** · Contenido. En «Cómo funciona», una escena donde quien visita arrastra
     una zona y ve cuántas personas entran y salen. Con teclado y sin JavaScript queda la imagen fija.
     Evidencia: fila «Zonas» de «Qué hace».
-38. **Las escenas gastan sólo lo que se ve** · Rendimiento y privacidad. Medir el costo por cuadro en un
-    teléfono lento (CPU ×6) y bajar resolución o cadencia si pasa de 8 ms; con «Ahorro de datos» o
-    poca batería, una imagen quieta. Comprobar: medición en el smoke.
+38. ~~**Las escenas gastan sólo lo que se ve**~~ hecho en #54 · Rendimiento y privacidad.
 39. **La demo a mano a mitad de camino** · Conversión. Tras los dashboards y tras las preguntas, el mismo
     botón de demo con una línea de contexto. Comprobar: smoke. Evidencia: en escritorio, entre la
     portada y el final sólo está el de la cabecera.
@@ -261,21 +259,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 48 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 49 · FIDELIDAD · Fidelidad
-
-- `producto --diff`: 21 commits (seguridad, zonas y cámaras cifradas); nada que la página diga distinto.
-- **«Altercado» pasa a «Posible altercado»**, que es como lo llama la app en los dos idiomas: es una señal para
-  mirar, no una certeza. Cambian la pestaña, su descripción, el tercer paso, la escena y la ficha.
-- **Guarda nueva:** 17 nombres que la página comparte con la app (incidentes, reportes, vistas) se comparan, en
-  es y en, con `static/js/i18n.js` de `origin/dev` (`nombres` en `docs/afirmaciones.json`). Los que la página
-  cambia a propósito («Mapa de calor» por «Calor») están anotados ahí.
-- La app ya tiene 11 tipos de reporte y la página muestra 6, sin decir que son todos: va a la hoja de ruta.
-- Skill de turno: `frontend-design` (el texto también es diseño: una cosa se llama igual en la página y en el producto).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #45
-- **Siguiente:** 50 EXPANSIÓN.
+Las iteraciones 1 a 49 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 50 · EXPANSION · Contenido
 
@@ -378,3 +362,18 @@ Las iteraciones 1 a 48 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #53
 - **Siguiente:** 58 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 58 · EXPANSION · Rendimiento y privacidad
+
+- **Calidad según el equipo:** si dibujar un cuadro cuesta más de 8 ms de media, las escenas bajan a 1× y, si no
+  alcanza, a 15 cuadros por segundo. No vuelven a subir. (Lo que no se ve ya no se dibuja desde la 51.)
+- **Medido con la CPU ×6:** la portada cuesta 6 ms por cuadro y «Cómo funciona», con cuatro
+  cámaras, 8,4: es la única que pasa del tope y ahí baja.
+  Con la CPU normal, 1 a 1,6 ms y no baja nada.
+- **«Ahorro de datos» parte quieta,** con el botón de siempre para ponerla en marcha y recordarlo. La batería no se
+  consulta: sólo Chromium la expone y sirve para seguir a la gente.
+- **Prueba:** el smoke usa un reloj de mentira, porque el de una máquina compartida mide a los vecinos.
+- Skill de turno: `accessibility-engineering` (el ahorro de datos usa el botón de pausa que ya existe, así la persona siempre puede cambiarlo).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #54
+- **Siguiente:** 59 CALIDAD.

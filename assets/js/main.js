@@ -590,7 +590,10 @@
   if (year) year.textContent = String(new Date().getFullYear());
 
   if (!reduce) {
-    try { if (localStorage.getItem('bn-quieto') === '1') pausar(true, false); } catch (e) { /* sin almacenamiento */ }
+    // Con «Ahorro de datos» la página parte quieta; quien quiera movimiento lo pide con el mismo botón.
+    let guardado = null;
+    try { guardado = localStorage.getItem('bn-quieto'); } catch (e) { /* sin almacenamiento */ }
+    if (guardado === '1' || (guardado !== '0' && navigator.connection && navigator.connection.saveData)) pausar(true, false);
   }
 
   /* ---------- Luz que sigue al puntero en las tarjetas ---------- */

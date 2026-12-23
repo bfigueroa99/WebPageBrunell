@@ -337,12 +337,34 @@
     requestAnimationFrame(loop);
   }
 
+  /* Un equipo que no da abasto baja la calidad de las escenas en vez de trabar la página: si dibujar un
+     cuadro cuesta más de TOPE_MS de media, primero cae la resolución a 1× y, si no alcanza, la cadencia a
+     15 cuadros por segundo. No vuelve a subir: iría y vendría. */
+  const TOPE_MS = 8, MUESTRAS = 24;
+  let nivel = 0, cuadros = 0, gastado = 0;
+  function medir(ms) {
+    if (nivel === 2) return;
+    gastado += ms;
+    if (++cuadros < MUESTRAS) return;
+    const media = gastado / cuadros;
+    cuadros = gastado = 0;
+    if (media <= TOPE_MS) return;
+    nivel++;
+    for (const s of scenes) {
+      s.o.maxDpr = 1;
+      if (nivel === 2) s.o.fps = Math.min(s.o.fps, 15);
+      s.resize();
+    }
+  }
+
   function loop(now) {
     if (reduceMotion) { running = false; return; }
-    let any = false;
+    let any = false, dibujos = 0;
+    const antes = performance.now();
     for (const s of scenes) {
-      if (s.visible && !document.hidden) { any = true; s.tick(now); } else { s.last = 0; }
+      if (s.visible && !document.hidden) { any = true; if (s.tick(now)) dibujos++; } else { s.last = 0; }
     }
+    if (dibujos) medir(performance.now() - antes);
     if (any && !reduceMotion) requestAnimationFrame(loop); else running = false;
   }
   document.addEventListener('visibilitychange', kick);
@@ -796,6 +818,7 @@
       this.last = now;
       this.update(Math.min(el / 1000, 0.1));
       this.draw();
+      return true;
     }
 
     /* ---------- dibujo ---------- */
@@ -1101,6 +1124,7 @@
   global.BrunellScene = {
     create: (canvas, opts) => new Scene(canvas, opts),
     scripts: SCRIPTS,
+    nivel: () => nivel,   // 0 completa · 1 a 1× · 2 además a 15 cuadros por segundo
     // Detiene todas las escenas (la de incidentes, en su cuadro representativo) o las sigue.
     setPaused(p) {
       if (reduceMotion === !!p) return;
