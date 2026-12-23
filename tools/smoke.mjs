@@ -651,8 +651,8 @@ escenario('Celular 390×844, sin JavaScript', async (abrir) => {
       while (w.nextNode()) {
         const el = w.currentNode.parentElement;
         const texto = w.currentNode.textContent.trim();
-        // La maqueta del panel (datos de ejemplo, con pestañas) y «Desliza» se van enteras.
-        if (!texto || el.closest('[aria-hidden="true"], .incidents__screen, script, style, noscript, .dash, .scroll-cue, details:not([open]) > :not(summary)')) continue;
+        // La maqueta del panel (datos de ejemplo, con pestañas), «Desliza» y el botón de pausa se van enteros.
+        if (!texto || el.closest('[aria-hidden="true"], .incidents__screen, script, style, noscript, .dash, .scroll-cue, .pausa, details:not([open]) > :not(summary)')) continue;
         const caja = el.getBoundingClientRect();
         let op = 1;
         for (let e = el; e; e = e.parentElement) op *= Number(getComputedStyle(e).opacity);
@@ -800,6 +800,50 @@ for (const javaScriptEnabled of [true, false]) {
     await page.context().close();
   });
 }
+
+escenario('Pausar animaciones (WCAG 2.2.2), escritorio', async (abrir) => {
+  const page = await abrir(escritorio);
+  /** Lo que se mueve solo: bucles del CSS sin pausar y escenas cuyo dibujo cambia en 400 ms. */
+  const seMueve = () => page.evaluate(async () => {
+    const foto = () => Array.from(document.querySelectorAll('canvas[data-scene]')).map((c) => c.toDataURL('image/jpeg', 0.5));
+    const hora = () => document.querySelector('[data-clock]').textContent;
+    const antes = foto(), h = hora();
+    await new Promise((ok) => setTimeout(ok, 1200));
+    const despues = foto();
+    return [
+      ...document.getAnimations().filter((a) => a.playState === 'running' && a.effect.getTiming().iterations === Infinity).map((a) => a.animationName),
+      ...antes.flatMap((f, i) => (f === despues[i] ? [] : [`escena ${i + 1}`])),
+      ...(h === hora() ? [] : ['reloj']),
+    ];
+  });
+  await page.goto(`${base}/?lang=es`);
+  await esperaIntro(page);
+  await step(page, 'pausa: el botón detiene los bucles, las escenas y el reloj', async () => {
+    const antes = await seMueve();
+    for (const x of ['marquee', 'escena 1', 'reloj']) if (!antes.includes(x)) throw new Error(`antes de pausar no se mueve ${x}: la prueba no mira nada (${antes})`);
+    await page.locator('.hero [data-pausa]').click();
+    const r = await seMueve();
+    if (r.length) throw new Error(`sigue en movimiento: ${r.join(', ')}`);
+    const marcados = await page.locator('[data-pausa][aria-pressed="true"]').count();
+    if (marcados !== 2) throw new Error(`${marcados} de los 2 botones dicen que está en pausa`);
+  });
+  await step(page, 'pausa: sigue en pausa al bajar y al volver a entrar', async () => {
+    await page.reload();
+    await page.waitForLoadState('load');
+    await page.evaluate(() => document.querySelector('#incidentes').scrollIntoView({ behavior: 'instant' }));
+    await page.waitForTimeout(300);
+    const r = await seMueve();
+    if (r.length) throw new Error(`en movimiento: ${r.join(', ')}`);
+  });
+  await step(page, 'pausa: el botón del pie las pone en marcha otra vez', async () => {
+    await page.locator('.footer [data-pausa]').click();
+    await page.evaluate(() => document.querySelector('#incidentes').scrollIntoView({ behavior: 'instant' }));
+    await page.waitForTimeout(300);
+    const r = await seMueve();
+    if (!r.includes('marquee') || !r.some((x) => x.startsWith('escena'))) throw new Error(`no volvió a moverse (${r})`);
+  });
+  await page.context().close();
+});
 
 for (const [como, opciones] of [['escritorio', escritorio], ['celular', celular]]) {
   escenario(`Carga con la intro, ${como}`, async (abrir) => {

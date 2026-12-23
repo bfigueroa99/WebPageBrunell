@@ -412,7 +412,7 @@
   inset: -7px;
   border-radius: 50%;
   border: 1px solid rgba(var(--signal-rgb), 0.6);
-  animation: ripple 2s var(--ease) infinite;
+  animation: ripple 2s var(--ease) infinite var(--mov);
 }
 .stage__status {
   justify-self: start;
@@ -552,7 +552,7 @@
   border-radius: 50%;
   background: var(--ok);
   box-shadow: 0 0 12px var(--ok);
-  animation: trail 4.5s var(--ease-io) infinite;
+  animation: trail 4.5s var(--ease-io) infinite var(--mov);
 }
 @keyframes trail { 0%, 12% { transform: translateY(0); } 38%, 50% { transform: translateY(calc(var(--step, 50px))); } 76%, 100% { transform: translateY(calc(var(--step, 50px) * 2)); } }
 .trail__stops li {
@@ -632,7 +632,7 @@
    sirve con scripts (escenas vacías, maqueta con pestañas, selector de idioma, menú). Lo mide el
    smoke con JavaScript apagado. */
 @media screen {
-  html:not(.js) :is(.intro, .progress, .cursor, .accesos, .menu-toggle, .lang, .hud, .story__counter, .story__rail, .story__stage, .incidents__screen, .dash, .card__visual--canvas) { display: none; }
+  html:not(.js) :is(.intro, .progress, .cursor, .pausa, .accesos, .menu-toggle, .lang, .hud, .story__counter, .story__rail, .story__stage, .incidents__screen, .dash, .card__visual--canvas) { display: none; }
   html:not(.js) .manifesto { height: auto; padding: clamp(80px, 12vh, 140px) 0; }
   html:not(.js) .manifesto__sticky { position: static; height: auto; }
   html:not(.js) .story__track { height: auto; }

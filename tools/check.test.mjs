@@ -82,6 +82,15 @@ test('el inicio de 404.html sirve sin JavaScript en una ruta profunda', async ()
   });
 });
 
+test('una animación en bucle que no obedece a la pausa', async () => {
+  await conCopia((dir) => {
+    editar(join(dir, 'assets/css/styles.css'), 'marquee 48s linear infinite var(--mov)', 'marquee 48s linear infinite');
+    const { rc, out } = correr(dir);
+    assert.equal(rc, 1);
+    assert.match(out, /FALLA assets\/css\/styles\.css:\d+ animación en bucle sin var\(--mov\)/);
+  });
+});
+
 test('un script de CDN es un host externo no permitido', async () => {
   await conCopia((dir) => {
     editar(join(dir, 'index.html'), '</head>', '<script src="https://cdn.example.com/x.js"></script></head>');

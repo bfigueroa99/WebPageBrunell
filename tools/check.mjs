@@ -356,6 +356,10 @@ for (const f of existsSync(dirCss) ? readdirSync(dirCss).filter((x) => x.endsWit
     revisarHost(rel(ruta), l, v, 'url()');
     revisarLocal(rel(ruta), l, v, dirCss, 'url()');
   }
+  // Una animación en bucle tiene que obedecer al botón «Pausar animaciones» (WCAG 2.2.2).
+  for (const b of css.matchAll(/animation:[^;}]*\binfinite\b[^;}]*/g)) {
+    if (!b[0].includes('var(--mov)')) falla(rel(ruta), css.slice(0, b.index).split('\n').length, `animación en bucle sin var(--mov): el botón de pausa no la detiene`);
+  }
 }
 
 /* ---------- 4. Claves: HTML + JS contra en ---------- */

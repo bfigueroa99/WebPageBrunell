@@ -114,11 +114,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 18. ~~**La página se lee sin JavaScript**~~ hecho en #18 · Accesibilidad.
 19. ~~**Recorrido con teclado**~~ hecho en #22 · Accesibilidad.
 20. ~~**Ítems de las etapas con fuente**~~ hecho en #12 · Fidelidad.
-21. **Pausar lo que se mueve solo** · Accesibilidad. WCAG 2.2.2: un control visible que detiene la
-    cinta (`.ticker__track`, 48 s en bucle) y las escenas de `<canvas>`, recordado en
-    `localStorage`, además de «reducir movimiento». Comprobar: paso del smoke que lo pulsa y ve la
-    animación quieta. Evidencia: hoy sólo `prefers-reduced-motion` los detiene; no hay control en
-    la página.
+21. ~~**Pausar lo que se mueve solo**~~ hecho en #26 · Accesibilidad.
 22. ~~**La 404 sin JavaScript en rutas profundas**~~ hecho en #20 · Descubribilidad.
 23. ~~**El titular pinta antes (LCP < 2,5 s)**~~ hecho en #24 · Rendimiento y privacidad.
 24. **CSP sin estilos en línea** · Rendimiento y privacidad. Quitar `style-src-attr
@@ -259,65 +255,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 20 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-22 · Iteración 21 · FIDELIDAD · Fidelidad
-
-- **Diff del producto:** `--medir` otra vez: origin/dev sigue en 8db3b5dd37b6 (0 commits desde la
-  iteración 12). Cifras, etapas y filas al día.
-- **Revisión frase por frase** de las 22 afirmaciones contra el texto de su fila y, donde la fila
-  no alcanza, contra el código de origin/dev (la lección de fig2). Se sostienen: «24 horas, 7 o 30
-  días» (`static/js/modules/heatmap.js`); «qué tan rápido se mueve»
-  (`src/ai/calibracion_velocidad.py`); «puede encontrarlas automáticamente»
-  (`src/core/onvif_discovery.py`, `FEAT-14`); «cada día, semana o mes … PDF o CSV»
-  (`src/web/routes/reports.py`: `daily`, `weekly`, `monthly` y `FORMATOS_DE_REPORTE` json, csv,
-  pdf); cámara, horario y tipo de evento (`src/core/alert_rules.py`); el recorrido entre cámaras
-  (`src/ai/cross_camera.py`); el enlace de clip que vence (`src/web/routes/clip_shares.py`);
-  aglomeración y cambio de dirección (`src/ai/processor.py`); «administrador, operador y usuario de
-  solo lectura» (fila: «Admin / operador / visor»). Ninguna cambia.
-- **`codigo` en `docs/afirmaciones.json`** (pendiente de Calidad «comprueba la fila, no el
-  detalle»): ocho afirmaciones citan la ruta de origin/dev que respalda lo que su fila no dice.
-  `--medir` anota en `docs/producto.json` si cada ruta existe (por el árbol de git, así sirve
-  también en el clon disperso) y `--check` falla si una desaparece o no se midió. Si el producto
-  mueve o borra el módulo, la próxima corrida lo ve.
-- **Prueba:** el producto de mentira de `tools/producto.test.mjs` crea las rutas citadas; casos
-  nuevos para una ruta que desaparece y una sin medir. Sin el cambio en `producto.mjs` falla.
-- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde (test 36/36).
-- PR: #12
-- **Revisión independiente de las iteraciones 17 a 21** (otro subagente revisor, sin mis
-  conclusiones; con red real abrió `/` y una 404 profunda: 0 violaciones de CSP, fuentes y
-  favicon cargan): 1 bloquea, 4 importantes y 5 menores; arreglados aquí salvo los dos anotados.
-  - **Bloquea:** «Además reconoce aglomeraciones, movimientos rápidos y cambios bruscos de
-    dirección» (`incidents.more`) no se sostiene: en origin/dev `crowd` y `direction_change` sólo
-    tienen etiquetas (`src/core/push_dispatch.py`, `src/utils/review_items.py`, reportes) y
-    `processor.py` fija `direction_changes: 0`; ningún detector los emite. Esta bitácora decía
-    «se sostienen» por el nombre del archivo, no por leerlo. La frase sale de la página (es y en,
-    y su CSS). «Movimientos rápidos» ya lo dice la pestaña de movimiento súbito.
-  - **Etapas con el ID equivocado:** «Dashboards, reportes e incidentes con clip» citaba `FEAT-23`
-    (i18n) y ahora la fila «Reportes»; «Recuperación automática si algo se detiene» citaba `BUG-1`
-    y ahora `src/core/watchdog.py` (existe en origin/dev); «Prueba de 24 horas» citaba
-    `BUG-29-raíz`, pero es el criterio de salida de la Fase 0 («soak 24 h»): ahora `criterio`,
-    que vale mientras la fase no esté completa y después pide decidir. `--medir` guarda los IDs de
-    cada fase (de `progreso_fase` del panel) y `--check` exige que cada `id` sea de su fase: un
-    `XYZ-1` ya no pasa. Casos nuevos en `tools/producto.test.mjs`.
-  - **CSP, falsos negativos:** la guarda mira ahora todas las directivas `script-src*` (también
-    `-attr`), falla con manejadores en línea (`onclick=`) y `javascript:`, con `*`, `https:`,
-    `http:` o `*.host` en cualquier directiva, con dos metas y con cualquier recurso (`<link>`,
-    `<img>`…) antes de la meta; el cierre `</script` se busca sin distinguir mayúsculas. Casos
-    nuevos en `tools/check.test.mjs`.
-  - **Línea base que no era trinquete:** `smoke --medir` se niega a escribir un valor peor que el
-    de la base (bytes incluidos) salvo con `--forzar`, que se justifica en la bitácora. Re-medida
-    tras quitar la frase: 201 906 bytes.
-  - **Menores arreglados:** los `aria-label` traducidos por `data-i18n-attr` también se comparan
-    (un «Principal» sin traducir falla); la falla de una excepción sobrante apunta a su línea;
-    `producto.json` ya no dice `"--now": "58 % a mano"`.
-  - **Anotados, no arreglados:** `stage2.i3` cuenta como hecho un cierre por decisión
-    (`REACH-1-bloqueador`, sin CI real) y «3 de 5» de «Llegar a más lugares» cuenta `FEAT-20c`
-    (el modo demo): los dos ya están en Pendiente de Benjamin.
-- **Siguiente:** fin de la segunda vuelta (iteraciones 12 a 21). La próxima del loop numera desde
-  lo que se fusione en master. En la hoja quedan, con evidencia: LCP de ~4 s (23), controles de
-  44 px en el celular (25), pausar la cinta y las escenas (21), sin JavaScript (18), teclado
-  (19), la 404 en rutas profundas (22) y la CSP sin estilos en línea (24).
+Las iteraciones 1 a 21 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 22 · EXPANSION · Accesibilidad
 
@@ -432,3 +370,16 @@ Las iteraciones 1 a 20 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #25
 - **Siguiente:** iteración 30, EXPANSIÓN: primer pendiente de la hoja de otro eje.
+
+### 2026-12-23 · Iteración 30 · EXPANSION · Accesibilidad
+
+- **«Pausar animaciones»** en la portada y en el pie, en es y en (WCAG 2.2.2): detiene la cinta y los demás
+  bucles del CSS, las escenas, el reloj y el pase automático de incidentes y del panel. Se recuerda en
+  `localStorage` y no aparece con «reducir movimiento» ni sin JavaScript.
+- **En el celular** toma el lugar de «Procesado local · sin nube», que la portada ya dice arriba.
+- **Pruebas:** el smoke compara las escenas, los bucles y el reloj antes y después de pausar, al volver a
+  entrar y al reanudar; `check.mjs` exige `var(--mov)` en toda animación `infinite`.
+- Skill de turno: `make-interfaces-feel-better` (44 px de alto, transición sólo del color y el triángulo corrido 1 px a ojo).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #26
+- **Siguiente:** iteración 31, CALIDAD: primer pendiente de la lista.
