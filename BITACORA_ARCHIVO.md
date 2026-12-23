@@ -899,3 +899,17 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #44
 - **Siguiente:** 49 FIDELIDAD.
+
+### 2026-12-23 · Iteración 49 · FIDELIDAD · Fidelidad
+
+- `producto --diff`: 21 commits (seguridad, zonas y cámaras cifradas); nada que la página diga distinto.
+- **«Altercado» pasa a «Posible altercado»**, que es como lo llama la app en los dos idiomas: es una señal para
+  mirar, no una certeza. Cambian la pestaña, su descripción, el tercer paso, la escena y la ficha.
+- **Guarda nueva:** 17 nombres que la página comparte con la app (incidentes, reportes, vistas) se comparan, en
+  es y en, con `static/js/i18n.js` de `origin/dev` (`nombres` en `docs/afirmaciones.json`). Los que la página
+  cambia a propósito («Mapa de calor» por «Calor») están anotados ahí.
+- La app ya tiene 11 tipos de reporte y la página muestra 6, sin decir que son todos: va a la hoja de ruta.
+- Skill de turno: `frontend-design` (el texto también es diseño: una cosa se llama igual en la página y en el producto).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #45
+- **Siguiente:** 50 EXPANSIÓN.

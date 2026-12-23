@@ -540,9 +540,13 @@ escenario('Escritorio 1280×800, ?lang=es', async (abrir) => {
     const enOrden = await page.evaluate((l) => l.every((id, i) => !i || document.getElementById(l[i - 1]).compareDocumentPosition(document.getElementById(id)) & Node.DOCUMENT_POSITION_FOLLOWING), ids);
     if (!enOrden) throw new Error('los enlaces no van en el orden de la página');
     for (const id of [...ids, 'inicio', 'privacidad']) {
-      await page.evaluate((s) => { const r = document.getElementById(s).getBoundingClientRect(); window.scrollTo({ top: scrollY + r.top + Math.min(200, r.height / 2) - innerHeight * 0.4, behavior: 'instant' }); }, id);
-      const esperado = ids.includes(id) ? id : '';
-      await page.waitForFunction((e) => [...document.querySelectorAll('.nav a[aria-current]')].map((a) => a.hash.slice(1)).join() === e, esperado, { timeout: 2000 })
+      // Vuelve a ponerse en la sección en cada vuelta: un desplazamiento suave de un paso anterior puede seguir en curso.
+      await page.waitForFunction(([s, e]) => {
+        const r = document.getElementById(s).getBoundingClientRect();
+        const falta = Math.max(-scrollY, r.top + Math.min(200, r.height / 2) - innerHeight * 0.4);
+        if (Math.abs(falta) > 2) { window.scrollBy({ top: falta, behavior: 'instant' }); return false; }
+        return [...document.querySelectorAll('.nav a[aria-current]')].map((a) => a.hash.slice(1)).join() === e;
+      }, [id, ids.includes(id) ? id : ''], { timeout: 4000, polling: 100 })
         .catch(async () => { throw new Error(`en #${id} marca «${await page.locator('.nav a[aria-current]').allTextContents()}»`); });
     }
   });
@@ -1121,6 +1125,37 @@ for (const [como, opciones] of [['escritorio', escritorio], ['celular', celular]
     await page.context().close();
   });
 }
+
+escenario('Escenas en un equipo lento o con ahorro de datos', async (abrir) => {
+  const page = await abrir({ ...celular, deviceScaleFactor: 2 });
+  const estado = () => page.evaluate(() => { const c = document.querySelector('.hero canvas'); return { nivel: BrunellScene.nivel(), razon: Math.round((c.width / c.clientWidth) * 10) / 10 }; });
+  await step(page, 'si un cuadro cuesta más de 8 ms, las escenas bajan resolución y cadencia; si no, no', async () => {
+    await page.goto(`${base}/?lang=es`);
+    await esperaIntro(page);
+    // Un reloj de mentira: con el real, la carga de esta máquina decidiría el resultado.
+    await page.evaluate(() => { const real = performance.now.bind(performance); let extra = 0; window.costo = 0; performance.now = () => real() + (extra += window.costo); });
+    await page.waitForTimeout(1200);
+    const antes = await estado();
+    if (antes.nivel === 0 && antes.razon !== 1.5) throw new Error(`parte a ${antes.razon}×, no a 1,5×`);
+    await page.evaluate(() => { window.costo = 10; });
+    await page.waitForFunction(() => BrunellScene.nivel() === 2, null, { timeout: 8000 });
+    const { razon } = await estado();
+    if (razon !== 1) throw new Error(`en el nivel 2 sigue a ${razon}×`);
+  });
+  await step(page, 'con «Ahorro de datos» la página parte quieta, y el botón la pone en marcha', async () => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { configurable: true, value: { saveData: true } }));
+    await page.goto(`${base}/?lang=es`);
+    await esperaIntro(page);
+    const quieta = () => page.evaluate(() => document.documentElement.classList.contains('quieto'));
+    if (!(await quieta())) throw new Error('las animaciones corren igual');
+    await page.locator('[data-pausa]').last().click();
+    if (await quieta()) throw new Error('el botón no la pone en marcha');
+    await page.reload();
+    await esperaIntro(page);
+    if (await quieta()) throw new Error('olvida que se pidió movimiento');
+  });
+  await page.context().close();
+});
 
 escenario('Toques con la CPU de un teléfono (INP)', async (abrir) => {
   const page = await abrir(celular);
