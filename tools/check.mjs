@@ -189,6 +189,16 @@ function revisarTitulos(archivo) {
   }
   if (!h1) falla(archivo, 1, 'sin <h1>');
 }
+/** en/ existe para que la vista previa salga en inglés: sin esa página, sus metas o su salto, el enlace no sirve. */
+function revisarEnlaceIngles() {
+  const archivo = join('en', 'index.html');
+  if (!existsSync(join(raiz, archivo))) return falla(archivo, 1, 'falta: es el enlace que se comparte en inglés');
+  revisarOpenGraph(archivo);
+  const es = metasPorArchivo.get('index.html'), en = metasPorArchivo.get(archivo) || new Map();
+  if (en.get('og:url')?.content !== `${es?.get('og:url')?.content}en/`) falla(archivo, en.get('og:url')?.linea || 1, `og:url tiene que ser la de index.html más «en/»`);
+  if (en.get('og:image')?.content === es?.get('og:image')?.content) falla(archivo, en.get('og:image').linea, 'og:image es la española (node tools/og.mjs --lang en --salida assets/og-en.jpg)');
+  if (!/<meta http-equiv="refresh" content="0; url=\.\.\/\?lang=en">/.test(readFileSync(join(raiz, archivo), 'utf8'))) falla(archivo, 1, 'no salta a ../?lang=en');
+}
 /** Los tres roles se llaman igual en la ficha que en la tarjeta de Accesos: quien llega por un buscador no lee otro nombre. */
 function revisarRoles(archivo) {
   const ficha = fichaPorArchivo.get(archivo);
@@ -207,10 +217,12 @@ function revisarOpenGraph(archivo) {
   if (faltan.length) return falla(archivo, 1, `Open Graph incompleto: falta ${faltan.join(', ')} (la imagen la genera node tools/og.mjs)`);
   const url = de('og:url'), img = de('og:image');
   if (!/^https:\/\/[^/]+\/(.*\/)?$/.test(url.content)) return falla(archivo, url.linea, `og:url="${url.content}" no es una URL https que termina en /`);
-  if (!img.content.startsWith(url.content)) return falla(archivo, img.linea, `og:image="${img.content}" no cuelga de og:url (${url.content}): los rastreadores no resuelven rutas relativas`);
+  // en/ es un enlace corto dentro del sitio: su imagen cuelga de la raíz, como la de index.html.
+  const sitio = archivo === join('en', 'index.html') ? url.content.replace(/en\/$/, '') : url.content;
+  if (!img.content.startsWith(sitio)) return falla(archivo, img.linea, `og:image="${img.content}" no cuelga de og:url (${sitio}): los rastreadores no resuelven rutas relativas`);
   if (de('twitter:image').content !== img.content) falla(archivo, de('twitter:image').linea, 'twitter:image distinta de og:image');
   if (de('og:image:width').content !== String(OG_ANCHO) || de('og:image:height').content !== String(OG_ALTO)) falla(archivo, de('og:image:width').linea, `og:image:width/height deben ser ${OG_ANCHO}/${OG_ALTO}`);
-  const local = join(raiz, decodeURIComponent(img.content.slice(url.content.length).replace(/[?#].*$/, '')));
+  const local = join(raiz, decodeURIComponent(img.content.slice(sitio.length).replace(/[?#].*$/, '')));
   if (!existsSync(local)) return falla(archivo, img.linea, `og:image apunta a ${rel(local)}, que no existe (node tools/og.mjs)`);
   const buf = readFileSync(local);
   const med = medidasImagen(buf);
@@ -394,7 +406,7 @@ function revisarHtml(ruta) {
 
 for (const h of htmls) revisarHtml(h);
 if (htmls.some((h) => rel(h) === 'index.html') && !jsonLdPorArchivo.get('index.html')) falla('index.html', 1, 'sin <script type="application/ld+json"> (datos estructurados)');
-if (htmls.some((h) => rel(h) === 'index.html')) { revisarOpenGraph('index.html'); revisarIconos('index.html'); }
+if (htmls.some((h) => rel(h) === 'index.html')) { revisarOpenGraph('index.html'); revisarEnlaceIngles(); revisarIconos('index.html'); }
 revisarFicha('index.html');
 revisarRoles('index.html');
 htmls.forEach((h) => revisarTitulos(rel(h)));

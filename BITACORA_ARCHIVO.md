@@ -1000,3 +1000,18 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #52
 - **Siguiente:** 57 FIDELIDAD.
+
+### 2026-12-23 · Iteración 57 · FIDELIDAD · Fidelidad
+
+- **Producto sin commits nuevos** (`e1d7f97b6a23`): se leyó la página entera en pares, es y en, contra sí misma.
+- **La portada se contradecía con las preguntas:** decía «ninguna imagen viaja a la nube», y «¿Dónde quedan
+  guardadas las imágenes?» cuenta que el correo de un incidente lleva su foto si lo activas. Ahora la portada, la
+  descripción y el JSON-LD dicen «sin que tú lo decidas», como la fila del README («por defecto»).
+- **Imagen para compartir** regenerada con la frase nueva (`node tools/og.mjs`).
+- **Guarda:** `no_se_promete` rechaza la frase absoluta en los dos idiomas.
+- **Fuego y humo** siguen bien en «En el horizonte»: el producto los detecta, pero le falta calibrarlos con fuego real
+  (`MARKET-63`, abierto).
+- Skill de turno: `content-translation` (se leyeron las frases en pares, español e inglés, para ver si dicen lo mismo y si se contradicen entre sí).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #53
+- **Siguiente:** 58 EXPANSIÓN.
