@@ -274,6 +274,12 @@ test('--medir guarda las filas de «## Qué hace»; --check exige fuente para ca
     assert.match(r.out, /^✗ título heat\.title de docs\/afirmaciones\.json ya no está en la página$/m);
     assert.match(r.out, /promete «cada imagen»/);
 
+    // Lo que depende de que nadie active nada se dice con su condición.
+    writeFileSync(html, original.replace('ninguna imagen sale a internet sin que tú lo decidas', 'ninguna imagen viaja a la nube'));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /promete «ninguna imagen viaja»/);
+
     // La app le cambia el nombre a algo que la página también nombra.
     writeFileSync(html, original);
     writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, nombres: { ...j.nombres, 'incidents.eventType.altercation': ['Pelea', 'Fight'] } }));

@@ -44,7 +44,7 @@ window.BrunellI18n = {
     'hero.l1': 'Your cameras',
     'hero.l2': 'already see it all.',
     'hero.l3': 'Now they get it.',
-    'hero.lede': 'Brunell turns the cameras you already have into a system that detects, understands and alerts you when something matters. Everything happens on your own premises: not a single image goes to the cloud.',
+    'hero.lede': 'Brunell turns the cameras you already have into a system that detects, understands and alerts you when something matters. Everything happens on your own premises: no image goes out to the internet unless you decide so.',
     'hero.cta1': 'Request a demo',
     'motion.pause': 'Pause animations',
     'hero.cta2': 'See how it works',

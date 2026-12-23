@@ -286,7 +286,7 @@
     "Procesamiento local: nada sale a internet por defecto": "100% local / air-gapped",
     "Interfaz en español y en inglés": "Bilingüe"
   },
-  "no_se_promete_fuente": "Promesas que ningún documento del producto mide ni respalda (plazos, garantías, sellos): `producto --check` falla si aparecen en index.html o i18n.js, en los dos idiomas. Se saca una sólo con su evidencia.",
+  "no_se_promete_fuente": "Promesas que ningún documento del producto mide ni respalda (plazos, garantías, sellos): `producto --check` falla si aparecen en index.html o i18n.js, en los dos idiomas. Se saca una sólo con su evidencia. «Ninguna imagen viaja a la nube» no vale sin «salvo que tú lo decidas»: el correo de un incidente lleva su foto.",
   "no_se_promete": [
     "en minutos",
     "en segundos",
@@ -303,7 +303,10 @@
     "sin falsas alarmas",
     "no false alarms",
     "cada imagen",
-    "every frame"
+    "every frame",
+    "ninguna imagen viaja",
+    "sin enviar imágenes",
+    "not a single image"
   ],
   "senas_fuente": "Lo que cada ruta de «codigo» tiene que seguir diciendo en origin/dev para respaldar la frase: que el archivo exista no prueba que todavía haga eso. `--medir` las busca tal cual y `--check` falla con la que falte. Es una alarma para releer la frase, no una prueba de que funcione.",
   "senas": {
