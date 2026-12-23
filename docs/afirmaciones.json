@@ -162,6 +162,10 @@
         "src/core/config.py",
         "src/ai/background.py"
       ]
+    },
+    "zona.text": {
+      "fila": "Zonas",
+      "codigo": "src/ai/counter.py"
     }
   },
   "incidentes_fuente": "Nombre de incidente que muestra la página → el tipo que lo emite en Brunell_Node (TIPOS_EVENTO_VALIDOS de src/core/alert_rules.py; --medir los guarda en tipos_evento). --check falla si uno no está aquí o si el producto dejó de emitirlo, aunque su interfaz lo siga nombrando para las filas viejas.",
@@ -422,6 +426,7 @@
     "roles.title": "roles.text",
     "share.title": "share.text",
     "privacy.title": "privacy.lede",
-    "faq.title": "retórico: presenta las preguntas"
+    "faq.title": "retórico: presenta las preguntas",
+    "zona.title": "zona.text"
   }
 }

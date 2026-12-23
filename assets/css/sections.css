@@ -225,6 +225,32 @@
 .vbars__col small { font-family: var(--mono); font-size: 0.5625rem; color: var(--fg-3); text-align: center; }
 .dview.is-active.is-drawn .vbars__pair i { transform: scaleY(1); }
 
+/* «Dibuja tu propia zona», al final de Cómo funciona. */
+.prueba {
+  max-width: var(--maxw);
+  margin: clamp(40px, 8vh, 90px) auto 0;
+  padding: 0 var(--pad) clamp(60px, 10vh, 120px);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: center;
+}
+.prueba__texto { display: grid; gap: 14px; color: var(--fg-2); }
+.prueba__titulo { font-size: clamp(1.75rem, 3vw, 2.5rem); letter-spacing: -0.04em; line-height: 1.1; color: var(--fg); text-wrap: balance; }
+.prueba__ayuda { font-size: 0.875rem; }
+.prueba__controles { display: grid; gap: 4px; }
+.prueba__controles label { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); align-items: center; color: var(--fg); }
+.prueba__controles input { width: 100%; height: 44px; margin: 0; accent-color: var(--signal); cursor: pointer; background: none; }
+.prueba__escena { position: relative; overflow: hidden; border: 1px solid var(--line-2); border-radius: var(--radius); background: #0e0e11; }
+.prueba__escena canvas { display: block; width: 100%; aspect-ratio: 16 / 9; cursor: crosshair; }
+.prueba__cuenta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--line-2); }
+.prueba__cuenta div { padding: 12px 16px; display: flex; flex-direction: column-reverse; }
+.prueba__cuenta div + div { border-left: 1px solid var(--line-2); }
+.prueba__cuenta dt { font-size: 0.8125rem; color: var(--fg-2); }
+.prueba__cuenta dd { margin: 0; font-size: 1.75rem; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.prueba__nota { position: absolute; top: 12px; left: 14px; font: 500 0.6875rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.75); pointer-events: none; }
+@media (max-width: 900px) { .prueba { grid-template-columns: minmax(0, 1fr); } }
+
 /* Lista de cámaras / incidentes. */
 .rows { display: grid; }
 .row {
@@ -615,7 +641,7 @@
    sirve con scripts (escenas vacías, maqueta con pestañas, selector de idioma, menú). Lo mide el
    smoke con JavaScript apagado. */
 @media screen {
-  html:not(.js) :is(.intro, .progress, .cursor, .pausa, .accesos, .menu-toggle, .lang, .hud, .story__counter, .story__rail, .story__stage, .incidents__screen, .dash, .card__visual--canvas) { display: none; }
+  html:not(.js) :is(.intro, .progress, .cursor, .pausa, .accesos, .menu-toggle, .lang, .hud, .story__counter, .story__rail, .story__stage, .prueba__escena, .prueba__controles, .prueba__ayuda, .incidents__screen, .dash, .card__visual--canvas) { display: none; }
   html:not(.js) .manifesto { height: auto; padding: clamp(80px, 12vh, 140px) 0; }
   html:not(.js) .manifesto__sticky { position: static; height: auto; }
   html:not(.js) .story__track { height: auto; }

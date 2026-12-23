@@ -270,6 +270,28 @@
           </div>
         </div>
       </div>
+
+      <div class="prueba" data-reveal>
+        <div class="prueba__texto">
+          <p class="eyebrow" data-i18n="zona.eyebrow">Pruébalo aquí</p>
+          <h3 class="prueba__titulo" data-i18n="zona.title">Dibuja tu propia zona.</h3>
+          <p data-i18n="zona.text">Eliges una parte de la imagen y Brunell cuenta quién entra, quién sale y cuántos hay dentro. En la app lo haces igual, sobre la imagen de cada cámara.</p>
+          <p class="prueba__ayuda" data-i18n="zona.help">Arrastra o toca la escena, o usa los controles.</p>
+          <div class="prueba__controles">
+            <label><span data-i18n="zona.where">Dónde</span><input type="range" min="-100" max="100" value="0" data-zona="donde"></label>
+            <label><span data-i18n="zona.size">Tamaño</span><input type="range" min="0" max="100" value="45" data-zona="tamano"></label>
+          </div>
+        </div>
+        <div class="prueba__escena">
+          <canvas class="scene" data-scene="zona" aria-hidden="true"></canvas>
+          <dl class="prueba__cuenta">
+            <div><dt data-i18n="zona.inside">Dentro</dt><dd data-cuenta="dentro">0</dd></div>
+            <div><dt data-i18n="zona.in">Entraron</dt><dd data-cuenta="entraron">0</dd></div>
+            <div><dt data-i18n="zona.out">Salieron</dt><dd data-cuenta="salieron">0</dd></div>
+          </dl>
+          <p class="prueba__nota" data-i18n="zona.note">Escena de ejemplo</p>
+        </div>
+      </div>
     </section>
 
     <!-- ============ INCIDENTES ============ -->

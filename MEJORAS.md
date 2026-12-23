@@ -128,9 +128,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 34. ~~**Ícono para el teléfono y los buscadores**~~ hecho en #48 · Descubribilidad.
 35. ~~**La navegación dice dónde estás**~~ hecho en #50 · Accesibilidad.
 36. ~~**¿Cuánto tiempo se guardan los videos?**~~ hecho en #52 · Contenido.
-37. **Dibuja tu propia zona** · Contenido. En «Cómo funciona», una escena donde quien visita arrastra
-    una zona y ve cuántas personas entran y salen. Con teclado y sin JavaScript queda la imagen fija.
-    Evidencia: fila «Zonas» de «Qué hace».
+37. ~~**Dibuja tu propia zona**~~ hecho en #56 · Contenido.
 38. ~~**Las escenas gastan sólo lo que se ve**~~ hecho en #54 · Rendimiento y privacidad.
 39. **La demo a mano a mitad de camino** · Conversión. Tras los dashboards y tras las preguntas, el mismo
     botón de demo con una línea de contexto. Comprobar: smoke. Evidencia: en escritorio, entre la
@@ -261,20 +259,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 50 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 51 · CALIDAD · Calidad
-
-- **`tools/publicado.mjs` se saltó:** Pages sigue apagado. Se tomó el INP, que nadie medía.
-- **Lo que apareció:** con la CPU ×4, tocar «Reportes» en la maqueta tardaba 224 ms. La traza mostró una escena
-  dibujándose 1,6 s de cada 7 sin verse: el margen de 150 px la mantenía viva al salir de pantalla. Sin margen, la
-  mediana de las vistas bajó de 185 a unos 150 ms.
-- **Pruebas:** INP por debajo de 200 ms en siete toques, la mejor de tres vueltas; y ninguna escena dibuja con la
-  página 60 px más abajo (con el margen viejo, falla).
-- Skill de turno: `technical-seo` (su tope de INP, 200 ms, es el de la medición nueva; en laboratorio es una aproximación, no el dato de campo).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #47
-- **Siguiente:** 52 EXPANSIÓN.
+Las iteraciones 1 a 51 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 52 · EXPANSION · Descubribilidad
 
@@ -379,3 +364,17 @@ Las iteraciones 1 a 50 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #55
 - **Siguiente:** 60 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 60 · EXPANSION · Contenido
+
+- **Una prueba en vivo al final de «Cómo funciona»:** quien visita elige una zona y ve cuántas personas de la
+  escena entran, salen y quedan dentro. Es lo que hace la fila «Zonas» del producto, sobre una escena de ejemplo
+  que se rotula así.
+- **Tres maneras:** arrastrar con el mouse, tocar con el dedo (arrastrar sigue siendo bajar por la página) o dos
+  controles deslizantes, que son los que usan el teclado y el lector de pantalla.
+- **Sin JavaScript** queda el texto y desaparecen la escena y los controles.
+- **Prueba:** el smoke hace las tres en escritorio y celular, y espera que alguien entre y salga.
+- Skill de turno: `controles-tapados` (los dos controles quedan libres de la barra flotante del celular: miden 44 px y hay margen debajo).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #56
+- **Siguiente:** 61 FIDELIDAD.

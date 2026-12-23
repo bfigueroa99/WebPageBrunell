@@ -79,6 +79,17 @@ window.BrunellI18n = {
     'toast.meta': 'CAM 02 · Warehouse · just now',
     'toast.cta': 'View clip',
 
+    'zona.eyebrow': 'Try it here',
+    'zona.title': 'Draw your own zone.',
+    'zona.text': 'You pick a part of the image and Brunell counts who comes in, who goes out and how many are inside. In the app you do the same, on each camera’s image.',
+    'zona.help': 'Drag or tap the scene, or use the controls.',
+    'zona.where': 'Where',
+    'zona.size': 'Size',
+    'zona.inside': 'Inside',
+    'zona.in': 'Came in',
+    'zona.out': 'Went out',
+    'zona.note': 'Sample scene',
+
     'incidents.eyebrow': 'Behavior',
     'incidents.title': 'It recognizes situations,<br>not just motion.',
     'incidents.lede': 'A typical system goes off at every shadow. Brunell understands what people are doing and tells everyday activity apart from what needs your attention.',

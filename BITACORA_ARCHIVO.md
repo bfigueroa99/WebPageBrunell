@@ -926,3 +926,16 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #46
 - **Siguiente:** 51 CALIDAD.
+
+### 2026-12-23 · Iteración 51 · CALIDAD · Calidad
+
+- **`tools/publicado.mjs` se saltó:** Pages sigue apagado. Se tomó el INP, que nadie medía.
+- **Lo que apareció:** con la CPU ×4, tocar «Reportes» en la maqueta tardaba 224 ms. La traza mostró una escena
+  dibujándose 1,6 s de cada 7 sin verse: el margen de 150 px la mantenía viva al salir de pantalla. Sin margen, la
+  mediana de las vistas bajó de 185 a unos 150 ms.
+- **Pruebas:** INP por debajo de 200 ms en siete toques, la mejor de tres vueltas; y ninguna escena dibuja con la
+  página 60 px más abajo (con el margen viejo, falla).
+- Skill de turno: `technical-seo` (su tope de INP, 200 ms, es el de la medición nueva; en laboratorio es una aproximación, no el dato de campo).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #47
+- **Siguiente:** 52 EXPANSIÓN.

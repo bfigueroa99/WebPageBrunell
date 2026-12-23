@@ -164,6 +164,42 @@
     if (screen) screen.classList.toggle('is-alert', !!alert);
   }
 
+  // «Dibuja tu propia zona»: arrastrando con el mouse, tocando con el dedo (arrastrar es bajar por la
+  // página) o con dos controles que también sirven con teclado.
+  function dibujarZona(c) {
+    const caja = c.closest('.prueba');
+    const [donde, tamano] = ['donde', 'tamano'].map((n) => $(`[data-zona="${n}"]`, caja));
+    const cifras = Object.fromEntries(['dentro', 'entraron', 'salieron'].map((n) => [n, $(`[data-cuenta="${n}"]`, caja)]));
+    const s = Scene.create(c, {
+      layout: 'plaza', seed: 12, walkers: 9, fps: 30, maxDpr: 1.5,
+      onZone: (n) => { for (const k in cifras) cifras[k].textContent = n[k]; },
+    });
+    const poner = () => {
+      const x = donde.value / 100 * 4, m = tamano.value / 100;
+      s.ponerZona([x - 0.4 - m * 2.2, x + 0.4 + m * 2.2], [Math.max(0.02, 0.42 - 0.05 - m * 0.3), 0.42 + 0.05 + m * 0.4]);
+    };
+    [donde, tamano].forEach((r) => r.addEventListener('input', poner));
+    const punto = (e) => { const r = c.getBoundingClientRect(); return s.suelo(e.clientX - r.left, e.clientY - r.top); };
+    let desde = null;
+    c.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' || e.button) return;
+      desde = punto(e);
+      c.setPointerCapture(e.pointerId);
+    });
+    c.addEventListener('pointermove', (e) => {
+      if (!desde) return;
+      const p = punto(e);
+      if (Math.abs(p.x - desde.x) > 0.3 && Math.abs(p.z - desde.z) > 0.01) s.ponerZona([Math.min(p.x, desde.x), Math.max(p.x, desde.x)], [Math.min(p.z, desde.z), Math.max(p.z, desde.z)]);
+    });
+    ['pointerup', 'pointercancel'].forEach((t) => c.addEventListener(t, () => { desde = null; }));
+    c.addEventListener('click', (e) => {
+      if (e.pointerType !== 'touch') return;
+      donde.value = Math.round(punto(e).x / 4 * 100);
+      poner();
+    });
+    poner();
+  }
+
   $$('canvas[data-scene]').forEach((c) => {
     const kind = c.dataset.scene;
     if (!Scene) return;
@@ -188,6 +224,8 @@
       if (c.closest('.story')) feeds.push(s);
     } else if (kind === 'heat') {
       Scene.create(c, { layout: 'plaza', seed: 8, walkers: 10, heat: true, overlays: true, fps: 24, maxDpr: 1.5 });
+    } else if (kind === 'zona') {
+      dibujarZona(c);
     } else if (kind === 'incident') {
       incidentScene = Scene.create(c, {
         mode: 'incident', scenario: 'loiter', fps: 30, maxDpr: 1.75,
