@@ -112,9 +112,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 16. ~~**Contraste de todo el texto en pantalla**~~ hecho en #12 · Accesibilidad.
 17. ~~**Reflujo a 320 px y texto espaciado**~~ hecho en #12 · Accesibilidad.
 18. ~~**La página se lee sin JavaScript**~~ hecho en #18 · Accesibilidad.
-19. **Recorrido con teclado** · Accesibilidad. Paso del smoke que tabula toda la página: cada parada
-    con indicador de foco visible, dentro de la pantalla y sin trampas. Evidencia: medido hoy, 60
-    paradas con indicador, sin prueba que lo fije.
+19. ~~**Recorrido con teclado**~~ hecho en #22 · Accesibilidad.
 20. ~~**Ítems de las etapas con fuente**~~ hecho en #12 · Fidelidad.
 21. **Pausar lo que se mueve solo** · Accesibilidad. WCAG 2.2.2: un control visible que detiene la
     cinta (`.ticker__track`, 48 s en bucle) y las escenas de `<canvas>`, recordado en
@@ -469,5 +467,5 @@ Las iteraciones 1 a 17 están en `BITACORA_ARCHIVO.md`.
   Arreglados con 6 px de aire en las dos cintas y `scroll-padding` abajo.
 - Skill de turno: `broken-links` (cada enlace interno se sigue y se mira dónde deja la pantalla).
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
-- PR: pendiente
+- PR: #22
 - **Siguiente:** iteración 27, CALIDAD: primer pendiente de la lista.
