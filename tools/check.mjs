@@ -177,6 +177,16 @@ function revisarFicha(archivo) {
     if (ficha.datos[campo] !== metas.get(meta)?.content) falla(archivo, ficha.linea, `JSON-LD: "${campo}" distinto de <meta ${meta}> (${ficha.datos[campo] || 'falta'})`);
   }
 }
+/** Los tres roles se llaman igual en la ficha que en la tarjeta de Accesos: quien llega por un buscador no lee otro nombre. */
+function revisarRoles(archivo) {
+  const ficha = fichaPorArchivo.get(archivo);
+  const linea = (ficha?.datos.featureList || []).find((f) => /^Roles /.test(f));
+  if (!linea) return;
+  const html = readFileSync(join(raiz, archivo), 'utf8');
+  for (const [, clave, nombre] of html.matchAll(/data-i18n="(roles\.(?:admin|operator|viewer))">([^<]+)</g)) {
+    if (!linea.toLowerCase().includes(nombre.toLowerCase())) falla(archivo, ficha.linea, `JSON-LD: «${linea}» no nombra el rol «${nombre}» de ${clave}`);
+  }
+}
 function revisarOpenGraph(archivo) {
   const metas = metasPorArchivo.get(archivo) || new Map();
   const de = (k) => metas.get(k);
@@ -374,6 +384,7 @@ for (const h of htmls) revisarHtml(h);
 if (htmls.some((h) => rel(h) === 'index.html') && !jsonLdPorArchivo.get('index.html')) falla('index.html', 1, 'sin <script type="application/ld+json"> (datos estructurados)');
 if (htmls.some((h) => rel(h) === 'index.html')) { revisarOpenGraph('index.html'); revisarIconos('index.html'); }
 revisarFicha('index.html');
+revisarRoles('index.html');
 revisarInicio404();
 
 /* ---------- 3b. Hosts externos en el CSS ---------- */

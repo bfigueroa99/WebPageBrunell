@@ -259,19 +259,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 51 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 52 · EXPANSION · Descubribilidad
-
-- **Dos PNG desde `favicon.svg`:** 180 px para «Añadir a pantalla de inicio» del iPhone, a sangre porque iOS
-  pinta de negro lo transparente, y 192 px (múltiplo de 48) para buscadores y Android. La pestaña sigue con el SVG.
-- **Se generan solos:** `node tools/og.mjs --iconos`, con la letra del sitio.
-- **Guarda:** `check` exige los dos con sus medidas; prueba en `check.test.mjs`. Sin manifiesto: la página no es
-  una aplicación instalable.
-- Skill de turno: `brand-voice` (la marca se saca de lo que ya existe, `favicon.svg`, sin dibujar otra).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #48
-- **Siguiente:** 53 FIDELIDAD.
+Las iteraciones 1 a 52 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 53 · FIDELIDAD · Fidelidad
 
@@ -378,3 +366,16 @@ Las iteraciones 1 a 51 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #56
 - **Siguiente:** 61 FIDELIDAD.
+
+### 2026-12-23 · Iteración 61 · FIDELIDAD · Fidelidad
+
+- **Producto sin commits nuevos** (`e1d7f97b6a23`). Se contrastó lo que la página dibuja o marca, no sólo lo que
+  dice: el JSON-LD, la maqueta y la zona nueva de la 60.
+- **El JSON-LD decía «visor»** (la palabra del README) y la página «Usuario», que es la de la app. Ahora coinciden y
+  `check` lo exige.
+- **Confirmado sin cambios:** el enlace de un clip vence a los 60 minutos (`SHARE_EXPIRES_MINUTES`), las zonas de
+  conteo miden entradas, salidas y ocupación (`src/ai/counter.py`), y los números de la maqueta cuadran entre sí.
+- Skill de turno: `schema-markup` (su regla de que el marcado diga lo mismo que la página visible encontró el rol con otro nombre).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #57
+- **Siguiente:** 62 EXPANSIÓN.

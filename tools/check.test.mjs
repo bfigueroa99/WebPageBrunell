@@ -232,6 +232,16 @@ test('Open Graph: falta la imagen, ruta relativa, otra medida o un archivo que n
   });
 });
 
+test('la ficha nombra los roles como la página', async () => {
+  await conCopia((dir) => {
+    const ruta = join(dir, 'index.html');
+    writeFileSync(ruta, readFileSync(ruta, 'utf8').replace('operador y usuario de solo lectura"', 'operador y visor"'));
+    const r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ JSON-LD: .* no nombra el rol «Usuario» de roles\.viewer/m);
+  });
+});
+
 test('íconos: falta el del teléfono, otra medida', async () => {
   await conCopia((dir) => {
     const ruta = join(dir, 'index.html');
