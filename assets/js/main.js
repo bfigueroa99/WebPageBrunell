@@ -429,6 +429,8 @@
   describir();
 
   tabs.forEach((t, i) => {
+    // Con el foco en una pestaña, el pase automático se detiene: si no, le quita la selección a quien la está oyendo.
+    t.addEventListener('focus', () => { autoplay = false; });
     t.addEventListener('click', () => { autoplay = false; selectTab(i, false); });
     t.addEventListener('keydown', (e) => {
       let n = null;
@@ -583,6 +585,7 @@
   }
 
   dtabs.forEach((t, i) => {
+    t.addEventListener('focus', () => { dashAuto = false; });
     t.addEventListener('click', () => { dashAuto = false; showView(t.dataset.view, false); });
     t.addEventListener('keydown', (e) => {
       let n = null;

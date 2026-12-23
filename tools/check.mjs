@@ -177,6 +177,18 @@ function revisarFicha(archivo) {
     if (ficha.datos[campo] !== metas.get(meta)?.content) falla(archivo, ficha.linea, `JSON-LD: "${campo}" distinto de <meta ${meta}> (${ficha.datos[campo] || 'falta'})`);
   }
 }
+/** Quien navega por títulos recorre un índice: un solo h1, primero, y ningún nivel saltado. */
+function revisarTitulos(archivo) {
+  const html = readFileSync(join(raiz, archivo), 'utf8').replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, ' '));
+  let antes = 0, h1 = 0;
+  for (const m of html.matchAll(/<h([1-6])\b[^>]*>/g)) {
+    const nivel = Number(m[1]), linea = html.slice(0, m.index).split('\n').length;
+    if (nivel === 1 && ++h1 > 1) falla(archivo, linea, 'segundo <h1>: la página tiene uno solo');
+    if (nivel > antes + 1) falla(archivo, linea, antes ? `<h${nivel}> después de <h${antes}>: se salta un nivel` : `el primer título es <h${nivel}>, no <h1>`);
+    antes = nivel;
+  }
+  if (!h1) falla(archivo, 1, 'sin <h1>');
+}
 /** Los tres roles se llaman igual en la ficha que en la tarjeta de Accesos: quien llega por un buscador no lee otro nombre. */
 function revisarRoles(archivo) {
   const ficha = fichaPorArchivo.get(archivo);
@@ -385,6 +397,7 @@ if (htmls.some((h) => rel(h) === 'index.html') && !jsonLdPorArchivo.get('index.h
 if (htmls.some((h) => rel(h) === 'index.html')) { revisarOpenGraph('index.html'); revisarIconos('index.html'); }
 revisarFicha('index.html');
 revisarRoles('index.html');
+htmls.forEach((h) => revisarTitulos(rel(h)));
 revisarInicio404();
 
 /* ---------- 3b. Hosts externos en el CSS ---------- */

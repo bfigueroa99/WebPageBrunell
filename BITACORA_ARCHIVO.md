@@ -964,3 +964,15 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #49
 - **Siguiente:** 54 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 54 · EXPANSION · Accesibilidad
+
+- **El enlace de la sección a la vista lleva `aria-current`** y su raya queda puesta: en la cabecera, en el menú del
+  celular y con colores forzados. En las secciones sin enlace no se marca ninguno.
+- **El menú sigue el orden de la página:** Incidentes va antes que Dashboards, arriba y en el pie; antes la marca
+  habría saltado hacia atrás.
+- **Prueba:** el smoke recorre las cinco secciones y dos sin enlace, y exige el orden.
+- Skill de turno: `design-critique` (su pregunta por la consistencia mostró que el menú no seguía el orden de la página).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #50
+- **Siguiente:** 55 CALIDAD.
