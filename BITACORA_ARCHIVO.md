@@ -673,3 +673,15 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #27
 - **Siguiente:** 32 EXPANSIÓN, primer pendiente de la Hoja.
+
+### 2026-12-23 · Iteración 32 · EXPANSION · Rendimiento y privacidad
+
+- **`style-src 'self'`**, sin `unsafe-inline`: los 30 `style="--p: …"` pasaron a `data-var`, que `main.js`
+  aplica por CSSOM, también en las barras que dibuja.
+- **Sin JavaScript** las barras y «Hoy» se ocultan: el texto de al lado da la cifra.
+- **Pruebas:** `check.mjs` falla con `unsafe-inline` en `style-src*` o con un atributo `style=`; el smoke
+  mide que cada barra tenga el ancho de su dato.
+- Skill de turno: `schema-markup` (el FAQPage de la hoja no rinde desde mayo; el ítem 29 pasa a completar la ficha que ya existe).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #28
+- **Siguiente:** 33 FIDELIDAD, con `producto --diff`.

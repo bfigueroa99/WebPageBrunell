@@ -270,5 +270,22 @@
     "Roles de administrador, operador y visor": "Roles y permisos",
     "Procesamiento local: nada sale a internet por defecto": "100% local / air-gapped",
     "Interfaz en español y en inglés": "Bilingüe"
-  }
+  },
+  "no_se_promete_fuente": "Promesas que ningún documento del producto mide ni respalda (plazos, garantías, sellos): `producto --check` falla si aparecen en index.html o i18n.js, en los dos idiomas. Se saca una sólo con su evidencia.",
+  "no_se_promete": [
+    "en minutos",
+    "en segundos",
+    "in minutes",
+    "in seconds",
+    "within minutes",
+    "garantiz",
+    "guarantee",
+    "certificad",
+    "certified",
+    "infalible",
+    "foolproof",
+    "24/7",
+    "sin falsas alarmas",
+    "no false alarms"
+  ]
 }
