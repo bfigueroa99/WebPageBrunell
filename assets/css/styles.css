@@ -1127,6 +1127,11 @@ main, .footer { transition: opacity 0.2s ease; }
     position: relative;
     z-index: 2;
   }
+  /* Con el dedo, 44 px (WCAG 2.5.5). La píldora pierde su aire para no engordar la cabecera. */
+  .brand { min-height: 44px; }
+  .lang { padding: 0; }
+  .lang button { min-width: 44px; height: 44px; }
+  .footer__nav a { padding: 11px 0; line-height: 22px; }
   .header .lang { margin-left: auto; }
 
   html { scroll-padding-bottom: 82px; }   /* el foco no queda debajo de los accesos */
@@ -1155,7 +1160,6 @@ main, .footer { transition: opacity 0.2s ease; }
     backdrop-filter: blur(14px) saturate(1.2);
     -webkit-backdrop-filter: blur(14px) saturate(1.2);
   }
-  .accesos .lang button { min-width: 44px; height: 44px; }
   .menu-toggle__bars, .menu-toggle__bars::before, .menu-toggle__bars::after {
     display: block;
     width: 16px; height: 1.5px;

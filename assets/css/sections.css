@@ -469,7 +469,7 @@
 @media (max-width: 900px) {
   .dash__tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: -6px calc(var(--pad) * -1); padding: 6px var(--pad); }
   .dash__tabs::-webkit-scrollbar { display: none; }
-  .dtab { flex: none; }
+  .dtab { flex: none; height: 44px; }
   .panels, .panels--even { grid-template-columns: minmax(0, 1fr); }
   .dash__body { min-height: 0; }
   .reports { grid-template-columns: minmax(0, 1fr); }
