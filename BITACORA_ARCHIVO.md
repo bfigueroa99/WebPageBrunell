@@ -834,3 +834,15 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #39
 - **Siguiente:** 44 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 44 · EXPANSION · Conversión
+
+- **«Solicitar una demo» abre un correo con el mensaje listo**, en español o en inglés según la página: sólo
+  falta completar qué lugar es, cuántas cámaras hay y cuándo conversar. Sin JavaScript sale en español.
+- El destinatario sigue vacío a la espera de Benjamin (issue #6): el mensaje no lo toca.
+- **Prueba:** el smoke compara asunto y mensaje en los dos idiomas, que el texto de `index.html` sea el de
+  `i18n.js` y que el enlace no pase de 1800 caracteres.
+- Skill de turno: `make-interfaces-feel-better` (quitar trabajo a quien toca el botón vale más que otro efecto).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #40
+- **Siguiente:** 45 FIDELIDAD.

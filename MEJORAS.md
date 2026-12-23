@@ -158,7 +158,6 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquiera. En orden.
 
 - `tools/publicado.mjs` (commit_dev publicado contra master) cuando Pages esté activo.
-- Alcance de las afirmaciones: los títulos de sección no citan fuente.
 - En inglés, los títulos y botones que miden más que en español no tienen guarda propia: probar el
   largo de cada texto a 320 y 1280 px en los dos idiomas.
 - `node --test` tarda 20 s de los 30 de la puerta: repartir sus archivos o compartir el producto falso.
@@ -250,19 +249,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 43 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 44 · EXPANSION · Conversión
-
-- **«Solicitar una demo» abre un correo con el mensaje listo**, en español o en inglés según la página: sólo
-  falta completar qué lugar es, cuántas cámaras hay y cuándo conversar. Sin JavaScript sale en español.
-- El destinatario sigue vacío a la espera de Benjamin (issue #6): el mensaje no lo toca.
-- **Prueba:** el smoke compara asunto y mensaje en los dos idiomas, que el texto de `index.html` sea el de
-  `i18n.js` y que el enlace no pase de 1800 caracteres.
-- Skill de turno: `make-interfaces-feel-better` (quitar trabajo a quien toca el botón vale más que otro efecto).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #40
-- **Siguiente:** 45 FIDELIDAD.
+Las iteraciones 1 a 44 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 45 · FIDELIDAD · Fidelidad
 
@@ -368,3 +355,16 @@ Las iteraciones 1 a 43 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #48
 - **Siguiente:** 53 FIDELIDAD.
+
+### 2026-12-23 · Iteración 53 · FIDELIDAD · Fidelidad
+
+- **Producto sin commits nuevos** desde la 49 (`e1d7f97b6a23`): se releyeron los títulos, que nadie contrastaba.
+- **«Cada imagen, analizada al instante» no era cierto:** Brunell salta cuadros si no hay movimiento, si el equipo
+  va cargado o si nadie mira esa cámara (`motion_gate_enabled`, `frame_skip`, `viewer_idle_frame_skip`). Ahora
+  dice «Entiende lo que pasa, en tiempo real», como el README.
+- **Guarda:** `producto --check` pide para cada título la afirmación que lo respalda (`titulos`) y rechaza «cada
+  imagen» y «every frame». Cierra el pendiente de Calidad sobre los títulos sin fuente.
+- Skill de turno: `accessibility` (los niveles h2 y h3 de cada sección siguen en orden tras el cambio).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #49
+- **Siguiente:** 54 EXPANSIÓN.

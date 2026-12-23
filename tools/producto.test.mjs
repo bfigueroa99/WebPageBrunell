@@ -266,6 +266,14 @@ test('--medir guarda las filas de «## Qué hace»; --check exige fuente para ca
     assert.match(r.out, /^✗ afirmación faq99\.a \(index\.html:\d+\) sin fuente en docs\/afirmaciones\.json$/m);
     assert.match(r.out, /^✗ afirmación faq7\.a en docs\/afirmaciones\.json ya no está en la página$/m);
 
+    // Un título nuevo también dice en qué se apoya, y no vuelve a prometer que se analiza cada imagen.
+    writeFileSync(html, original.replace('data-i18n="heat.title"', 'data-i18n="calor.title"').replace('Entiende lo que pasa, en tiempo real.', 'Cada imagen, analizada al instante.'));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ título calor\.title \(index\.html:\d+\) sin la afirmación que lo respalda/m);
+    assert.match(r.out, /^✗ título heat\.title de docs\/afirmaciones\.json ya no está en la página$/m);
+    assert.match(r.out, /promete «cada imagen»/);
+
     // La app le cambia el nombre a algo que la página también nombra.
     writeFileSync(html, original);
     writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, nombres: { ...j.nombres, 'incidents.eventType.altercation': ['Pelea', 'Fight'] } }));
