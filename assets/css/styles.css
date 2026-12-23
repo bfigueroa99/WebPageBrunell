@@ -1319,7 +1319,14 @@ main, .footer { transition: opacity 0.2s ease; }
   .js [data-reveal] { opacity: 1; transform: none; }
   .ticker__track { animation: none; }
   .js .monitor .feed { clip-path: none; }
-  .step { filter: none; }
+  /* Nada queda fijado: lo que avanzaba con el scroll se lee entero, sin pantallas vacías entremedio. */
+  .manifesto, .story__track { height: auto; }
+  .manifesto__sticky { position: static; height: auto; padding-block: clamp(80px, 12vh, 140px); }
+  .story__sticky { position: static; height: auto; gap: clamp(44px, 4vw, 72px); padding-block: 0 clamp(40px, 8vh, 80px); }
+  .story__counter, .story__rail { display: none; }
+  .story__steps { display: grid; gap: 44px; min-height: 0; }
+  .step { position: static; opacity: 1; transform: none; filter: none; pointer-events: auto; }
+  .js .manifesto__text .w { color: var(--fg); }
 }
 
 /* ---------- Impresión ---------- */
@@ -1351,6 +1358,8 @@ main, .footer { transition: opacity 0.2s ease; }
   .story__steps { min-height: 0 !important; }
   .step { position: static !important; opacity: 1 !important; transform: none !important; margin-bottom: 14px; }
   html.js [data-reveal], html.js .hero [data-reveal], .hero__title .line > span { opacity: 1 !important; transform: none !important; }
+  .stage__progress i { background: #ddd !important; print-color-adjust: exact; }
+  .stage__progress i::after { background: #111 !important; transform: none !important; print-color-adjust: exact; }
   .itab__desc { max-height: none !important; opacity: 1 !important; overflow: visible !important; }
   section { padding-top: 28px !important; padding-bottom: 28px !important; }
   .section-title, .hero__title, .manifesto__text, .cta__title { font-size: 26pt !important; line-height: 1.1 !important; }

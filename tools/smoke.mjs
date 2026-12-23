@@ -624,6 +624,15 @@ escenario('Celular 390×844, ?lang=es, menos movimiento', async (abrir) => {
     if (!r.done) throw new Error('html no tiene intro-done al cargar');
     if (r.pendientes.length) throw new Error(`contadores sin su valor final: ${r.pendientes.join(', ')}`);
   });
+  await step(page, 'celular es (menos movimiento): los tres pasos a la vista y ninguna pantalla vacía', async () => {
+    const r = await page.evaluate(() => ({
+      pasos: [...document.querySelectorAll('.step')].filter((e) => getComputedStyle(e).opacity === '1' && getComputedStyle(e).position === 'static').length,
+      altos: ['.manifesto', '.story__track'].map((s) => document.querySelector(s).offsetHeight - document.querySelector(s).firstElementChild.offsetHeight),
+      fijos: ['.manifesto__sticky', '.story__sticky'].filter((s) => getComputedStyle(document.querySelector(s)).position === 'sticky'),
+      paso: document.querySelector('.story__stage').dataset.stage,
+    }));
+    if (r.pasos !== 3 || r.altos.some((a) => a > 2) || r.fijos.length || r.paso !== '2') throw new Error(JSON.stringify(r));
+  });
   await step(page, 'celular es (menos movimiento): ningún control mide menos de 44 px', async () => {
     const chicos = await objetivosChicos(page, 44);
     if (chicos.length) throw new Error(chicos.join(' · '));
@@ -1028,6 +1037,7 @@ escenario('Escritorio 1280×800, impresión', async (abrir) => {
       fondo: getComputedStyle(document.body).backgroundColor,
       visibles: ['.header', '.skip-link', 'canvas', '.hud'].filter((s) => Array.from(document.querySelectorAll(s)).some((e) => e.getClientRects().length)),
       cerradas: document.querySelectorAll('#preguntas details:not([open])').length,
+      barras: [...document.querySelectorAll('.stage__progress i')].filter((e) => getComputedStyle(e).backgroundColor === getComputedStyle(e, '::after').backgroundColor || getComputedStyle(e, '::after').printColorAdjust !== 'exact').length,
       manifiesto: document.querySelector('.manifesto__text .sr-only')?.getBoundingClientRect().height || 0,
       // Lo que dice el producto se imprime entero: ni transparente ni plegado.
       ocultas: Array.from(document.querySelectorAll('#incidentes [data-i18n], #capacidades [data-i18n], #preguntas [data-i18n]'))
@@ -1038,6 +1048,7 @@ escenario('Escritorio 1280×800, impresión', async (abrir) => {
     if (r.fondo !== 'rgb(255, 255, 255)') throw new Error(`fondo ${r.fondo}`);
     if (r.visibles.length) throw new Error(`se imprimen ${r.visibles.join(', ')}`);
     if (r.cerradas) throw new Error(`${r.cerradas} pregunta(s) cerradas`);
+    if (r.barras) throw new Error(`${r.barras} barras de etapa sin relleno en el papel`);
     if (r.manifiesto < 20) throw new Error('el manifiesto no se imprime');
     if (r.ocultas.length) throw new Error(`no se imprimen: ${r.ocultas.join(', ')}`);
     const c = await contrasteMinimo(page, '#contenido :is(p, h1, h2, h3, li, summary)');
