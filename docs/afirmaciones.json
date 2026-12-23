@@ -216,6 +216,22 @@
     "views.9": "resources",
     "views.10": "admin"
   },
+  "reportes_fuente": "Tarjeta de reporte de la página → su tipo en REPORT_TYPE_ORDER (static/js/modules/reports.js de Brunell_Node); --medir los guarda en reportes. --check falla si la app suma o quita uno. «fuera»: los que la página no muestra a propósito, con la razón.",
+  "reportes": {
+    "rtype.1": "detections",
+    "rtype.2": "behavior",
+    "rtype.3": "zones",
+    "rtype.4": "traffic",
+    "rtype.5": "occupancy",
+    "rtype.6": "custom",
+    "rtype.7": "shift_summary",
+    "rtype.8": "site_health",
+    "rtype.9": "crossings",
+    "rtype.10": "truck_route",
+    "fuera": {
+      "system": "«Sistema» lista el perfil del equipo y sus ajustes de análisis: le sirve a quien lo instala, no a quien decide comprar"
+    }
+  },
   "no_se_dice": {
     "Conos, barreras y más (opcional)": "opcional, se enciende por configuración (DEFAULT_AI_MODEL=vocabulario_abierto); si se dice, lo decide Benjamin",
     "PWA instalable": "el PR #3 quitó a propósito todas las menciones al celular",
@@ -434,6 +450,10 @@
     "rtype.2": "reports.type.behavior.label",
     "rtype.3": "reports.type.zones.label",
     "rtype.5": "reports.type.occupancy.label",
+    "rtype.7": "reports.type.shift_summary.label",
+    "rtype.8": "reports.type.site_health.label",
+    "rtype.9": "reports.type.crossings.label",
+    "rtype.10": "reports.type.truck_route.label",
     "views.1": "nav.cameras",
     "views.2": "nav.dashboard",
     "views.3": "nav.detail",

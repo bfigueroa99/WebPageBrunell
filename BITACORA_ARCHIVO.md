@@ -1043,3 +1043,17 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #55
 - **Siguiente:** 60 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 60 · EXPANSION · Contenido
+
+- **Una prueba en vivo al final de «Cómo funciona»:** quien visita elige una zona y ve cuántas personas de la
+  escena entran, salen y quedan dentro. Es lo que hace la fila «Zonas» del producto, sobre una escena de ejemplo
+  que se rotula así.
+- **Tres maneras:** arrastrar con el mouse, tocar con el dedo (arrastrar sigue siendo bajar por la página) o dos
+  controles deslizantes, que son los que usan el teclado y el lector de pantalla.
+- **Sin JavaScript** queda el texto y desaparecen la escena y los controles.
+- **Prueba:** el smoke hace las tres en escritorio y celular, y espera que alguien entre y salga.
+- Skill de turno: `controles-tapados` (los dos controles quedan libres de la barra flotante del celular: miden 44 px y hay margen debajo).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #56
+- **Siguiente:** 61 FIDELIDAD.

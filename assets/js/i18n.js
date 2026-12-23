@@ -210,7 +210,7 @@ window.BrunellI18n = {
     'rtype.8d': 'How long each camera was available, and how long its longest outage lasted.',
     'rtype.9': 'Line crossings',
     'rtype.9d': 'Entries and exits by zone, by type of object and by hour.',
-    'rtype.10': 'Truck route',
+    'rtype.10': 'Truck journeys',
     'rtype.10d': 'With cameras at the entrance and exit: how many trucks, how long on site and how many were disinfected and washed before the dock.',
 
     'cap.eyebrow': 'Capabilities',

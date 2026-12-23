@@ -169,6 +169,7 @@ function formatearJson(j) {
     '  ],',
     `  "codigo": ${compacto(j.codigo || {})},`,
     `  "vistas": ${compacto(j.vistas || [])},`,
+    `  "reportes": ${compacto(j.reportes || [])},`,
     `  "horizonte": ${compacto(j.horizonte || {})},`,
     `  "nombres": ${compacto(j.nombres || {})},`,
     `  "tipos_evento": ${compacto(j.tipos_evento || [])},`,
@@ -231,6 +232,13 @@ function vistasApp(dir) {
   return [...html.matchAll(/<button\b[^>]*\bclass="tab-btn\b[^>]*\bonclick="(?:showTab\('([a-z-]+)'\)|goToAdmin\(\))"/g)].map((m) => m[1] || 'admin');
 }
 
+/** Los tipos de reporte que la app deja elegir, en orden. */
+const RUTA_REPORTES = 'static/js/modules/reports.js';
+function reportesApp(dir) {
+  const js = git(dir, 'show', `origin/dev:${RUTA_REPORTES}`).stdout || '';
+  return [...(/REPORT_TYPE_ORDER = \[([^\]]*)\]/.exec(js)?.[1] || '').matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
+}
+
 /** Cómo llama la app, en español y en inglés, a lo que la página también nombra (`nombres`). El archivo trae
     primero el bloque español y después el inglés. */
 const RUTA_NOMBRES = 'static/js/i18n.js';
@@ -290,6 +298,8 @@ function medir() {
 
     const vistas = vistasApp(dir);
     if (!vistas.length) fallo(`no pude leer las pestañas de ${RUTA_VISTAS} de origin/dev`);
+    const reportes = reportesApp(dir);
+    if (!reportes.length) fallo(`no pude leer REPORT_TYPE_ORDER en ${RUTA_REPORTES} de origin/dev`);
 
     const log = git(dir, 'log', '-1', '--format=%H%n%cI', 'origin/dev');
     if (log.status !== 0) fallo(`no pude leer origin/dev (${log.stderr.trim()})`);
@@ -315,6 +325,7 @@ function medir() {
       que_hace: queHace,
       codigo: codigoCitado(dir),
       vistas,
+      reportes,
       horizonte: horizonteAbierto(readFileSync(join(exp, 'docs', 'PRODUCT_LOOP.md'), 'utf8')),
       nombres: nombresApp(dir),
       tipos_evento: tipos,
@@ -494,8 +505,8 @@ function evaluarAfirmaciones(j, html) {
   let fallas = 0;
   const mal = (m) => { fallas++; lineas.push(`✗ ${m}`); };
   if (!existsSync(RUTA_AFIRMACIONES)) { mal('falta docs/afirmaciones.json'); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
-  let a, titulos, noSeDice, noSePromete, incidentes, vistas, horizonte, ficha, senas, nombresPagina;
-  try { ({ afirmaciones: a, titulos = {}, incidentes = {}, vistas = {}, horizonte = {}, ficha = {}, senas = {}, nombres: nombresPagina = {}, no_se_promete: noSePromete = [], no_se_dice: noSeDice = {} } = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8'))); } catch (e) { mal(`docs/afirmaciones.json ilegible: ${e.message}`); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
+  let reportes, a, titulos, noSeDice, noSePromete, incidentes, vistas, horizonte, ficha, senas, nombresPagina;
+  try { ({ afirmaciones: a, titulos = {}, incidentes = {}, vistas = {}, reportes = {}, horizonte = {}, ficha = {}, senas = {}, nombres: nombresPagina = {}, no_se_promete: noSePromete = [], no_se_dice: noSeDice = {} } = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8'))); } catch (e) { mal(`docs/afirmaciones.json ilegible: ${e.message}`); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
   if (!a || typeof a !== 'object') { mal('docs/afirmaciones.json sin el objeto "afirmaciones"'); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
   const filas = new Set(j.que_hace);
   const enPagina = clavesAfirmacion(html);
@@ -531,6 +542,10 @@ function evaluarAfirmaciones(j, html) {
   const enVistas = [...html.matchAll(/data-i18n="(views\.\d+)"/g)].map((m) => m[1]);
   for (const k of enVistas) if (!(j.vistas || []).includes(vistas[k])) mal(`vista ${k} (index.html:${linea(html, html.indexOf(`data-i18n="${k}"`))}): ${vistas[k] ? `la app ya no tiene «${vistas[k]}» (${RUTA_VISTAS})` : 'sin su pestaña en "vistas" de docs/afirmaciones.json'}`);
   for (const v of j.vistas || []) if (!enVistas.some((k) => vistas[k] === v)) mal(`la vista «${v}» de la app no está en la página`);
+  // Cada tarjeta de reporte es un tipo de la app, y cada tipo tiene su tarjeta o la razón de no tenerla.
+  const enReportes = [...html.matchAll(/data-i18n="(rtype\.\d+)"/g)].map((m) => m[1]);
+  for (const k of enReportes) if (!(j.reportes || []).includes(reportes[k])) mal(`reporte ${k} (index.html:${linea(html, html.indexOf(`data-i18n="${k}"`))}): ${reportes[k] ? `la app ya no tiene «${reportes[k]}» (${RUTA_REPORTES})` : 'sin su tipo en "reportes" de docs/afirmaciones.json'}`);
+  for (const t of j.reportes || []) if (!enReportes.some((k) => reportes[k] === t) && !reportes.fuera?.[t]) mal(`el reporte «${t}» de la app no está en la página ni en "reportes.fuera" de docs/afirmaciones.json`);
   const enHorizonte = [...html.matchAll(/data-i18n="(horizon\.\d+)"/g)].map((m) => m[1]);
   for (const k of enHorizonte) {
     const id = horizonte[k], donde = `horizonte ${k} (index.html:${linea(html, html.indexOf(`data-i18n="${k}"`))})`;
