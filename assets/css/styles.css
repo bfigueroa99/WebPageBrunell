@@ -420,7 +420,8 @@ ol, ul { padding: 0; list-style: none; }
   transition: transform 0.4s var(--ease);
 }
 .nav a:hover { color: var(--fg); }
-.nav a:hover::after { transform: scaleX(1); transform-origin: left; }
+.nav a[aria-current] { color: var(--fg); }
+.nav a:is(:hover, [aria-current])::after { transform: scaleX(1); transform-origin: left; }
 
 .menu-toggle { display: none; }
 
@@ -1201,6 +1202,7 @@ main, .footer { transition: opacity 0.2s ease; }
   .menu-open .nav { clip-path: inset(0 0 0 0); visibility: visible; transition: clip-path 0.7s var(--ease-io), visibility 0s; }
   .nav a { font-size: clamp(32px, 9vw, 48px); letter-spacing: -0.04em; color: var(--fg); padding: 6px 0; }
   .nav a::after { display: none; }
+  .nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--signal); text-decoration-thickness: 3px; text-underline-offset: 0.2em; }
   .menu-open .header::before { opacity: 0; }
   .menu-open body { overflow: hidden; }
 

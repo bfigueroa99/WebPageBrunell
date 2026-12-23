@@ -535,6 +535,17 @@ escenario('Escritorio 1280×800, ?lang=es', async (abrir) => {
       if (!re.test(v)) throw new Error(`en ${lang} dice «${v}»`);
     }
   });
+  await step(page, 'la navegación marca la sección a la vista, y sólo esa', async () => {
+    const ids = await page.locator('.nav a').evaluateAll((as) => as.map((a) => a.hash.slice(1)));
+    const enOrden = await page.evaluate((l) => l.every((id, i) => !i || document.getElementById(l[i - 1]).compareDocumentPosition(document.getElementById(id)) & Node.DOCUMENT_POSITION_FOLLOWING), ids);
+    if (!enOrden) throw new Error('los enlaces no van en el orden de la página');
+    for (const id of [...ids, 'inicio', 'privacidad']) {
+      await page.evaluate((s) => { const r = document.getElementById(s).getBoundingClientRect(); window.scrollTo({ top: scrollY + r.top + Math.min(200, r.height / 2) - innerHeight * 0.4, behavior: 'instant' }); }, id);
+      const esperado = ids.includes(id) ? id : '';
+      await page.waitForFunction((e) => [...document.querySelectorAll('.nav a[aria-current]')].map((a) => a.hash.slice(1)).join() === e, esperado, { timeout: 2000 })
+        .catch(async () => { throw new Error(`en #${id} marca «${await page.locator('.nav a[aria-current]').allTextContents()}»`); });
+    }
+  });
   await page.context().close();
 });
 

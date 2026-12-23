@@ -126,9 +126,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 32. ~~**Texto al 200 %**~~ hecho en #44 · Accesibilidad.
 33. ~~**¿Se conecta con otros sistemas?**~~ hecho en #46 · Contenido.
 34. ~~**Ícono para el teléfono y los buscadores**~~ hecho en #48 · Descubribilidad.
-35. **La navegación dice dónde estás** · Accesibilidad. El enlace de la sección a la vista lleva
-    `aria-current` y se distingue, en la cabecera y en el menú del celular. Comprobar: paso del
-    smoke que recorre las cinco secciones. Evidencia: hoy ningún enlace cambia al bajar.
+35. ~~**La navegación dice dónde estás**~~ hecho en #50 · Accesibilidad.
 36. **¿Cuánto tiempo se guardan los videos?** · Contenido. Pregunta nueva: 30 días de fábrica y un tope
     de disco, los dos ajustables. Evidencia: `clip_retention_days` y `enforce_clip_disk_cap` en
     `src/core/config.py`.
@@ -249,20 +247,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 44 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 45 · FIDELIDAD · Fidelidad
-
-- `producto --diff`: sin cambios en README ni ROADMAP desde la 41.
-- **Cierra el pendiente «`codigo` prueba que el archivo existe, no que diga lo que la frase afirma».** Cada ruta
-  citada lleva ahora sus señas en `docs/afirmaciones.json` (24 h, 7 y 30 días en el mapa de calor;
-  `revoked_at` en los enlaces; semanal, mensual, PDF y CSV en los reportes…). `--medir` las busca en
-  `origin/dev` y `--check` falla con la que se pierda y dice qué frase releer. Las 13 rutas las cumplen.
-- **Prueba:** el producto de mentira pierde `revoked_at` y la frase del enlace que se anula queda en rojo.
-- Skill de turno: `controles-tapados` (misma idea que la sonda: medir lo que de verdad hay, no que el archivo o el botón existan).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #41
-- **Siguiente:** 46 EXPANSIÓN.
+Las iteraciones 1 a 45 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 46 · EXPANSION · Rendimiento y privacidad
 
@@ -368,3 +353,15 @@ Las iteraciones 1 a 44 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #49
 - **Siguiente:** 54 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 54 · EXPANSION · Accesibilidad
+
+- **El enlace de la sección a la vista lleva `aria-current`** y su raya queda puesta: en la cabecera, en el menú del
+  celular y con colores forzados. En las secciones sin enlace no se marca ninguno.
+- **El menú sigue el orden de la página:** Incidentes va antes que Dashboards, arriba y en el pie; antes la marca
+  habría saltado hacia atrás.
+- **Prueba:** el smoke recorre las cinco secciones y dos sin enlace, y exige el orden.
+- Skill de turno: `design-critique` (su pregunta por la consistencia mostró que el menú no seguía el orden de la página).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #50
+- **Siguiente:** 55 CALIDAD.
