@@ -1015,3 +1015,18 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #53
 - **Siguiente:** 58 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 58 · EXPANSION · Rendimiento y privacidad
+
+- **Calidad según el equipo:** si dibujar un cuadro cuesta más de 8 ms de media, las escenas bajan a 1× y, si no
+  alcanza, a 15 cuadros por segundo. No vuelven a subir. (Lo que no se ve ya no se dibuja desde la 51.)
+- **Medido con la CPU ×6:** la portada cuesta 6 ms por cuadro y «Cómo funciona», con cuatro
+  cámaras, 8,4: es la única que pasa del tope y ahí baja.
+  Con la CPU normal, 1 a 1,6 ms y no baja nada.
+- **«Ahorro de datos» parte quieta,** con el botón de siempre para ponerla en marcha y recordarlo. La batería no se
+  consulta: sólo Chromium la expone y sirve para seguir a la gente.
+- **Prueba:** el smoke usa un reloj de mentira, porque el de una máquina compartida mide a los vecinos.
+- Skill de turno: `accessibility-engineering` (el ahorro de datos usa el botón de pausa que ya existe, así la persona siempre puede cambiarlo).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #54
+- **Siguiente:** 59 CALIDAD.

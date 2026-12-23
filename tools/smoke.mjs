@@ -1314,11 +1314,12 @@ escenario('Toques con la CPU de un teléfono (INP)', async (abrir) => {
   await page.context().close();
 });
 
-escenario('Escritorio 1280×800, impresión', async (abrir) => {
+for (const [idioma, nombre] of [['es', 'español'], ['en', 'inglés']]) escenario(`Escritorio 1280×800, impresión en ${nombre}`, async (abrir) => {
   const page = await abrir({ ...escritorio, reducedMotion: 'reduce' });
   await step(page, 'impresión: PDF A4 de pocas hojas y liviano', async () => {
-    await page.goto(`${base}/?lang=es`);
+    await page.goto(`${base}/?lang=${idioma}`);
     await page.waitForLoadState('load');
+    if (idioma === 'en') await page.waitForFunction(() => /^Your cameras/.test(document.querySelector('h1')?.innerText || ''), null, { timeout: 4000 });
     // Sin hoja de impresión salían 18 hojas negras y 171 MB (la escena y el grano a página completa).
     const pdf = await page.pdf({ format: 'A4', printBackground: true });
     const hojas = Math.max(0, ...[...pdf.toString('latin1').matchAll(/\/Type\s*\/Pages\b[^>]*?\/Count\s+(\d+)/g)].map((m) => Number(m[1])));
@@ -1330,13 +1331,13 @@ escenario('Escritorio 1280×800, impresión', async (abrir) => {
     await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
     const r = await page.evaluate(() => ({
       fondo: getComputedStyle(document.body).backgroundColor,
-      visibles: ['.header', '.skip-link', 'canvas', '.hud'].filter((s) => Array.from(document.querySelectorAll(s)).some((e) => e.getClientRects().length)),
+      visibles: ['.header', '.skip-link', 'canvas', '.hud', 'input', 'button:not(.itab)', '.btn', '.prueba__cuenta', '.invita'].filter((s) => Array.from(document.querySelectorAll(s)).some((e) => e.getClientRects().length)),
       cerradas: document.querySelectorAll('#preguntas details:not([open])').length,
       barras: [...document.querySelectorAll('.stage__progress i')].filter((e) => getComputedStyle(e).backgroundColor === getComputedStyle(e, '::after').backgroundColor || getComputedStyle(e, '::after').printColorAdjust !== 'exact').length,
       manifiesto: document.querySelector('.manifesto__text .sr-only')?.getBoundingClientRect().height || 0,
       // Lo que dice el producto se imprime entero: ni transparente ni plegado.
       ocultas: Array.from(document.querySelectorAll('#incidentes [data-i18n], #capacidades [data-i18n], #preguntas [data-i18n]'))
-        .filter((e) => !e.closest('[aria-hidden="true"], .dash, .card__visual, .incidents__screen'))
+        .filter((e) => !e.closest('[aria-hidden="true"], .dash, .card__visual, .incidents__screen, .invita'))
         .filter((e) => getComputedStyle(e).display !== 'none' && (Number(getComputedStyle(e).opacity) < 1 || !e.getBoundingClientRect().height))
         .map((e) => e.dataset.i18n),
     }));
@@ -1469,10 +1470,12 @@ if (capturas) {
 }
 const informes = elegidos.map(() => null);
 let proximo = 0, impresos = 0;
+// Un turno por núcleo: con dos más bajaba de 54 a 45 s, pero el toque del INP pasaba de 200 ms por la espera.
 async function turno() {
   while (proximo < elegidos.length) {
     const k = proximo++;
     const lineas = [elegidos[k].titulo];
+    const desde = Date.now();
     const anotar = (l) => lineas.push(l);
     try {
       await elegidos[k].fn((opciones) => abrir(opciones, anotar));
@@ -1480,6 +1483,7 @@ async function turno() {
       fallos++;
       anotar(`  ✗ el escenario se cortó: ${e.message.split('\n')[0]}`);
     }
+    lineas[0] += ` · ${((Date.now() - desde) / 1000).toFixed(1).replace('.', ',')} s`;
     informes[k] = lineas;
     while (informes[impresos]) console.log(informes[impresos++].join('\n'));
   }
