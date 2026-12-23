@@ -1,9 +1,9 @@
 {
-  "medido_en": "2026-12-23T17:49:51Z",
-  "commit_dev": "3423da07449c",
+  "medido_en": "2026-12-23T17:53:21Z",
+  "commit_dev": "e1d7f97b6a23",
   "fecha_dev": "2026-12-23",
   "origen": "checkout",
-  "backlog": { "cerrados": 1741, "total": 1954, "pct": 89, "abiertos": 213 },
+  "backlog": { "cerrados": 1753, "total": 1955, "pct": 89, "abiertos": 202 },
   "fases": {
     "0": { "nombre": "Fundaciones", "hechos": 7, "total": 8, "pct": 87, "quedan": ["BUG-29-raíz"], "ids": ["LOOP-1", "REACH-1-bloqueador", "REACH-1b", "SEC-6", "BUG-1", "PERF-2", "BUG-29-raíz", "FEAT-20"] },
     "1": { "nombre": "Escala", "hechos": 5, "total": 7, "pct": 71, "quedan": ["PERF-12", "PERF-13"], "ids": ["PERF-10", "PERF-11", "PERF-12", "PERF-13", "FEAT-15", "LOOP-2", "LOOP-3"] },

@@ -157,10 +157,11 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquiera. En orden.
 
 - `tools/publicado.mjs` (commit_dev publicado contra master) cuando Pages esté activo.
-- `fondoP95` mide con la escena congelada (menos movimiento); con animación puede ser peor.
-- Las 11 vistas y las formas de reporte parecen botones (píldora con borde) y no hacen nada: darles
-  forma de etiqueta, o que las que están en la maqueta abran su pestaña.
 - Alcance de las afirmaciones: los títulos de sección no citan fuente.
+- En inglés, los títulos y botones que miden más que en español no tienen guarda propia: probar el
+  largo de cada texto a 320 y 1280 px en los dos idiomas.
+- INP: nadie mide cuánto tarda la página en responder a un toque con la CPU de un teléfono (×4).
+- `node --test` tarda 20 s de los 30 de la puerta: repartir sus archivos o compartir el producto falso.
 
 ## Pendiente de Benjamin
 
@@ -248,18 +249,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 37 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 38 · EXPANSION · Descubribilidad
-
-- **Las ocho preguntas tienen ancla** (`#pregunta-internet`, `#pregunta-imagenes`…): quien recibe el enlace
-  llega con esa pregunta abierta y a la vista, también sin JavaScript.
-- **La dirección sigue a la pregunta que se abre**, para copiarla, y se limpia al cerrarla.
-- **Prueba:** el smoke entra por `#pregunta-imagenes` con y sin JavaScript, y abre y cierra otra.
-- Skill de turno: `accessibility-engineering` (HTML nativo antes que ARIA: el ancla en la respuesta hace que el navegador abra el `<details>` por su cuenta).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #34
-- **Siguiente:** 39 CALIDAD, primer pendiente de la lista.
+Las iteraciones 1 a 38 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 39 · CALIDAD · Calidad
 
@@ -369,3 +359,17 @@ Las iteraciones 1 a 37 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #42
 - **Siguiente:** 47 CALIDAD.
+
+### 2026-12-23 · Iteración 47 · CALIDAD · Calidad
+
+- **Las 11 vistas y las formas de reporte son listas, no píldoras.** Parecían botones y no hacían nada; ahora se
+  leen como una enumeración, y un lector de pantalla anuncia cuántas hay.
+- **El contraste del titular se mide con la escena en marcha,** en cinco momentos y con el peor de ellos, en
+  escritorio y celular. Antes sólo se medía con la escena quieta.
+- Cifras del producto al día: 1.753 de 1.955 (89 %).
+- Routine: igual que en la 43. Se suman tres pendientes a la lista.
+- **Prueba:** dos pasos nuevos del smoke.
+- Skill de turno: `ux-copy` (las formas también son texto: un borde de píldora dice «tócame»).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #43
+- **Siguiente:** 48 EXPANSIÓN.
