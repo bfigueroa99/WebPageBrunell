@@ -150,6 +150,12 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 41. **La vista previa del enlace en inglés** · Idiomas. `og:locale:alternate` y una segunda imagen
     1200×630 en inglés para quien comparte `?lang=en`, hasta donde una página estática lo permita.
     Evidencia: `tools/og.mjs` sólo hace la española.
+42. **Los reportes que faltan** · Contenido. La app ya hace resumen de turno, salud del sitio, cruces de línea
+    y recorrido de camiones; la página muestra seis tipos y ninguno de esos. Evidencia:
+    `reports.type.*` en `static/js/i18n.js` del producto.
+43. **Encontrar un momento sin mirar horas** · Contenido. Una tarjeta para la búsqueda: por palabras, por
+    parecido y por franja horaria. Evidencia: `src/web/routes/search.py` (`MARKET-1`, `MARKET-53`,
+    `MARKET-89`); hoy es media frase en «Seguimiento».
 
 ## Calidad: pendientes
 
@@ -248,20 +254,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 39 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 40 · EXPANSION · Accesibilidad
-
-- **Con el alto contraste de Windows ya se distingue todo.** La pestaña y el idioma elegidos usan el color
-  de selección del sistema; los botones, un borde; las barras, su marco y cuánto llevan; la etapa hecha,
-  su punto lleno. Antes nada de eso se veía, porque iba sólo en el fondo.
-- **El titular se lee entero:** el sistema pone una placa tras cada línea y una tapaba los rabos de la
-  anterior. Sin escena detrás, tampoco la necesita.
-- **Prueba:** escenario nuevo con `forcedColors: 'active'`; con el CSS anterior falla en todo lo de arriba.
-- Skill de turno: `broken-links` (revisó anclas y rutas citadas también en los `.md` del repo).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #36
-- **Siguiente:** 41 FIDELIDAD.
+Las iteraciones 1 a 40 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 41 · FIDELIDAD · Fidelidad
 
@@ -370,3 +363,17 @@ Las iteraciones 1 a 39 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #44
 - **Siguiente:** 49 FIDELIDAD.
+
+### 2026-12-23 · Iteración 49 · FIDELIDAD · Fidelidad
+
+- `producto --diff`: 21 commits (seguridad, zonas y cámaras cifradas); nada que la página diga distinto.
+- **«Altercado» pasa a «Posible altercado»**, que es como lo llama la app en los dos idiomas: es una señal para
+  mirar, no una certeza. Cambian la pestaña, su descripción, el tercer paso, la escena y la ficha.
+- **Guarda nueva:** 17 nombres que la página comparte con la app (incidentes, reportes, vistas) se comparan, en
+  es y en, con `static/js/i18n.js` de `origin/dev` (`nombres` en `docs/afirmaciones.json`). Los que la página
+  cambia a propósito («Mapa de calor» por «Calor») están anotados ahí.
+- La app ya tiene 11 tipos de reporte y la página muestra 6, sin decir que son todos: va a la hoja de ruta.
+- Skill de turno: `frontend-design` (el texto también es diseño: una cosa se llama igual en la página y en el producto).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #45
+- **Siguiente:** 50 EXPANSIÓN.
