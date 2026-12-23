@@ -429,3 +429,30 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh --en-curso` → Todo en verde (test 35/35).
 - PR: #12
 - **Siguiente:** iteración 19, CALIDAD: QA activa y los pendientes de Calidad.
+
+### 2026-12-22 · Iteración 19 · CALIDAD · Idiomas
+
+- **Pendientes saltados con motivo:** la cabecera que se oculta con el selector (issue #9) y el
+  separador de miles están en loop5; `i18n-pending` de 3 s sale de la lista: se decidió dejarlo
+  (iteración 15), es la red contra una página en blanco si `i18n.js` no carga.
+- **«Sin traducir» pasa de AVISO a FALLA** (pendiente de Calidad): `tools/check.mjs` tiene
+  `IGUALES_A_PROPOSITO` con las seis claves que se escriben igual en es y en y su motivo
+  («Dashboards», «Roadmap», «Dashboard» ×2, el horario «22:00 – 06:00» y «Monitor»). Cualquier
+  otra clave con el mismo texto en los dos idiomas falla y dice dónde anotarla; una excepción que
+  ya no hace falta, también. Antes, una traducción olvidada salía como un AVISO más entre seis y
+  la puerta seguía verde.
+- **Prueba:** caso nuevo en `tools/check.test.mjs` (fig1 con el texto español en inglés; «Monitor»
+  traducido deja la excepción sobrando); sin el cambio falla.
+- **Routine:** `get_trigger` (sólo lectura) de `trig_01RY3ekYUyVDvTt4SbWpZRao`: el prompt calza
+  con `docs/ROUTINE.md`, cron `31 */6 * * *`, apagada. No se toca (la rotación está en pausa y
+  esta corrida es a mano).
+- **QA activa en Chromium** (esta corrida): contraste de todo el texto, 320 px y texto espaciado,
+  sin JavaScript (0 de 71 textos ocultos), foco visible en 60 paradas, encabezados en orden, CLS
+  0,001 / 0,063; el LCP de ~4 s quedó como ítem 23. El «Saltar al contenido» que se ve en una
+  captura de elemento a 390 px es un artefacto de la captura (el enlace está a −60 px).
+- **Bitácora rotada** otra vez (guarda 8: 41 077 bytes): las iteraciones 8 a 11 pasan a
+  `BITACORA_ARCHIVO.md`.
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde (test 36/36).
+- PR: #12
+- **Siguiente:** iteración 20, EXPANSIÓN: la página sin JavaScript (ítem 18) o el LCP (ítem 23),
+  el que no repita eje.

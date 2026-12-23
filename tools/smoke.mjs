@@ -801,6 +801,49 @@ for (const javaScriptEnabled of [true, false]) {
   });
 }
 
+for (const [como, opciones] of [['escritorio', escritorio], ['celular', celular]]) {
+  escenario(`Carga con la intro, ${como}`, async (abrir) => {
+    const page = await abrir(opciones);
+    await page.addInitScript(() => {
+      window.medida = { lcp: 0, cls: 0, titular: 0, destello: false };
+      const ver = (type, fn) => new PerformanceObserver((l) => l.getEntries().forEach(fn)).observe({ type, buffered: true });
+      ver('largest-contentful-paint', (e) => { window.medida.lcp = e.startTime; });
+      ver('layout-shift', (e) => { if (!e.hadRecentInput) window.medida.cls += e.value; });
+      // El LCP no mira si algo tapa el texto: esto anota cuándo la cortina deja ver el titular, y si se
+      // vio un cuadro antes de que la intro lo cubriera.
+      const mirar = (t) => {
+        const h = document.querySelector('h1'), caja = h && h.getBoundingClientRect();
+        if (caja && caja.height && document.styleSheets.length) {
+          const cortina = document.querySelector('.intro');
+          const tapado = cortina && getComputedStyle(cortina).display !== 'none' && caja.top + caja.height / 2 < cortina.getBoundingClientRect().height * (1 - (parseFloat((getComputedStyle(cortina).clipPath.match(/inset\(0px 0px ([\d.]+)%/) || [])[1]) || 0) / 100);
+          if (tapado) window.medida.cubierto = true;
+          else if (!window.medida.cubierto) window.medida.destello = true;
+          else { window.medida.titular = t; return; }
+        }
+        requestAnimationFrame(mirar);
+      };
+      requestAnimationFrame(mirar);
+    });
+    await step(page, `carga ${como}: el titular se ve antes de 2,5 s (LCP y cortina) y nada se mueve (CLS < 0,1)`, async () => {
+      await page.goto(`${base}/?lang=es`);
+      await esperaIntro(page);
+      await page.waitForTimeout(300);
+      const m = await page.evaluate(() => window.medida);
+      const datos = `LCP ${Math.round(m.lcp)} ms, titular a la vista a los ${Math.round(m.titular)} ms, CLS ${m.cls.toFixed(3)}`;
+      if (m.destello) throw new Error(`la página se ve un cuadro antes de que la intro la cubra (${datos})`);
+      if (!m.lcp || !m.titular || m.lcp > 2500 || m.titular > 2500 || m.cls >= 0.1) throw new Error(datos);
+      page.anotar(`    ${datos}`);
+    });
+    await step(page, `carga ${como}: sin main.js la intro se retira igual`, async () => {
+      await page.route('**/main.js', (r) => r.fulfill({ contentType: 'text/javascript', body: '' }));
+      await page.evaluate(() => sessionStorage.clear());
+      await page.reload();
+      await page.waitForFunction(() => getComputedStyle(document.querySelector('.intro')).visibility === 'hidden', null, { timeout: 4000 });
+    });
+    await page.context().close();
+  });
+}
+
 escenario('Escritorio 1280×800, impresión', async (abrir) => {
   const page = await abrir({ ...escritorio, reducedMotion: 'reduce' });
   await step(page, 'impresión: PDF A4 de pocas hojas y liviano', async () => {

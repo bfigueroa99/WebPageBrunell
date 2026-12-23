@@ -14,9 +14,9 @@ window.BrunellI18n = {
     'meta.ogDesc': 'AI-powered video monitoring that detects, understands and alerts. No cloud, on your own premises.',
 
     'skip': 'Skip to content',
-    'intro.1': 'Starting node',
+    'intro.1': 'Starting up',
     'intro.2': 'Connecting cameras',
-    'intro.3': 'Analysis online',
+    'intro.3': 'Analysis running',
 
     'brand.aria': 'Brunell – back to top',
     'nav.aria': 'Main',
