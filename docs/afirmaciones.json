@@ -155,6 +155,13 @@
         "src/core/webhook_dispatch.py",
         "src/web/routes/integrations.py"
       ]
+    },
+    "faq12.a": {
+      "fila": "Incidentes de comportamiento",
+      "codigo": [
+        "src/core/config.py",
+        "src/ai/background.py"
+      ]
     }
   },
   "incidentes_fuente": "Nombre de incidente que muestra la página → el tipo que lo emite en Brunell_Node (TIPOS_EVENTO_VALIDOS de src/core/alert_rules.py; --medir los guarda en tipos_evento). --check falla si uno no está aquí o si el producto dejó de emitirlo, aunque su interfaz lo siga nombrando para las filas viejas.",
@@ -365,6 +372,14 @@
     "src/web/routes/integrations.py": [
       "/integrations/external-events",
       "control de acceso"
+    ],
+    "src/core/config.py": [
+      "clip_retention_days: int = 30",
+      "clip_max_disk_mb",
+      "continuous_recording_enabled: bool = False"
+    ],
+    "src/ai/background.py": [
+      "def enforce_clip_disk_cap"
     ]
   },
   "nombres_fuente": "Los nombres que la página comparte con la app, con su clave en static/js/i18n.js del producto: `--medir` guarda sus dos idiomas y `--check` falla si la página le pone otro (sin mirar mayúsculas). Los que la página cambia a propósito no van aquí: «Mapa de calor» (Calor), «Seguimiento» (Tracking), «Estado del equipo» (Recursos), «Administración» (Admin), «Flujo de tránsito» (Flujo de tráfico), «Resumen general» (Personalizado), «Multi-camera» (Multicam).",
