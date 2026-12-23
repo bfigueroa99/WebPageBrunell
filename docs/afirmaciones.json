@@ -73,6 +73,22 @@
       "fila": "Reportes",
       "codigo": "src/web/routes/reports.py"
     },
+    "rtype.7d": {
+      "fila": "Reportes",
+      "codigo": "src/web/routes/reports.py"
+    },
+    "rtype.8d": {
+      "fila": "Reportes",
+      "codigo": "src/web/routes/reports.py"
+    },
+    "rtype.9d": {
+      "fila": "Reportes",
+      "codigo": "src/web/routes/reports.py"
+    },
+    "rtype.10d": {
+      "fila": "Reportes",
+      "codigo": "src/web/routes/reports.py"
+    },
     "tab1.desc": {
       "fila": "Incidentes de comportamiento"
     },
@@ -367,7 +383,11 @@
       "peak_occupancy",
       "avg_occupancy",
       "\"csv\"",
-      "\"pdf\""
+      "\"pdf\"",
+      "def _gen_shift_summary",
+      "def _gen_site_health",
+      "def _gen_crossings",
+      "def _gen_truck_route"
     ],
     "src/web/routes/search.py": [
       "encode_text_query"

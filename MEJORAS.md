@@ -133,9 +133,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 39. ~~**La demo a mano a mitad de camino**~~ hecho en #58 · Conversión.
 40. ~~**¿Cada persona elige qué avisos recibe?**~~ hecho en #60 · Contenido.
 41. ~~**La vista previa del enlace en inglés**~~ hecho en #62 · Idiomas.
-42. **Los reportes que faltan** · Contenido. La app ya hace resumen de turno, salud del sitio, cruces de línea
-    y recorrido de camiones; la página muestra seis tipos y ninguno de esos. Evidencia:
-    `reports.type.*` en `static/js/i18n.js` del producto.
+42. ~~**Los reportes que faltan**~~ hecho en #64 · Contenido.
 43. **Encontrar un momento sin mirar horas** · Contenido. Una tarjeta para la búsqueda: por palabras, por
     parecido y por franja horaria. Evidencia: `src/web/routes/search.py` (`MARKET-1`, `MARKET-53`,
     `MARKET-89`); hoy es media frase en «Seguimiento».
@@ -252,20 +250,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 58 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 59 · CALIDAD · Calidad
-
-- **`tools/publicado.mjs` se saltó** (Pages apagado). Se midió cada texto a seis anchos en los dos idiomas.
-- **El inglés no era el problema:** ningún texto suyo se sale. Lo que se cortaba, en los dos, eran las filas de la
-  maqueta por debajo de 390 px: «312 entradas · 298 sali…». Ahora bajan de línea.
-- **Guarda:** cuatro escenarios del smoke (320 y 1280 px, es y en) miran las cuatro vistas de la maqueta: nada
-  cortado, nada fuera de su botón y ningún botón en dos líneas. Con el CSS anterior fallan los dos de 320.
-- Tres pendientes nuevos de Calidad.
-- Skill de turno: `make-interfaces-feel-better` (su regla del ajuste de línea (`text-wrap: pretty`) resuelve las filas de la maqueta).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #55
-- **Siguiente:** 60 EXPANSIÓN.
+Las iteraciones 1 a 59 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 60 · EXPANSION · Contenido
 
@@ -372,3 +357,17 @@ Las iteraciones 1 a 58 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #63
 - **Siguiente:** 68 EXPANSION: los reportes que faltan.
+
+### 2026-12-23 · Iteración 68 · EXPANSION · Contenido
+
+- **La sección de reportes mostraba seis tipos y el producto hace diez.** Se suman resumen de turno, salud del sitio,
+  cruces de línea y recorrido de camiones, con el nombre que les da la app en cada idioma.
+- **Lo que no se dice:** las falsas alarmas del reporte de salud, porque la app sólo las cuenta si los casos de alarma
+  están encendidos, y vienen apagados.
+- **Señas:** `producto.mjs` avisa si el producto quita alguno de los cuatro generadores.
+- **Diseño:** en el escritorio el texto acompaña a la grilla al bajar; en el celular son una lista con líneas, más corta
+  que diez tarjetas.
+- Skill de turno: `design-critique` (al mirar las diez en pantalla aparecieron un hueco a la izquierda y una columna muy larga en el celular; los dos se corrigieron).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #64
+- **Siguiente:** 69 FIDELIDAD.

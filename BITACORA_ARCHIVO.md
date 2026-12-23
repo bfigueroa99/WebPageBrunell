@@ -1030,3 +1030,16 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #54
 - **Siguiente:** 59 CALIDAD.
+
+### 2026-12-23 · Iteración 59 · CALIDAD · Calidad
+
+- **`tools/publicado.mjs` se saltó** (Pages apagado). Se midió cada texto a seis anchos en los dos idiomas.
+- **El inglés no era el problema:** ningún texto suyo se sale. Lo que se cortaba, en los dos, eran las filas de la
+  maqueta por debajo de 390 px: «312 entradas · 298 sali…». Ahora bajan de línea.
+- **Guarda:** cuatro escenarios del smoke (320 y 1280 px, es y en) miran las cuatro vistas de la maqueta: nada
+  cortado, nada fuera de su botón y ningún botón en dos líneas. Con el CSS anterior fallan los dos de 320.
+- Tres pendientes nuevos de Calidad.
+- Skill de turno: `make-interfaces-feel-better` (su regla del ajuste de línea (`text-wrap: pretty`) resuelve las filas de la maqueta).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #55
+- **Siguiente:** 60 EXPANSIÓN.
