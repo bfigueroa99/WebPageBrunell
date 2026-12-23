@@ -29,3 +29,9 @@ test('sobre un sitio roto, cada escenario informa lo suyo bajo su título y la s
     assert.match(r.stdout, /fallo\(s\)\.\s*$/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('--capturas sin carpeta sale 2 y no abre nada', () => {
+  const r = smoke('--capturas');
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /^uso: /);
+});

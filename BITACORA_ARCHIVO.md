@@ -534,3 +534,20 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
   lo que se fusione en master. En la hoja quedan, con evidencia: LCP de ~4 s (23), controles de
   44 px en el celular (25), pausar la cinta y las escenas (21), sin JavaScript (18), teclado
   (19), la 404 en rutas profundas (22) y la CSP sin estilos en línea (24).
+
+### 2026-12-23 · Iteración 22 · EXPANSION · Accesibilidad
+
+- **La página sin JavaScript** (hoja, ítem 18). La hoja decía «0 de 71 textos ocultos»: no era cierto. Con
+  scripts apagados, a 390 px, había 68 textos sin ver: los pasos 2 y 3 de «Cómo funciona», la
+  descripción de los cuatro incidentes y tres vistas de la maqueta; además, botones que no hacían nada.
+- **Arreglo:** reglas `html:not(.js)` en `sections.css`. Lo fijado al scroll vuelve al flujo, pasos e
+  incidentes se leen enteros, y salen las escenas vacías, la maqueta con pestañas, el idioma y el menú.
+- **Prueba:** escenario nuevo del smoke con `javaScriptEnabled: false`; sin las reglas falla con los 68.
+- **Portugués** (ítem 14) pasa a «En espera»: el producto sólo habla es y en, y el loop lo elegía
+  siempre primero. El #6 queda frenado (falta el correo de destino).
+- **Hoja repuesta** a 15 con evidencia, y cinco pendientes nuevos en Calidad.
+- **Cifras:** 85 → 89 %, 1630 → 1740 cerrados (origin/dev 686deb06156c).
+- Skill de turno: `technical-seo` (rastreo e indexación: qué recibe quien no ejecuta scripts).
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: #18
+- **Siguiente:** iteración 23, CALIDAD: el smoke con los escenarios a la vez.

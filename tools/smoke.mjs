@@ -4,9 +4,13 @@
    del celular), en escritorio y en celular, con y sin «reducir movimiento».
 
      node tools/smoke.mjs [--raiz <dir>] [--solo <texto>] [--medir [--forzar]]
+     node tools/smoke.mjs --capturas <dir>
 
    Los escenarios corren a la vez, hasta uno por núcleo (máximo cuatro). `--solo` deja los que
    llevan ese texto en el título, para trabajar en uno; la puerta los corre todos.
+
+   `--capturas` no prueba nada: deja en <dir> la página entera en tres PNG (escritorio, celular y
+   escritorio en inglés), con «reducir movimiento» para que salga todo a la vista.
 
    Línea base: el último escenario mide la página en el celular (bytes y peticiones propias,
    controles bajo 44 px, textos bajo contraste, imágenes sin alt, CLS) y la compara con
@@ -23,7 +27,7 @@
    Chromium: PLAYWRIGHT_CHROMIUM_PATH, si no el conocido de /opt/pw-browsers, si no el de
    Playwright (`npm i -g playwright && npx playwright install chromium`). */
 import http from 'node:http';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -36,6 +40,11 @@ const opt = (n) => { const i = args.indexOf(n); return i >= 0 && args[i + 1] != 
 const raiz = resolve(opt('--raiz') || join(dirname(fileURLToPath(import.meta.url)), '..'));
 const CHROMIUM_CONOCIDO = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 const solo = opt('--solo');
+const capturas = opt('--capturas');
+if (args.includes('--capturas') && (!capturas || capturas.startsWith('--'))) {
+  console.error('uso: node tools/smoke.mjs --capturas <dir>');
+  process.exit(2);
+}
 const t0 = Date.now();
 
 const MIME = {
@@ -1020,6 +1029,24 @@ try {
   console.error(`Falta Chromium: ${e.message.split('\n')[0]} (probé: ${probadas.join(', ')})`);
   server.close();
   process.exit(2);
+}
+if (capturas) {
+  mkdirSync(capturas, { recursive: true });
+  const tomas = [['escritorio', 1280, 800, 'es'], ['celular', 390, 844, 'es'], ['escritorio-en', 1280, 800, 'en']];
+  let errores = 0;
+  await Promise.all(tomas.map(async ([nombre, width, height, locale]) => {
+    const page = await abrir({ viewport: { width, height }, reducedMotion: 'reduce', isMobile: width < 500, hasTouch: width < 500, locale });
+    await page.goto(base);
+    await page.waitForFunction(() => document.documentElement.classList.contains('intro-done'));
+    await recorrer(page);
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.screenshot({ path: join(capturas, `${nombre}.png`), fullPage: true });
+    errores += page.errors.length;
+    console.log([join(capturas, `${nombre}.png`), ...page.errors].join('\n  ✗ '));
+  }));
+  await browser.close();
+  server.close();
+  process.exit(errores ? 1 : 0);
 }
 const informes = elegidos.map(() => null);
 let proximo = 0, impresos = 0;

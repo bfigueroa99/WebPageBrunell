@@ -17,6 +17,10 @@
          loop:necesita-humano y un comentario; un PR que no se pudo fusionar, un issue con esa
          etiqueta que lo nombra («PR #k espera a Benjamin: …»; si ya hay uno abierto, se reusa).
          Todo lo que escribe lleva <!-- loop -->. Salida: 0 hecho · 2 no pude (gh, #k cerrado).
+     node tools/loop.mjs --huerfanas
+         Ramas loop/* de origin que nunca tuvieron PR: trabajo de una sesión que murió antes de
+         abrirlo. Las que ya se fusionaron o cerraron se cuentan aparte. Nada se borra: decide
+         Benjamin. Salida: 0 ninguna · 1 hay · 2 sin la lista de ramas o de PR.
      node tools/loop.mjs --check [--en-curso] [--archivo <ruta>] [--sin-git] [--raiz <dir>]
          Nueve guardas sobre los archivos locales; una línea `FALLA guarda n: …` por falla.
          Salida: 0 ok · 1 hay fallas · 2 no evaluable. Con --en-curso la última entrada de la
@@ -309,6 +313,24 @@ function ramaLibre(base) {
   }
 }
 
+/* ---------- --huerfanas ---------- */
+
+function huerfanas() {
+  const q = spawnSync('git', ['-C', raiz, 'ls-remote', '--heads', 'origin', 'loop/*'], { encoding: 'utf8' });
+  if (q.status !== 0) noEvaluable(`no pude listar las ramas de origin (${(q.stderr || '').trim().split('\n')[0]})`);
+  const ramas = q.stdout.split('\n').filter(Boolean).map((l) => l.split('\t')[1].replace('refs/heads/', ''));
+  // Todos los PR, no sólo los abiertos: una rama fusionada ya cumplió y no es trabajo perdido.
+  const prs = gh('--paginate', `repos/${REPO}/pulls?state=all&per_page=100`, '--jq', '.[] | {number, state, rama: .head.ref}');
+  if (!prs.ok || !prs.filas.length) noEvaluable(`no pude listar los PR (${prs.error || 'volvió vacío'})`);
+  const estados = new Map();
+  for (const p of prs.filas) if (estados.get(p.rama) !== 'open') estados.set(p.rama, p.state);
+  const sinPr = ramas.filter((r) => !estados.has(r));
+  for (const r of sinPr) console.log(`HUÉRFANA ${r}`);
+  const abiertas = ramas.filter((r) => estados.get(r) === 'open').length;
+  console.log(`${ramas.length} ramas loop/* · ${sinPr.length} sin PR · ${abiertas} con PR abierto · ${ramas.length - sinPr.length - abiertas} con PR ya cerrado`);
+  process.exit(sinPr.length ? 1 : 0);
+}
+
 /* ---------- --frenar ---------- */
 
 /** Lo que la sesión no puede resolver queda a la vista de Benjamin y fuera del alcance de la
@@ -470,15 +492,16 @@ function check() {
   console.log(`OK · ${bit.length} iteración(es) en la bitácora · ${pendientes.length} pendientes en la hoja · prompt de la Routine ${bytesPrompt} bytes · MEJORAS.md ${bytes} bytes`);
 }
 
-const modos = args.filter((a) => ['--siguiente', '--check', '--frenar'].includes(a));
-const validos = ['--siguiente', '--check', '--frenar', '--motivo', '--en-curso', '--archivo', '--sin-git', '--raiz'];
+const modos = args.filter((a) => ['--siguiente', '--check', '--frenar', '--huerfanas'].includes(a));
+const validos = ['--siguiente', '--check', '--frenar', '--huerfanas', '--motivo', '--en-curso', '--archivo', '--sin-git', '--raiz'];
 // Los valores de las opciones (un motivo puede empezar con «--») no son banderas.
 const CON_VALOR = ['--motivo', '--archivo', '--raiz', '--frenar'];
 const valores = new Set(CON_VALOR.filter((o) => args.includes(o)).map((o) => args[args.indexOf(o) + 1]));
 if (modos.length !== 1 || args.some((a) => a.startsWith('--') && !validos.includes(a) && !valores.has(a))) {
-  console.error('uso: node tools/loop.mjs (--siguiente | --check [--en-curso] | --frenar <k> --motivo "<texto>") [--archivo <ruta>] [--sin-git] [--raiz <dir>]');
+  console.error('uso: node tools/loop.mjs (--siguiente | --huerfanas | --check [--en-curso] | --frenar <k> --motivo "<texto>") [--archivo <ruta>] [--sin-git] [--raiz <dir>]');
   process.exit(2);
 }
 if (modos[0] === '--siguiente') siguiente();
 else if (modos[0] === '--frenar') frenar();
+else if (modos[0] === '--huerfanas') huerfanas();
 else check();
