@@ -23,7 +23,7 @@ test('sobre un sitio roto, cada escenario informa lo suyo bajo su título y la s
     const r = smoke('--raiz', dir, '--solo', 'impresión');
     if (r.status === 2) return t.skip('sin Chromium');
     assert.equal(r.status, 1, r.stdout + r.stderr);
-    assert.match(r.stdout, /^Escritorio 1280×800, impresión\n {2}[✓✗] impresión: PDF/);
+    assert.match(r.stdout, /^Escritorio 1280×800, impresión en español · [\d,]+ s\n {2}[✓✗] impresión: PDF/);
     assert.match(r.stdout, /✗ impresión: papel blanco/);
     assert.doesNotMatch(r.stdout, /Línea base/);
     assert.match(r.stdout, /fallo\(s\)\.\s*$/);

@@ -162,7 +162,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquiera. En orden.
 
 - `tools/publicado.mjs` (commit_dev publicado contra master) cuando Pages esté activo.
-- Lo que se imprime en inglés: el smoke sólo revisa la impresión en español.
+- `main.js`, `scene.js` y `sections.css` no tienen presupuesto propio: `linea_base` mira el total, no cuál creció.
 
 ## Pendiente de Benjamin
 
@@ -252,22 +252,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 57 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 58 · EXPANSION · Rendimiento y privacidad
-
-- **Calidad según el equipo:** si dibujar un cuadro cuesta más de 8 ms de media, las escenas bajan a 1× y, si no
-  alcanza, a 15 cuadros por segundo. No vuelven a subir. (Lo que no se ve ya no se dibuja desde la 51.)
-- **Medido con la CPU ×6:** la portada cuesta 6 ms por cuadro y «Cómo funciona», con cuatro
-  cámaras, 8,4: es la única que pasa del tope y ahí baja.
-  Con la CPU normal, 1 a 1,6 ms y no baja nada.
-- **«Ahorro de datos» parte quieta,** con el botón de siempre para ponerla en marcha y recordarlo. La batería no se
-  consulta: sólo Chromium la expone y sirve para seguir a la gente.
-- **Prueba:** el smoke usa un reloj de mentira, porque el de una máquina compartida mide a los vecinos.
-- Skill de turno: `accessibility-engineering` (el ahorro de datos usa el botón de pausa que ya existe, así la persona siempre puede cambiarlo).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #54
-- **Siguiente:** 59 CALIDAD.
+Las iteraciones 1 a 58 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 59 · CALIDAD · Calidad
 
@@ -373,3 +358,17 @@ Las iteraciones 1 a 57 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #62
 - **Siguiente:** 67 CALIDAD.
+
+### 2026-12-23 · Iteración 67 · CALIDAD · Calidad
+
+- **Impresión en los dos idiomas:** el smoke corre las mismas reglas de papel (blanco, contraste, nada plegado) en
+  español y en inglés. Antes sólo en español.
+- **Lo que apareció al mirar controles en el papel:** la demo de «dibuja tu zona» se imprimía con su campo y sus
+  botones, y las invitaciones a la demo quedaban sin botón. Ya no se imprimen; el paso falla si vuelven.
+- **La prueba en navegador dice cuánto tarda cada escenario.** Con seis a la vez en vez de cuatro bajaba de 54 a 45 s,
+  pero el peor toque medía 216 ms por la carga de la propia prueba. Se quedó en cuatro.
+- `tools/publicado.mjs` se saltó: Pages sigue apagado.
+- Skill de turno: `accessibility-engineering` (el flujo manual: lo que un lector recibe por otro medio, aquí el papel, se revisa con las mismas reglas de contraste y contenido).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #63
+- **Siguiente:** 68 EXPANSION: los reportes que faltan.
