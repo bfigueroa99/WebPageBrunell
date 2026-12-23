@@ -738,3 +738,17 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #32
 - **Siguiente:** 37 FIDELIDAD, con `producto --diff`.
+
+### 2026-12-23 · Iteración 37 · FIDELIDAD · Fidelidad
+
+- `producto --diff`: sin cambios desde la iteración 33. Se revisó «En el horizonte», que ninguna guarda miraba,
+  contra el backlog de origin/dev (`docs/PRODUCT_LOOP.md` y la tabla de mercado del plan).
+- **«Búsqueda con tus propias palabras» ya existe** (`MARKET-1`, `src/web/routes/search.py`, cuadro en la
+  vista Seguimiento). Salió del horizonte y la tarjeta «Cuánto se queda cada uno» la dice, con su ejemplo.
+- Siguen abiertos y se quedan: patentes (`MARKET-5`), video más fluido (`MARKET-26`), sonido (`MARKET-9`),
+  fuego y humo (`MARKET-63`) y color de vehículos (`MARKET-59`): les falta calibrar con casos reales.
+- **Guarda nueva:** `--medir` anota si cada ítem sigue abierto y `--check` falla cuando uno cierra.
+- Skill de turno: `content-translation` (se adapta el ejemplo, no se traduce palabra por palabra: «person in a red jacket», con las comillas de cada idioma).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #33
+- **Siguiente:** 38 EXPANSIÓN, primer pendiente de la Hoja.

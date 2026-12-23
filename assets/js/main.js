@@ -18,14 +18,23 @@
 
   /* ---------- Idioma ---------- */
 
-  // El español es el texto original del HTML; el inglés vive en i18n.js.
+  // El español es el texto original del HTML; el inglés vive en i18n.js, que se baja sólo si hace falta.
   // El idioma inicial ya lo decidió el script del <head> (html[lang]).
-  const I18N = window.BrunellI18n || { en: {}, es: {} };
-  let lang = root.lang === 'en' ? 'en' : 'es';
+  const ES = { 'menu.open': 'Abrir menú', 'menu.close': 'Cerrar menú' };   // lo que el HTML no trae
+  const ingles = () => (window.BrunellI18n && window.BrunellI18n.en) || {};
+  let lang = 'es';
   const tr = (key) => {
-    const d = I18N[lang] || {};
+    const d = lang === 'en' ? ingles() : ES;
     return d[key] != null ? d[key] : null;
   };
+  /** Llama a listo() con el inglés ya cargado, o a falla() si no se pudo bajar. */
+  function conIngles(listo, falla) {
+    if (window.BrunellI18n) { listo(); return; }
+    let s = $('script[src$="i18n.js"]');
+    if (!s) { s = document.createElement('script'); s.src = 'assets/js/i18n.js'; document.head.append(s); }
+    s.addEventListener('load', listo, { once: true });
+    s.addEventListener('error', () => { s.remove(); if (falla) falla(); }, { once: true });
+  }
 
   // Se guarda el español antes de tocar nada, para poder volver a él.
   const i18nNodes = $$('[data-i18n]').map((el) => ({ el, key: el.dataset.i18n, es: el.innerHTML.trim() }));
@@ -42,13 +51,14 @@
     { el: $('meta[property="og:title"]'), key: 'meta.ogTitle' },
     { el: $('meta[property="og:description"]'), key: 'meta.ogDesc' },
   ].filter((m) => m.el).map((m) => Object.assign(m, { es: m.text ? m.el.textContent : m.el.getAttribute('content') }));
+  const correos = $$('[data-i18n-subject]').map((a) => ({ a, es: a.getAttribute('href') }));
   const langHooks = [];   // secciones con texto armado por JS se registran aquí
 
   function applyLang(next, remember) {
     lang = next === 'en' ? 'en' : 'es';
     root.lang = lang;
     root.dataset.listo = root.dataset.listo || '0';   // los textos ya son los de este idioma
-    const en = lang === 'en' ? I18N.en : null;
+    const en = lang === 'en' ? ingles() : null;
     const pick = (key, es) => (en && en[key] != null ? en[key] : es);
     i18nNodes.forEach((n) => { n.el.innerHTML = pick(n.key, n.es); });
     i18nAttrs.forEach((a) => a.el.setAttribute(a.attr, pick(a.key, a.es)));
@@ -58,9 +68,9 @@
     });
     // Del correo se traducen el asunto y el mensaje: el destinatario queda como esté en el HTML.
     // Los saltos de línea de un mailto van como CRLF (RFC 6068).
-    $$('[data-i18n-subject]').forEach((a) => {
+    correos.forEach(({ a, es }) => {
       const pon = (href, campo, txt) => (txt ? href.replace(new RegExp(`([?&]${campo}=)[^&]*`), `$1${encodeURIComponent(txt.replace(/\n/g, '\r\n'))}`) : href);
-      a.setAttribute('href', pon(pon(a.getAttribute('href'), 'subject', tr(a.dataset.i18nSubject)), 'body', tr(a.dataset.i18nBody)));
+      a.setAttribute('href', pon(pon(es, 'subject', tr(a.dataset.i18nSubject)), 'body', tr(a.dataset.i18nBody)));
     });
     $$('.lang [data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
     langHooks.forEach((fn) => fn(lang));
@@ -79,6 +89,7 @@
   // Cambio con un breve fundido a negro, como un corte de cámara.
   function switchLang(next) {
     if (next === lang) return;
+    if (next === 'en' && !window.BrunellI18n) { conIngles(() => switchLang(next)); return; }
     if (reduce) { applyLang(next, true); return; }
     root.classList.add('lang-fade');
     setTimeout(() => {
@@ -88,7 +99,8 @@
   }
 
   $$('.lang [data-lang]').forEach((b) => b.addEventListener('click', () => switchLang(b.dataset.lang)));
-  applyLang(lang, false);
+  if (root.lang === 'en') conIngles(() => applyLang('en', false), () => applyLang('es', false));
+  else applyLang('es', false);
 
   /* ---------- Intro ---------- */
 

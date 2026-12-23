@@ -5,6 +5,8 @@
  * Cada clave corresponde a un atributo data-i18n="clave" del HTML; los valores
  * pueden traer HTML simple (<br>, <b>). Los textos de las escenas de cámara
  * (PERSONA / PERSON, MERODEO / LOITERING…) están en scene.js.
+ *
+ * Este archivo se baja sólo cuando la página va en inglés (script del <head> y conIngles en main.js).
  */
 window.BrunellI18n = {
   en: {
@@ -308,13 +310,5 @@ window.BrunellI18n = {
     'footer.aria': 'Footer',
     'footer.legal': 'Brunell. Smart, local and private video monitoring.',
 
-  },
-
-  // Textos dinámicos en español (los del HTML se toman de la propia página).
-  es: {
-    'menu.open': 'Abrir menú',
-    'menu.close': 'Cerrar menú',
-    'cta.subject': 'Quiero conocer Brunell',
-    'cta.body': 'Hola:\n\nQuiero ver una demostración de Brunell.\n\nQué lugar quiero cuidar: \nCuántas cámaras tengo: \nCuándo me acomoda conversar: \n\nGracias.',
   },
 };
