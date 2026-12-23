@@ -1134,8 +1134,8 @@ escenario('Toques con la CPU de un teléfono (INP)', async (abrir) => {
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     // Los toques que más trabajo dan: el menú, el idioma, un incidente, una vista de la maqueta y una pregunta.
-    // Tres vueltas y vale la mejor de cada uno: el reloj de una máquina compartida también mide a los vecinos.
-    for (let vuelta = 0; vuelta < 3; vuelta++) {
+    // Dos vueltas y vale la mejor de cada uno: el reloj de una máquina compartida también mide a los vecinos.
+    for (let vuelta = 0; vuelta < 2; vuelta++) {
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       await page.waitForTimeout(300);
       for (const sel of ['.menu-toggle', '.menu-toggle', '.header .lang [data-lang="en"]', '.header .lang [data-lang="es"]', '.itab:nth-child(3)', '.dtab:nth-child(4)', '.faq details:nth-child(2) summary']) {

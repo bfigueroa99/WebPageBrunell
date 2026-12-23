@@ -186,15 +186,33 @@ function rutasCitadas() {
   try { et = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8')).etapas || {}; } catch { /* sin etapas */ }
   return [...new Set([...Object.values(a), ...Object.values(et)].flatMap((e) => [].concat(e.codigo || [])))].sort();
 }
+/** Los textos de esas rutas en origin/dev, con un solo git: uno por ruta era lo que hacía lenta la medición.
+    La que no está queda fuera del Map. */
+function leerVarios(dir, rutas) {
+  const r = spawnSync('git', ['-C', dir, 'cat-file', '--batch'], { input: rutas.map((x) => `origin/dev:${x}\n`).join(''), maxBuffer: 256 * 1024 * 1024 });
+  const textos = new Map();
+  let i = 0;
+  for (const ruta of rutas) {
+    const fin = r.stdout.indexOf(10, i);
+    if (fin < 0) break;
+    const m = / blob (\d+)$/.exec(r.stdout.toString('utf8', i, fin));   // «<sha> blob <bytes>» o «… missing»
+    i = fin + 1;
+    if (!m) continue;
+    textos.set(ruta, r.stdout.toString('utf8', i, i + Number(m[1])));
+    i += Number(m[1]) + 1;
+  }
+  return textos;
+}
 /** Si cada ruta citada existe en origin/dev (por el árbol: sirve también en el clon disperso) y dice sus
     señas: true, false si no está, o la seña que perdió. */
 function codigoCitado(dir) {
   let senas = {};
   try { senas = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8')).senas || {}; } catch { /* sin señas */ }
-  return Object.fromEntries(rutasCitadas().map((r) => {
-    const t = git(dir, 'ls-tree', '--name-only', 'origin/dev', '--', r);
-    if (t.status !== 0 || t.stdout.trim() !== r) return [r, false];
-    const texto = git(dir, 'show', `origin/dev:${r}`).stdout || '';
+  const rutas = rutasCitadas();
+  const textos = leerVarios(dir, rutas);
+  return Object.fromEntries(rutas.map((r) => {
+    const texto = textos.get(r);
+    if (texto == null) return [r, false];
     return [r, (senas[r] || []).find((s) => !texto.includes(s)) ?? true];
   }));
 }
