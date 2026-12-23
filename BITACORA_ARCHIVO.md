@@ -456,3 +456,23 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - PR: #12
 - **Siguiente:** iteración 20, EXPANSIÓN: la página sin JavaScript (ítem 18) o el LCP (ítem 23),
   el que no repita eje.
+
+### 2026-12-22 · Iteración 20 · EXPANSION · Accesibilidad
+
+- **Línea base con trinquete** (hoja de ruta, ítem 11; la expansión anterior fue de Rendimiento y
+  el 11 es el primero de otro eje): el último escenario del smoke mide la página en el celular
+  (390 px, es, menos movimiento) y la compara con `docs/linea_base.json`. Falla si algo empeora:
+  peticiones propias, controles bajo 44 px, textos bajo contraste, imágenes sin `alt` (sin
+  margen), CLS (+0,02) y bytes propios (+10 %, porque el contenido crece a propósito). Si algo
+  mejora, avisa que se fije con `node tools/smoke.mjs --medir`, que reescribe el archivo.
+- **Medido hoy:** 202 294 bytes en 6 peticiones, 14 controles bajo 44 px, 0 textos bajo contraste,
+  0 imágenes sin `alt`, CLS 0. Tres corridas seguidas dan los mismos bytes (la primera versión
+  sumaba antes de que llegaran los cuerpos y daba 96 KB o 112 KB).
+- **Prueba:** sobre una copia con una imagen sin `alt` y un botón de 30 px, el paso falla con
+  «peticiones 7 (base 6) · controles_bajo_44px 15 (base 14) · imagenes_sin_alt 1 (base 0)».
+- **Hoja repuesta** a 8 con el ítem 25 (los 14 controles bajo 44 px, que la línea base hace
+  visibles).
+- Validado: `bash tools/verificar.sh --en-curso` → Todo en verde.
+- PR: #12
+- **Siguiente:** iteración 21, FIDELIDAD: diff del producto y revisión de las afirmaciones; si
+  el producto no cambió, la próxima mejora de más valor con evidencia.

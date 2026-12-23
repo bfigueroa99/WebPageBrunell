@@ -1,6 +1,77 @@
 {
   "fuente": "Tabla «## Qué hace» del README.md de Brunell_Node en origin/dev; `node tools/producto.mjs --medir` guarda sus filas en docs/producto.json (que_hace) y `--check` falla si una afirmación de la página no está aquí o si su fila desaparece. «sin_fila» es una afirmación cierta en el código pero sin fila en el README: va a Pendiente de Benjamin. «codigo» es la ruta de origin/dev que respalda el detalle de la frase que la fila no dice (velocidad, búsqueda de cámaras, CSV, horarios…): --medir anota si existe y --check falla si desaparece.",
   "afirmaciones": {
+    "incidents.lede": {
+      "fila": "Incidentes de comportamiento"
+    },
+    "hero.lede": {
+      "fila": "100% local / air-gapped"
+    },
+    "manifesto.text": {
+      "fila": "Alerta de detección",
+      "codigo": "src/core/alert_rules.py"
+    },
+    "step1.text": {
+      "fila": "Detección en tiempo real",
+      "codigo": "src/core/onvif_discovery.py"
+    },
+    "step2.text": {
+      "fila": "Zonas",
+      "codigo": "src/ai/counter.py"
+    },
+    "step3.text": {
+      "fila": "Incidentes de comportamiento",
+      "codigo": [
+        "src/core/clip_recorder.py",
+        "src/web/routes/clip_shares.py"
+      ]
+    },
+    "dash.lede": {
+      "fila": "Reportes"
+    },
+    "reports.lede": {
+      "fila": "Reportes",
+      "codigo": "src/web/routes/reports.py"
+    },
+    "cap.lede": {
+      "fila": "Roles y permisos"
+    },
+    "privacy.lede": {
+      "fila": "100% local / air-gapped"
+    },
+    "privacy.check1": {
+      "fila": "100% local / air-gapped"
+    },
+    "privacy.check2": {
+      "fila": "100% local / air-gapped"
+    },
+    "privacy.check3": {
+      "fila": "Roles y permisos"
+    },
+    "rtype.1d": {
+      "fila": "Detección en tiempo real",
+      "codigo": "src/web/routes/reports.py"
+    },
+    "rtype.2d": {
+      "fila": "Incidentes de comportamiento",
+      "codigo": "src/web/routes/reports.py"
+    },
+    "rtype.3d": {
+      "fila": "Zonas",
+      "codigo": "src/web/routes/reports.py"
+    },
+    "rtype.4d": {
+      "fila": "Reportes",
+      "codigo": "src/web/routes/reports.py"
+    },
+    "rtype.5d": {
+      "fila": "Reportes",
+      "codigo": "src/web/routes/reports.py"
+    },
+    "rtype.6d": {
+      "fila": "Reportes",
+      "codigo": "src/web/routes/reports.py"
+    },
     "tab1.desc": {
       "fila": "Incidentes de comportamiento"
     },
@@ -82,6 +153,20 @@
     "inc.2": "possible_fall",
     "inc.3": "sudden_movement",
     "kpi.loiter": "loitering"
+  },
+  "vistas_fuente": "Vista de la página → la pestaña que la abre en static/index.html de Brunell_Node (showTab, y goToAdmin para «admin»); --medir las guarda en vistas. --check falla si falta o sobra una, o si el número de views.label no es ese.",
+  "vistas": {
+    "views.1": "cameras",
+    "views.2": "dashboard-general",
+    "views.3": "dashboard-cameras",
+    "views.4": "reports",
+    "views.5": "incidents",
+    "views.11": "zonas",
+    "views.6": "heatmap",
+    "views.7": "crosscam",
+    "views.8": "tracking",
+    "views.9": "resources",
+    "views.10": "admin"
   },
   "no_se_dice": {
     "Conos, barreras y más (opcional)": "opcional, se enciende por configuración (DEFAULT_AI_MODEL=vocabulario_abierto); si se dice, lo decide Benjamin",

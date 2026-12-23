@@ -60,6 +60,8 @@ function productoFalso(base) {
   writeFileSync(join(src, 'docs', 'ROADMAP.md'), '# roadmap\n');
   // Las rutas que citan las afirmaciones reales («codigo»), para que existan en origin/dev.
   for (const r of CITADAS) { mkdirSync(join(src, dirname(r)), { recursive: true }); writeFileSync(join(src, r), '# código\n'); }
+  mkdirSync(join(src, 'static'), { recursive: true });
+  writeFileSync(join(src, 'static/index.html'), Object.values(AFIRMACIONES.vistas).map((v) => `<button class="tab-btn" ${v === 'admin' ? 'id="a" onclick="goToAdmin()"' : `onclick="showTab('${v}')"`} title="x">`).join('\n'));
   writeFileSync(join(src, 'src/core/alert_rules.py'), 'TIPOS_EVENTO_VALIDOS = (\n    "loitering", "sudden_movement",\n    # "crowd": ya nadie lo emite\n    "possible_fall", "altercation",\n)\n');
   writeFileSync(join(src, 'scripts', 'loop_progress.sh'), `#!/usr/bin/env bash\n[ "$1" = --check ] || exit 1\ncat <<'EOF'\n${PANEL}\nEOF\nexit 0\n${IDS_FASES}\n`, { mode: 0o755 });
   const g = (...a) => {
@@ -306,6 +308,15 @@ test('--medir guarda las filas de «## Qué hace»; --check exige fuente para ca
     assert.equal(r.rc, 1);
     assert.match(r.out, /^✗ incidente inc\.5 \(index\.html:\d+\) sin su tipo en "incidentes" de docs\/afirmaciones\.json$/m);
     writeFileSync(html, original);
+
+    // La app suma una vista: ni la lista ni el número de la página la tienen.
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, vistas: [...j.vistas.filter((v) => v !== 'heatmap'), 'patentes', 'mapa'] }));
+    r = correr(sitio, '--check');
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^✗ vista views\.6 \(index\.html:\d+\): la app ya no tiene «heatmap» \(static\/index\.html\)$/m);
+    assert.match(r.out, /^✗ la vista «patentes» de la app no está en la página$/m);
+    assert.match(r.out, /^✗ views\.label dice 11 vistas y la app tiene 12$/m);
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify(j));
 
     // Una ruta citada que desaparece del producto, o que no se midió.
     assert.ok(Object.values(j.codigo).every(Boolean), JSON.stringify(j.codigo));
