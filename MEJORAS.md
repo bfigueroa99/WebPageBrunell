@@ -134,9 +134,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 40. ~~**¿Cada persona elige qué avisos recibe?**~~ hecho en #60 · Contenido.
 41. ~~**La vista previa del enlace en inglés**~~ hecho en #62 · Idiomas.
 42. ~~**Los reportes que faltan**~~ hecho en #64 · Contenido.
-43. **Encontrar un momento sin mirar horas** · Contenido. Una tarjeta para la búsqueda: por palabras, por
-    parecido y por franja horaria. Evidencia: `src/web/routes/search.py` (`MARKET-1`, `MARKET-53`,
-    `MARKET-89`); hoy es media frase en «Seguimiento».
+43. ~~**Encontrar un momento sin mirar horas**~~ hecho en #68 · Contenido.
 44. **¿Y si una cámara falla o la tapan?** · Contenido. Pregunta nueva: avisa si se cae, si le tapan el lente
     o si la imagen se congela o se desenfoca, y propone la causa probable. Evidencia:
     `src/ai/salud_imagen.py` y `src/core/causa_camara.py`.
@@ -372,5 +370,5 @@ Las iteraciones 1 a 63 están en `BITACORA_ARCHIVO.md`.
 - Cifras al día: 91 % y 1.807 cerrados.
 - Skill de turno: `accessibility` (el resultado más parecido lo dice un texto y no sólo el borde de color).
 - Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: pendiente
+- PR: #68
 - **Siguiente:** 73 FIDELIDAD.
