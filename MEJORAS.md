@@ -141,8 +141,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 48. ~~**Una copia en otro equipo**~~ hecho en #76 · Contenido.
 49. ~~**De cada sección a su pregunta**~~ hecho en #74 · Descubribilidad.
 50. ~~**Copiar el enlace de una respuesta**~~ hecho en #78 · Conversión.
-51. **La página cuando el equipo prefiere más contraste** · Accesibilidad. `prefers-contrast: more`: bordes y textos
-    secundarios más claros, sin tocar el resto. Comprobar: contraste ≥ 7:1 en el smoke.
+51. ~~**La página cuando el equipo prefiere más contraste**~~ hecho en #80 · Accesibilidad.
 52. **Quién miró qué** · Contenido. La app registra los accesos a personas y búsquedas (`auditar_acceso`); la página
     habla de permisos y no del registro. Evidencia: `src/web/routes/search.py` (`SEC-152`).
 
@@ -262,18 +261,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 74 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-24 · Iteración 75 · CALIDAD · Automatización y calidad
-
-- **El smoke espera menos sin perder pasos:** los recorridos largos parten primero, el foco en las pestañas quedó en dos
-  escenarios propios y corren hasta seis a la vez. De 57 a 59 s bajó a entre 53 y 56 (tres corridas, sin fallos).
-- **Medir un toque va aparte:** el escenario del INP corre al final y sin compañía, así su cifra no depende de los demás.
-- **Ocho a la vez no sirve:** ahorraba otros 5 s, pero una de tres corridas falló por esperas cortas. Quedó en seis.
-- Skill de turno: `technical-seo` (sus topes de LCP, CLS e INP ya son pasos del smoke y el 404 ya va `noindex`; propuso sumar la búsqueda a la ficha para buscadores, y no se hizo porque el README del producto no tiene esa fila).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #71
-- **Siguiente:** 76 EXPANSION: «¿Y si una cámara falla o la tapan?».
+Las iteraciones 1 a 75 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-24 · Iteración 76 · EXPANSION · Contenido
 
@@ -368,3 +356,15 @@ Las iteraciones 1 a 74 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #79
 - **Siguiente:** 84 EXPANSION: la página cuando el equipo prefiere más contraste.
+
+### 2026-12-24 · Iteración 84 · EXPANSION · Accesibilidad
+
+- **Más contraste cuando el equipo lo pide** (`prefers-contrast: more`): textos secundarios y bordes más claros, botones y
+  etiquetas más oscuros. Todo el texto medible llega a 7:1, o a 4,5:1 si es grande, que es el nivel AAA. Para el resto de las visitas no
+  cambia nada.
+- **Prueba:** el recorrido «más contraste» del smoke mide cada texto con esos mínimos. La primera vuelta encontró dieciséis:
+  el blanco sobre los botones y los verdes y rojos de las etiquetas.
+- Skill de turno: `accessibility-engineering` (4,5:1 es el piso; el ajuste del equipo pide ir más allá, y se midió en vez de elegir a ojo). `technical-seo` no calzó: no cambia nada de lo que lee un buscador.
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #80
+- **Siguiente:** 85 FIDELIDAD: releer lo que cambió en el producto.

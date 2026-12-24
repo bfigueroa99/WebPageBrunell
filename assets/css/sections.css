@@ -731,6 +731,13 @@
   html:not(.js) .header__cta { display: inline-flex; margin-left: auto; }
 }
 
+/* ---------- Más contraste (ajuste del equipo) ---------- */
+@media (prefers-contrast: more) {
+  :root { --fg-2: rgba(255, 255, 255, 0.92); --fg-3: rgba(255, 255, 255, 0.82); --line: rgba(255, 255, 255, 0.42); --line-2: rgba(255, 255, 255, 0.6); --signal: #a3b1ff; --signal-text: #ccd4ff; --brand-btn: #3d4fa3; --brand-2: #5b3a86; --alert-strong: #a3281b; --ok: #6ee7a0; --brand-text-grad: linear-gradient(90deg, #ccd4ff, #e2d3f2); }
+  .kpi--ok, .badge--ok, .stage--done .stage__status { background: var(--ok); }
+  .kpi--alert, .badge--alert { background: var(--alert-strong); }
+}
+
 /* ---------- Colores forzados (alto contraste de Windows) ---------- */
 /* El sistema cambia los fondos por los suyos: lo que se distinguía sólo por el fondo (el botón, la
    pestaña elegida, el largo de una barra, la etapa hecha) lleva aquí un borde o el color de selección. */
