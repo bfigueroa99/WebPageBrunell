@@ -1256,3 +1256,15 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #71
 - **Siguiente:** 76 EXPANSION: «¿Y si una cámara falla o la tapan?».
+
+### 2026-12-24 · Iteración 76 · EXPANSION · Contenido
+
+- **Pregunta nueva «¿Y si una cámara deja de funcionar?»:** avisa cuando se corta y cuando vuelve, y propone la causa. El
+  desenfoque, la falla del infrarrojo y el desvío van con «si lo activas», porque vienen apagados.
+- **El lente tapado no se promete:** el producto lo detecta, pero hoy sólo se lo dice a la central de alarma, no a los
+  avisos de la persona. Quedó escrito en `docs/afirmaciones.json`.
+- La hoja decía «la evidencia que no se borra», y no hay botón para eso: se cambió por el paquete para la autoridad.
+- Skill de turno: `make-interfaces-feel-better` (las respuestas ahora cortan líneas con `text-wrap: pretty`, sin una palabra sola al final).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #72
+- **Siguiente:** 77 FIDELIDAD: releer lo que cambió en el producto.

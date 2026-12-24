@@ -269,6 +269,12 @@ test('--medir guarda las filas de «## Qué hace»; --check exige fuente para ca
     assert.match(r.out, /^✗ afirmación faq99\.a \(index\.html:\d+\) sin fuente en docs\/afirmaciones\.json$/m);
     assert.match(r.out, /^✗ afirmación faq7\.a en docs\/afirmaciones\.json ya no está en la página$/m);
 
+    // La cinta y la lista de reportes también afirman algo.
+    writeFileSync(html, original.replace('data-i18n="ticker.6"', 'data-i18n="ticker.9"').replace('data-i18n="reports.way4"', 'data-i18n="reports.way9"'));
+    r = correr(sitio, '--check');
+    assert.match(r.out, /^✗ afirmación ticker\.9 \(index\.html:\d+\) sin fuente/m);
+    assert.match(r.out, /^✗ afirmación reports\.way9 \(index\.html:\d+\) sin fuente/m);
+
     // Un título nuevo también dice en qué se apoya, y no vuelve a prometer que se analiza cada imagen.
     writeFileSync(html, original.replace('data-i18n="heat.title"', 'data-i18n="calor.title"').replace('Entiende lo que pasa, en tiempo real.', 'Cada imagen, analizada al instante.'));
     r = correr(sitio, '--check');
