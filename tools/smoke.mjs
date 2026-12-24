@@ -422,6 +422,13 @@ escenario('Escritorio 1280×800, ?lang=es', async (abrir) => {
       if (!(await page.locator(`#${id}.dview.is-active`).isVisible())) throw new Error(`#${id} no está activa y visible`);
     }
   });
+  await step(page, 'escritorio es: cada pregunta va bajo el título de su tema', async () => {
+    const r = await page.evaluate(() => ({
+      temas: [...document.querySelectorAll('.faq__grupo')].map((g) => [g.querySelector('h3').textContent.trim(), g.querySelectorAll('details').length]),
+      sueltas: [...document.querySelectorAll('#preguntas details')].filter((d) => !d.closest('.faq__grupo')).length,
+    }));
+    if (r.temas.length < 4 || r.temas.some(([t, n]) => !t || n < 2) || r.sueltas) throw new Error(JSON.stringify(r));
+  });
   await step(page, 'escritorio es: Enter abre cada pregunta', async () => {
     const resumenes = page.locator('#preguntas summary');
     const n = await resumenes.count();

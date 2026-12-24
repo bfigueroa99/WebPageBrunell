@@ -764,58 +764,78 @@
         <h2 id="faq-title" class="section-title" data-reveal data-i18n="faq.title">Lo que suelen preguntarnos.</h2>
       </header>
       <div class="faq__list">
-        <details data-reveal>
-          <summary data-i18n="faq1.q">¿Necesito internet para usarlo?</summary>
-          <div class="faq__answer" id="pregunta-internet"><p data-i18n="faq1.a">No. Brunell funciona dentro de tu red, incluso sin conexión. Solo si tú lo activas puede enviar avisos hacia afuera o conectarse con otros sistemas.</p></div>
-        </details>
-        <details data-reveal>
-          <summary data-i18n="faq2.q">¿Sirve con las cámaras que ya tengo?</summary>
-          <div class="faq__answer" id="pregunta-camaras"><p data-i18n="faq2.a">Funciona con cámaras de red (IP) estándar, las más comunes en negocios, edificios y hogares. Además, puede encontrarlas automáticamente dentro de tu red.</p></div>
-        </details>
-        <details data-reveal>
-          <summary data-i18n="faq3.q">¿Dónde quedan guardadas las imágenes?</summary>
-          <div class="faq__answer" id="pregunta-imagenes"><p data-i18n="faq3.a">En tu propio equipo. No se suben a la nube, y ninguna sale a menos que tú lo actives: si pides los avisos por correo, por ejemplo, el mensaje lleva la foto del incidente con las demás personas tapadas.</p></div>
-        </details>
-        <details data-reveal>
-          <summary data-i18n="faq12.q">¿Cuánto tiempo se guardan los videos?</summary>
-          <div class="faq__answer" id="pregunta-cuanto-se-guarda"><p data-i18n="faq12.a">El clip de un incidente se guarda 30 días, o menos si antes se llena el espacio reservado: entonces se borra primero el más antiguo. Tú cambias los dos límites. Brunell no graba todo el día, salvo que lo actives en las cámaras que elijas.</p></div>
-        </details>
-        <details data-reveal>
-          <summary data-i18n="faq15.q">¿Y si se rompe el equipo donde está Brunell?</summary>
-          <div class="faq__answer" id="pregunta-copia"><p data-i18n="faq15.a">Para eso puede guardar una copia en otro equipo de tu red. Al instalarlo indicas una carpeta, por ejemplo la de un disco en red, y cada hora Brunell copia ahí los clips y las fotos de los incidentes y comprueba que cada copia salió igual. Si quieres, las guarda cifradas.</p></div>
-        </details>
-        <details data-reveal>
-          <summary data-i18n="faq9.q">¿Puede contar cuánta gente entra o se queda en un lugar?</summary>
-          <div class="faq__answer" id="pregunta-conteo"><p data-i18n="faq9.a">Sí. Dibujas zonas sobre la imagen de cada cámara: las de conteo miden ocupación, permanencia y entradas y salidas, y las de detección se fijan solo en el tipo de objeto que elijas.</p></div>
-        </details>
-        <details data-reveal>
-          <summary data-i18n="faq10.q">¿Me avisa cada vez que detecta algo?</summary>
-          <div class="faq__answer" id="pregunta-avisos"><p data-i18n="faq10.a">De entrada, sí: cada persona u objeto nuevo que una cámara detecta queda como incidente con su imagen y aparece en tus avisos. Si es demasiado, lo apagas por cámara o lo limitas con una regla de horario y certeza mínima.</p></div>
-        </details>
-        <details data-reveal>
-          <summary data-i18n="faq13.q">¿Cada persona elige qué avisos recibe?</summary>
-          <div class="faq__answer" id="pregunta-mis-avisos"><p data-i18n="faq13.a">Sí. Cada quien activa los suyos, por correo o en el navegador, y en «Mis avisos» marca los tipos de evento, las cámaras, los días y las horas. Si no marca nada, le llega todo. Los más graves llegan siempre.</p></div>
-        </details>
-        <details data-reveal>
-          <summary data-i18n="faq14.q">¿Y si una cámara deja de funcionar?</summary>
-          <div class="faq__answer" id="pregunta-camara-falla"><p data-i18n="faq14.a">Brunell te avisa cuando se corta y cuando vuelve, y propone la causa más probable: la corriente, el cable, la red o el propio equipo. Si lo activas, avisa además cuando la imagen se desenfoca, falla la luz infrarroja de noche o la cámara se movió de su lugar.</p></div>
-        </details>
-        <details data-reveal>
-          <summary data-i18n="faq5.q">¿Quién puede ver las cámaras?</summary>
-          <div class="faq__answer" id="pregunta-accesos"><p data-i18n="faq5.a">Solo quien tú autorices. Hay tres niveles de acceso, administrador, operador y usuario de solo lectura, para que cada persona vea y haga únicamente lo que le corresponde.</p></div>
-        </details>
-        <details data-reveal>
-          <summary data-i18n="faq8.q">¿Puedo recibir reportes automáticamente?</summary>
-          <div class="faq__answer" id="pregunta-reportes"><p data-i18n="faq8.a">Sí. Prográmalos cada día, semana o mes, a la hora que quieras, y llegan al correo de las personas que elijas una vez configurado el envío de correos. También puedes descargarlos en PDF o CSV cuando los necesites.</p></div>
-        </details>
-        <details data-reveal>
-          <summary data-i18n="faq11.q">¿Se conecta con otros sistemas?</summary>
-          <div class="faq__answer" id="pregunta-conexiones"><p data-i18n="faq11.a">Sí, cuando tú lo configures. Avisa a otro programa apenas pasa algo (webhooks), publica sus eventos para automatizaciones como las de Home Assistant (MQTT) y puede recibir los de un control de acceso, un sensor de puerta o una alarma, para mostrarte qué vio la cámara en ese momento.</p></div>
-        </details>
-        <details data-reveal>
-          <summary data-i18n="faq7.q">¿En qué idioma está?</summary>
-          <div class="faq__answer" id="pregunta-idioma"><p data-i18n="faq7.a">En español y en inglés. Se cambia en un clic, sin perder lo que estás viendo.</p></div>
-        </details>
+        <div class="faq__grupo">
+          <h3 data-reveal data-i18n="faq.g1">Para empezar</h3>
+          <div>
+            <details data-reveal>
+              <summary data-i18n="faq2.q">¿Sirve con las cámaras que ya tengo?</summary>
+              <div class="faq__answer" id="pregunta-camaras"><p data-i18n="faq2.a">Funciona con cámaras de red (IP) estándar, las más comunes en negocios, edificios y hogares. Además, puede encontrarlas automáticamente dentro de tu red.</p></div>
+            </details>
+            <details data-reveal>
+              <summary data-i18n="faq1.q">¿Necesito internet para usarlo?</summary>
+              <div class="faq__answer" id="pregunta-internet"><p data-i18n="faq1.a">No. Brunell funciona dentro de tu red, incluso sin conexión. Solo si tú lo activas puede enviar avisos hacia afuera o conectarse con otros sistemas.</p></div>
+            </details>
+            <details data-reveal>
+              <summary data-i18n="faq7.q">¿En qué idioma está?</summary>
+              <div class="faq__answer" id="pregunta-idioma"><p data-i18n="faq7.a">En español y en inglés. Se cambia en un clic, sin perder lo que estás viendo.</p></div>
+            </details>
+          </div>
+        </div>
+        <div class="faq__grupo">
+          <h3 data-reveal data-i18n="faq.g2">Imágenes y privacidad</h3>
+          <div>
+            <details data-reveal>
+              <summary data-i18n="faq3.q">¿Dónde quedan guardadas las imágenes?</summary>
+              <div class="faq__answer" id="pregunta-imagenes"><p data-i18n="faq3.a">En tu propio equipo. No se suben a la nube, y ninguna sale a menos que tú lo actives: si pides los avisos por correo, por ejemplo, el mensaje lleva la foto del incidente con las demás personas tapadas.</p></div>
+            </details>
+            <details data-reveal>
+              <summary data-i18n="faq12.q">¿Cuánto tiempo se guardan los videos?</summary>
+              <div class="faq__answer" id="pregunta-cuanto-se-guarda"><p data-i18n="faq12.a">El clip de un incidente se guarda 30 días, o menos si antes se llena el espacio reservado: entonces se borra primero el más antiguo. Tú cambias los dos límites. Brunell no graba todo el día, salvo que lo actives en las cámaras que elijas.</p></div>
+            </details>
+            <details data-reveal>
+              <summary data-i18n="faq15.q">¿Y si se rompe el equipo donde está Brunell?</summary>
+              <div class="faq__answer" id="pregunta-copia"><p data-i18n="faq15.a">Para eso puede guardar una copia en otro equipo de tu red. Al instalarlo indicas una carpeta, por ejemplo la de un disco en red, y cada hora Brunell copia ahí los clips y las fotos de los incidentes y comprueba que cada copia salió igual. Si quieres, las guarda cifradas.</p></div>
+            </details>
+            <details data-reveal>
+              <summary data-i18n="faq5.q">¿Quién puede ver las cámaras?</summary>
+              <div class="faq__answer" id="pregunta-accesos"><p data-i18n="faq5.a">Solo quien tú autorices. Hay tres niveles de acceso, administrador, operador y usuario de solo lectura, para que cada persona vea y haga únicamente lo que le corresponde.</p></div>
+            </details>
+          </div>
+        </div>
+        <div class="faq__grupo">
+          <h3 data-reveal data-i18n="faq.g3">Avisos</h3>
+          <div>
+            <details data-reveal>
+              <summary data-i18n="faq10.q">¿Me avisa cada vez que detecta algo?</summary>
+              <div class="faq__answer" id="pregunta-avisos"><p data-i18n="faq10.a">De entrada, sí: cada persona u objeto nuevo que una cámara detecta queda como incidente con su imagen y aparece en tus avisos. Si es demasiado, lo apagas por cámara o lo limitas con una regla de horario y certeza mínima.</p></div>
+            </details>
+            <details data-reveal>
+              <summary data-i18n="faq13.q">¿Cada persona elige qué avisos recibe?</summary>
+              <div class="faq__answer" id="pregunta-mis-avisos"><p data-i18n="faq13.a">Sí. Cada quien activa los suyos, por correo o en el navegador, y en «Mis avisos» marca los tipos de evento, las cámaras, los días y las horas. Si no marca nada, le llega todo. Los más graves llegan siempre.</p></div>
+            </details>
+            <details data-reveal>
+              <summary data-i18n="faq14.q">¿Y si una cámara deja de funcionar?</summary>
+              <div class="faq__answer" id="pregunta-camara-falla"><p data-i18n="faq14.a">Brunell te avisa cuando se corta y cuando vuelve, y propone la causa más probable: la corriente, el cable, la red o el propio equipo. Si lo activas, avisa además cuando la imagen se desenfoca, falla la luz infrarroja de noche o la cámara se movió de su lugar.</p></div>
+            </details>
+          </div>
+        </div>
+        <div class="faq__grupo">
+          <h3 data-reveal data-i18n="faq.g4">Datos y conexiones</h3>
+          <div>
+            <details data-reveal>
+              <summary data-i18n="faq9.q">¿Puede contar cuánta gente entra o se queda en un lugar?</summary>
+              <div class="faq__answer" id="pregunta-conteo"><p data-i18n="faq9.a">Sí. Dibujas zonas sobre la imagen de cada cámara: las de conteo miden ocupación, permanencia y entradas y salidas, y las de detección se fijan solo en el tipo de objeto que elijas.</p></div>
+            </details>
+            <details data-reveal>
+              <summary data-i18n="faq8.q">¿Puedo recibir reportes automáticamente?</summary>
+              <div class="faq__answer" id="pregunta-reportes"><p data-i18n="faq8.a">Sí. Prográmalos cada día, semana o mes, a la hora que quieras, y llegan al correo de las personas que elijas una vez configurado el envío de correos. También puedes descargarlos en PDF o CSV cuando los necesites.</p></div>
+            </details>
+            <details data-reveal>
+              <summary data-i18n="faq11.q">¿Se conecta con otros sistemas?</summary>
+              <div class="faq__answer" id="pregunta-conexiones"><p data-i18n="faq11.a">Sí, cuando tú lo configures. Avisa a otro programa apenas pasa algo (webhooks), publica sus eventos para automatizaciones como las de Home Assistant (MQTT) y puede recibir los de un control de acceso, un sensor de puerta o una alarma, para mostrarte qué vio la cámara en ese momento.</p></div>
+            </details>
+          </div>
+        </div>
       </div>
       <!-- Un solo botón: main.js lo lleva a la respuesta que se abre. Sin JavaScript no aparece. -->
       <div class="copiar" hidden>

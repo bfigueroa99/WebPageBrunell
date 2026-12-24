@@ -311,6 +311,10 @@ window.BrunellI18n = {
 
     'faq.eyebrow': 'FAQ',
     'faq.title': 'What people usually ask us.',
+    'faq.g1': 'Getting started',
+    'faq.g2': 'Images and privacy',
+    'faq.g3': 'Alerts',
+    'faq.g4': 'Data and connections',
     'faq.copy': 'Copy the link',
     'faq.copied': 'Link copied',
     'faq.notCopied': 'Could not copy it. Copy it from the address bar.',

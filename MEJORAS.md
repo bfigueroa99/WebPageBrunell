@@ -147,8 +147,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 53. **Grabar cuando tú quieras** · Contenido. Pregunta nueva: un botón graba un clip a pedido, con los segundos
     anteriores al clic, y se borra con el mismo plazo. Evidencia: `record-now` en `src/web/routes/analytics.py`
     y `cameras.clip.hint` (`MARKET-79`).
-54. **Las preguntas, por tema** · Accesibilidad. Con más de doce preguntas, la lista se recorre a ciegas: agruparlas
-    con un título por tema, sin cambiar sus enlaces. Comprobar: índice de títulos y anclas en el smoke.
+54. ~~**Las preguntas, por tema**~~ hecho en #84 · Accesibilidad.
 55. **Varias cámaras graban juntas** · Contenido. Si una detecta algo, las de su grupo guardan el mismo momento
     desde su ángulo. Evidencia: `clips_de_grupo` en `src/core/clip_recorder.py` (`MARKET-92`).
 56. **La búsqueda que se repite** · Contenido. En la tarjeta de búsqueda: guardarla y repetirla con un clic.
@@ -260,20 +259,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 78 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-24 · Iteración 79 · CALIDAD · Accesibilidad y textos
-
-- **QA activa:** la página entera en escritorio (inglés) y celular (español), sin desbordes ni huecos. `publicado.mjs`
-  se salta: Pages sigue apagado.
-- **El menú en español decía «Roadmap»** y la sección se llama «Hoja de ruta»: ahora se llaman igual. Salió de las
-  excepciones de `check`, así que si vuelve a quedar igual que en inglés, falla.
-- **Inglés más natural:** «unless you decide so» pasó a «unless you say so» en la portada, Privacidad y `/en/`.
-- **Huérfanas:** 57 ramas `loop/*`, todas con su PR cerrado. **Routine:** no se encontró desde esta sesión; anotado.
-- Skill de turno: `content-translation` (no mezclar idiomas y traducir el sentido, no palabra por palabra: de ahí salieron los dos cambios).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #75
-- **Siguiente:** 80 EXPANSION: «Si la autoridad pide un video».
+Las iteraciones 1 a 79 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-24 · Iteración 80 · EXPANSION · Contenido
 
@@ -364,3 +350,15 @@ Las iteraciones 1 a 78 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #83
 - **Siguiente:** 88 EXPANSION: «Las preguntas, por tema».
+
+### 2026-12-24 · Iteración 88 · EXPANSION · Accesibilidad
+
+- **Las trece preguntas van en cuatro temas:** para empezar, imágenes y privacidad, avisos, datos y conexiones. Cada tema
+  es un título, así que con lector de pantalla se salta de uno a otro sin oír las trece.
+- **En escritorio el tema va a la izquierda** y las preguntas a la derecha; en el celular, encima. Los enlaces a cada
+  pregunta siguen siendo los mismos.
+- **Cambió el orden:** ahora abre «¿Sirve con las cámaras que ya tengo?», que es lo primero que decide a alguien.
+- Skill de turno: `make-interfaces-feel-better` (alineación óptica: el tema queda a la altura de su primera pregunta, y los títulos cortan parejo con `text-wrap: balance`).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #84
+- **Siguiente:** 89 FIDELIDAD: releer lo que cambió en el producto.

@@ -1292,3 +1292,16 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #74
 - **Siguiente:** 79 CALIDAD: recorrido activo en Chromium.
+
+### 2026-12-24 · Iteración 79 · CALIDAD · Accesibilidad y textos
+
+- **QA activa:** la página entera en escritorio (inglés) y celular (español), sin desbordes ni huecos. `publicado.mjs`
+  se salta: Pages sigue apagado.
+- **El menú en español decía «Roadmap»** y la sección se llama «Hoja de ruta»: ahora se llaman igual. Salió de las
+  excepciones de `check`, así que si vuelve a quedar igual que en inglés, falla.
+- **Inglés más natural:** «unless you decide so» pasó a «unless you say so» en la portada, Privacidad y `/en/`.
+- **Huérfanas:** 57 ramas `loop/*`, todas con su PR cerrado. **Routine:** no se encontró desde esta sesión; anotado.
+- Skill de turno: `content-translation` (no mezclar idiomas y traducir el sentido, no palabra por palabra: de ahí salieron los dos cambios).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #75
+- **Siguiente:** 80 EXPANSION: «Si la autoridad pide un video».

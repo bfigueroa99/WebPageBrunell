@@ -640,6 +640,10 @@
     "share.title": "share.text",
     "privacy.title": "privacy.lede",
     "faq.title": "retórico: presenta las preguntas",
-    "zona.title": "zona.text"
+    "zona.title": "zona.text",
+    "faq.g1": "retórico: agrupa las preguntas por tema",
+    "faq.g2": "retórico: agrupa las preguntas por tema",
+    "faq.g3": "retórico: agrupa las preguntas por tema",
+    "faq.g4": "retórico: agrupa las preguntas por tema"
   }
 }
