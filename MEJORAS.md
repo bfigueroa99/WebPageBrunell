@@ -137,13 +137,8 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 43. ~~**Encontrar un momento sin mirar horas**~~ hecho en #68 · Contenido.
 44. ~~**¿Y si una cámara falla o la tapan?**~~ hecho en #72 · Contenido.
 45. ~~**La demo a la vista con el celular acostado**~~ hecho en #66 · Conversión.
-46. **Si la autoridad pide un video** · Contenido. Pregunta nueva: se registra el pedido, sale un paquete firmado y lo
-    entregado no se borra al vencer el plazo. No hay botón para conservar algo suelto. Evidencia: `admin.legal.*` y
-    `src/web/routes/requerimientos.py` (`FEAT-417`).
 47. ~~**Las secciones de abajo no cuestan al cargar**~~ hecho en #70 · Rendimiento y privacidad.
-48. **Una copia en otro equipo** · Contenido. Pregunta o ítem de Privacidad: respaldo de la evidencia a una carpeta
-    de la red propia, nunca a una nube obligatoria. Evidencia: `backup_dest_path` en
-    `src/core/config.py`.
+48. ~~**Una copia en otro equipo**~~ hecho en #76 · Contenido.
 49. ~~**De cada sección a su pregunta**~~ hecho en #74 · Descubribilidad.
 50. **Copiar el enlace de una respuesta** · Conversión. Un botón en cada pregunta abierta que copia su dirección,
     con aviso para lector de pantalla y en el idioma visible. Comprobar: smoke.
@@ -161,6 +156,18 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
     desde su ángulo. Evidencia: `clips_de_grupo` en `src/core/clip_recorder.py` (`MARKET-92`).
 56. **La búsqueda que se repite** · Contenido. En la tarjeta de búsqueda: guardarla y repetirla con un clic.
     Evidencia: `MARKET-90`, «búsquedas guardadas por usuario».
+57. **Tapar a las personas** · Contenido. Pregunta de privacidad: cada cámara puede pixelar a las personas en el video
+    en vivo. Evidencia: `cameras.analysis.pixelatePeople` y `cameras.analysis.pixelateNeedsAi` en `static/js/i18n.js`.
+58. **Entrar con doble factor** · Contenido. En «¿Quién puede ver las cámaras?»: código de seis dígitos o passkey además de
+    la contraseña. Evidencia: `auth.totp.title` y `login.passkey.button` en `static/js/i18n.js`.
+59. **Las cámaras en una pared de monitores** · Contenido. El modo pared llena la pantalla y rota entre grupos cada 30 s.
+    Evidencia: `cameras.wall.enterHint` (`FEAT-414`).
+60. **Las escenas esperan su turno al cargar** · Rendimiento y privacidad. `scene.js` pesa 54 KB y se evalúa antes del
+    primer respiro del celular. Comprobar: trabajo hasta el primer pintado con la CPU ×6, antes y después.
+61. **CSS que nadie usa** · Rendimiento y privacidad. Dos hojas, 80 KB: medir con la cobertura de Chromium qué reglas no
+    toca ningún estado y sacarlas. Comprobar: capturas iguales y línea base más baja.
+62. **La cinta y las tarjetas con lector de pantalla** · Accesibilidad. Leer el árbol de accesibilidad entero en los dos
+    idiomas y quitar lo que se lee dos veces o fuera de orden. Comprobar: el árbol esperado en el smoke.
 
 ## Calidad: pendientes
 
@@ -256,19 +263,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 70 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 71 · CALIDAD · Calidad
-
-- **Cada archivo tiene su techo:** `check` falla si `index.html`, una hoja de estilos o un script pasa del 10 % sobre lo que
-  pesa hoy, y dice cuál y cuánto. Antes sólo se miraba el total, y un archivo podía crecer a costa de otro.
-- **Probado:** con 12 KB de más en `scene.js`, la prueba nombra ese archivo y ningún otro.
-- **La voz también se comprueba:** `check` nombra la frase que trate de usted, vosee o exclame. Hoy no hay ninguna.
-- `tools/publicado.mjs` se saltó: Pages sigue apagado.
-- Skill de turno: `brand-voice` (se sacó la voz de los textos que ya están (tutea, frases cortas, sin exclamaciones) y quedó como regla que se comprueba).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #67
-- **Siguiente:** 72 EXPANSION: ¿y si una cámara falla o la tapan?
+Las iteraciones 1 a 71 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-24 · Iteración 72 · EXPANSION · Contenido
 
@@ -371,3 +366,14 @@ Las iteraciones 1 a 70 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #75
 - **Siguiente:** 80 EXPANSION: «Si la autoridad pide un video».
+
+### 2026-12-24 · Iteración 80 · EXPANSION · Contenido
+
+- **Pregunta nueva «¿Y si se rompe el equipo donde está Brunell?»:** copia cada hora los clips y las fotos de los
+  incidentes a una carpeta de la red y comprueba cada copia. Dice que la carpeta se elige al instalar: sin ella no hay copia.
+- **Se descartó «Si la autoridad pide un video»:** el paquete firmado sólo sale si el pedido nombra patentes, y la página
+  muestra la lectura de patentes en el horizonte. Vuelve cuando la presente como hecha.
+- Skill de turno: `on-page-seo` (la pregunta va con las palabras de quien busca y no con «respaldo 3-2-1», y la respuesta abre con lo que se quiere saber).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #76
+- **Siguiente:** 81 FIDELIDAD: releer lo que cambió en el producto.
