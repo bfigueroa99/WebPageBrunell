@@ -1083,3 +1083,17 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #58
 - **Siguiente:** 63 CALIDAD.
+
+### 2026-12-23 · Iteración 63 · CALIDAD · Calidad
+
+- **`tools/publicado.mjs` se saltó** (Pages apagado). Se tomaron los dos pendientes de lectores de pantalla.
+- **Apareció un error:** al llegar con el teclado a una pestaña de incidentes o de la maqueta, el pase automático
+  seguía y a los pocos segundos le quitaba la selección. Ahora se detiene al recibir el foco.
+- **Lo que cambia solo no se anuncia:** el reloj, la cuenta de la portada y el estado de la escena están en
+  `aria-hidden` y no hay ningún `aria-live`. Está bien así.
+- **Guardas:** `check` exige un solo `h1` y ningún nivel saltado; el smoke espera un pase completo con el foco puesto.
+- La invitación de las preguntas (62) ya no repite la línea que cierra la lista.
+- Skill de turno: `accessibility` (WCAG 2.4.6, 1.3.1 y 3.2.1: títulos en orden y ningún cambio de contexto por tener el foco).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #59
+- **Siguiente:** 64 EXPANSIÓN.

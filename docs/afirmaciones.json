@@ -112,10 +112,11 @@
     },
     "track.text": {
       "fila": "Detección en tiempo real",
-      "codigo": [
-        "src/ai/calibracion_velocidad.py",
-        "src/web/routes/search.py"
-      ]
+      "codigo": "src/ai/calibracion_velocidad.py"
+    },
+    "find.text": {
+      "sin_fila": "la búsqueda de apariciones está en Seguimiento (tracking.searchTitle), con filtros de cámara, día y franja horaria y «Ver parecidos»: ya anotado en Pendiente de Benjamin (iteración 37)",
+      "codigo": "src/web/routes/search.py"
     },
     "rules.text": {
       "fila": "Alerta de detección",
@@ -406,7 +407,9 @@
       "def _gen_truck_route"
     ],
     "src/web/routes/search.py": [
-      "encode_text_query"
+      "encode_text_query",
+      "hora_desde: Annotated",
+      "/search/similar/{object_track_id}"
     ],
     "static/js/modules/heatmap.js": [
       "value=\"24\"",
@@ -474,6 +477,7 @@
     "heat.title": "heat.text",
     "multi.title": "multi.text",
     "track.title": "track.text",
+    "find.title": "find.text",
     "rules.title": "rules.text",
     "roles.title": "roles.text",
     "share.title": "share.text",

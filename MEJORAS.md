@@ -134,9 +134,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 40. ~~**¿Cada persona elige qué avisos recibe?**~~ hecho en #60 · Contenido.
 41. ~~**La vista previa del enlace en inglés**~~ hecho en #62 · Idiomas.
 42. ~~**Los reportes que faltan**~~ hecho en #64 · Contenido.
-43. **Encontrar un momento sin mirar horas** · Contenido. Una tarjeta para la búsqueda: por palabras, por
-    parecido y por franja horaria. Evidencia: `src/web/routes/search.py` (`MARKET-1`, `MARKET-53`,
-    `MARKET-89`); hoy es media frase en «Seguimiento».
+43. ~~**Encontrar un momento sin mirar horas**~~ hecho en #68 · Contenido.
 44. **¿Y si una cámara falla o la tapan?** · Contenido. Pregunta nueva: avisa si se cae, si le tapan el lente
     o si la imagen se congela o se desenfoca, y propone la causa probable. Evidencia:
     `src/ai/salud_imagen.py` y `src/core/causa_camara.py`.
@@ -206,7 +204,7 @@ Lo que necesita a un humano. El loop no lo hace: lo anota acá y en su informe.
   (`incidents.more`, «además reconoce aglomeraciones … y cambios bruscos de dirección», salió de la
   página: en origin/dev esos tipos sólo tienen etiqueta, ningún detector los emite.)
 - Horizonte (iteración 37): la búsqueda con tus propias palabras ya existe (`MARKET-1`, cuadro «Buscar
-  apariciones» en Seguimiento), así que salió de «En el horizonte» y la dice `track.text`. No tiene fila en
+  apariciones» en Seguimiento), así que salió de «En el horizonte» y la dice `find.text`. No tiene fila en
   «Qué hace» del README del producto. ¿La sumas ahí?
 
 ## Cómo validar
@@ -254,21 +252,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 62 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 63 · CALIDAD · Calidad
-
-- **`tools/publicado.mjs` se saltó** (Pages apagado). Se tomaron los dos pendientes de lectores de pantalla.
-- **Apareció un error:** al llegar con el teclado a una pestaña de incidentes o de la maqueta, el pase automático
-  seguía y a los pocos segundos le quitaba la selección. Ahora se detiene al recibir el foco.
-- **Lo que cambia solo no se anuncia:** el reloj, la cuenta de la portada y el estado de la escena están en
-  `aria-hidden` y no hay ningún `aria-live`. Está bien así.
-- **Guardas:** `check` exige un solo `h1` y ningún nivel saltado; el smoke espera un pase completo con el foco puesto.
-- La invitación de las preguntas (62) ya no repite la línea que cierra la lista.
-- Skill de turno: `accessibility` (WCAG 2.4.6, 1.3.1 y 3.2.1: títulos en orden y ningún cambio de contexto por tener el foco).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #59
-- **Siguiente:** 64 EXPANSIÓN.
+Las iteraciones 1 a 63 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 64 · EXPANSION · Contenido
 
@@ -375,3 +359,16 @@ Las iteraciones 1 a 62 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #67
 - **Siguiente:** 72 EXPANSION: ¿y si una cámara falla o la tapan?
+
+### 2026-12-24 · Iteración 72 · EXPANSION · Contenido
+
+- **Tarjeta nueva, «Encuentra el momento sin revisar horas de video»:** qué se escribe, los filtros de cámara y franja, y
+  las apariciones de la más parecida a la menos. Antes era media frase dentro de «Seguimiento», que ahora sólo habla
+  de permanencia y velocidad.
+- **Respaldo:** `src/web/routes/search.py` y sus filtros en la app; tres señas nuevas avisan si el producto los quita.
+- **Grilla:** Accesos y Compartir pasan a tarjeta simple y la fila queda llena; el smoke mide que no haya huecos.
+- Cifras al día: 91 % y 1.807 cerrados.
+- Skill de turno: `accessibility` (el resultado más parecido lo dice un texto y no sólo el borde de color).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #68
+- **Siguiente:** 73 FIDELIDAD.
