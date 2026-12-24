@@ -262,20 +262,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 64 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 65 · FIDELIDAD · Fidelidad
-
-- **Producto sin commits nuevos** (`e1d7f97b6a23`): se siguió cada canal de aviso hasta la persona que lo recibe.
-- **La pregunta de la 64 dejaba algo afuera:** el correo y el navegador son por suscripción
-  (`IncidentEmailSubscription`), y se leía como si llegaran solos. Ahora empieza por «Cada quien activa los suyos».
-- **Más vigilancia:** esa pregunta y la de las imágenes citan `src/core/incident_email.py`; si el producto dejara de
-  tapar a las demás personas (`redact_boxes`), `--check` pide releer la frase.
-- **Confirmado:** las filas de la maqueta (programados, por turno, por correo) existen tal cual en la app.
-- Skill de turno: `technical-seo` (su lista de rastreo no pide nada nuevo: sin robots.txt no hay restricciones, y la página tiene una sola URL).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #61
-- **Siguiente:** 66 EXPANSIÓN.
+Las iteraciones 1 a 65 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 66 · EXPANSION · Idiomas
 
@@ -385,3 +372,17 @@ Las iteraciones 1 a 64 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #69
 - **Siguiente:** 74 EXPANSION: las secciones de abajo no cuestan al cargar.
+
+### 2026-12-24 · Iteración 74 · EXPANSION · Rendimiento y privacidad
+
+- **La carga ya no espera a lo que no se ve:** seis secciones quedan con `content-visibility: auto` y `main.js` las
+  completa de a una en los ratos libres. En un celular con la CPU ×6, hasta el primer pintado se gastan 320 ms menos de
+  trabajo (1.296 → 976, mediana de cinco cargas).
+- **Dejarlo puesto para siempre rompía los enlaces:** el de una pregunta caía 980 px más abajo. Por eso se completan
+  solas, y todas de una vez si se entra con un enlace o se toca uno.
+- **Prueba:** cada sección reserva un alto a menos de un 20 % del real, en celular y escritorio, y un enlace del pie llega
+  a su sección aunque el navegador nunca quede libre.
+- Skill de turno: `modern-web-guidance` (su guía de contenido aplazado exige reservar el alto y probar los enlaces; ahí apareció la falla). `click-path-audit` no calzó: no cambia ningún recorrido.
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: pendiente
+- **Siguiente:** 75 CALIDAD: partir el recorrido de «Pausar animaciones».

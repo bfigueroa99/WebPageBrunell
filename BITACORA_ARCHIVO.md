@@ -1109,3 +1109,16 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #60
 - **Siguiente:** 65 FIDELIDAD.
+
+### 2026-12-23 · Iteración 65 · FIDELIDAD · Fidelidad
+
+- **Producto sin commits nuevos** (`e1d7f97b6a23`): se siguió cada canal de aviso hasta la persona que lo recibe.
+- **La pregunta de la 64 dejaba algo afuera:** el correo y el navegador son por suscripción
+  (`IncidentEmailSubscription`), y se leía como si llegaran solos. Ahora empieza por «Cada quien activa los suyos».
+- **Más vigilancia:** esa pregunta y la de las imágenes citan `src/core/incident_email.py`; si el producto dejara de
+  tapar a las demás personas (`redact_boxes`), `--check` pide releer la frase.
+- **Confirmado:** las filas de la maqueta (programados, por turno, por correo) existen tal cual en la app.
+- Skill de turno: `technical-seo` (su lista de rastreo no pide nada nuevo: sin robots.txt no hay restricciones, y la página tiene una sola URL).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #61
+- **Siguiente:** 66 EXPANSIÓN.

@@ -671,6 +671,28 @@
   .trail__stops::after { animation: none; }
 }
 
+/* ---------- Lo que está lejos no cuesta al cargar ---------- */
+
+/* Mientras carga, el navegador se salta el estilo, la composición y el pintado de lo que no se ve; main.js
+   lo completa de a una sección cuando queda libre. --alto es lo que mide cada una sin sus márgenes
+   internos (celular y escritorio), para que la barra de desplazamiento no salte. */
+.js .aplazada { content-visibility: auto; contain-intrinsic-size: auto none auto var(--alto); }
+.incidents { --alto: 700px; }
+.dashboards { --alto: 2850px; }
+.capabilities { --alto: 2700px; }
+.privacy { --alto: 850px; }
+.roadmap { --alto: 2100px; }
+.faq { --alto: 1450px; }
+@media (min-width: 901px) {
+  .incidents { --alto: 800px; }
+  .dashboards { --alto: 1700px; }
+  .capabilities { --alto: 1260px; }
+  .privacy { --alto: 640px; }
+  .roadmap { --alto: 870px; }
+  .faq { --alto: 1330px; }
+}
+@media print { .js .aplazada { content-visibility: visible; } }
+
 /* ---------- Sin JavaScript ---------- */
 /* El script del <head> pone la clase `js`: sin ella, nada espera un scroll ni un clic. Lo fijado
    vuelve al flujo, los tres pasos y los cuatro incidentes se leen enteros, y se va lo que sólo

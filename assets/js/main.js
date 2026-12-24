@@ -670,5 +670,18 @@
     document.addEventListener('pointerenter', () => cursor.classList.remove('is-out'));
   }
 
+  /* ---------- Las secciones aplazadas (.aplazada) ---------- */
+
+  // La carga ya no las esperó. Se completan de a una en los ratos libres: con sus alturas reales, un enlace
+  // a una sección llega donde tiene que llegar. Si se entra con uno, se completan todas antes del salto.
+  const aplazadas = $$('.aplazada');
+  const completar = () => { const s = aplazadas.shift(); if (s) s.classList.remove('aplazada'); return aplazadas.length; };
+  const alRato = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
+  const seguir = () => { if (completar()) alRato(seguir); };
+  if (location.hash) while (completar());
+  else window.addEventListener('load', () => alRato(seguir), { once: true });
+  // Y si alguien toca un enlace antes de que terminen.
+  document.addEventListener('click', (e) => { if (e.target.closest('a[href^="#"]')) while (completar()); }, { capture: true });
+
   root.dataset.listo = '1';   // llegó al final: si falta, el script del <head> muestra la página sin JS
 })();
