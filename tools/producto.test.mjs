@@ -62,7 +62,7 @@ function productoFalso(base) {
   for (const r of CITADAS) { mkdirSync(join(src, dirname(r)), { recursive: true }); writeFileSync(join(src, r), `# código\n${AFIRMACIONES.senas[r].join('\n')}\n`); }
   mkdirSync(join(src, 'static', 'js'), { recursive: true });
   const nombres = Object.entries(JSON.parse(readFileSync(join(raiz, 'docs', 'producto.json'), 'utf8')).nombres);
-  writeFileSync(join(src, 'static/js/i18n.js'), [0, 1].map((i) => nombres.map(([k, v]) => `        '${k}': '${v[i]}',`).join('\n')).join('\n'));
+  writeFileSync(join(src, 'static/js/i18n.js'), [0, 1].map((i) => nombres.map(([k, v]) => `        '${k}': '${v[i]}',`).join('\n')).join('\n') + `\n${AFIRMACIONES.senas['static/js/i18n.js'].join('\n')}\n`);
   mkdirSync(join(src, 'static/js/modules'), { recursive: true });
   const { fuera, ...tarjetas } = AFIRMACIONES.reportes;
   writeFileSync(join(src, 'static/js/modules/reports.js'), `const REPORT_TYPE_ORDER = [${[...Object.values(tarjetas), ...Object.keys(fuera)].map((t) => `'${t}'`).join(', ')}];\n`);
@@ -388,6 +388,14 @@ test('--medir guarda las filas de «## Qué hace»; --check exige fuente para ca
     r = correr(sitio, '--check');
     assert.equal(r.rc, 1);
     assert.match(r.out, /^✗ afirmación share\.text cita src\/web\/routes\/clip_shares\.py, que en origin\/dev [0-9a-f]{12} ya no dice «revoked_at»: releer la frase$/m);
+    // Una frase concreta que deja de citar su código.
+    const fuentes = join(sitio, 'docs', 'afirmaciones.json');
+    const enteras = readFileSync(fuentes, 'utf8');
+    const f = JSON.parse(enteras);
+    delete f.afirmaciones['faq5.a'].codigo;
+    writeFileSync(fuentes, JSON.stringify(f));
+    assert.match(correr(sitio, '--check').out, /^✗ afirmación faq5\.a sin "codigo" que la respalde/m);
+    writeFileSync(fuentes, enteras);
     const { 'src/web/routes/reports.py': _r, ...sinReportes } = j.codigo;
     writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify({ ...j, codigo: sinReportes }));
     r = correr(sitio, '--check');
