@@ -259,18 +259,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 79 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-24 · Iteración 80 · EXPANSION · Contenido
-
-- **Pregunta nueva «¿Y si se rompe el equipo donde está Brunell?»:** copia cada hora los clips y las fotos de los
-  incidentes a una carpeta de la red y comprueba cada copia. Dice que la carpeta se elige al instalar: sin ella no hay copia.
-- **Se descartó «Si la autoridad pide un video»:** el paquete firmado sólo sale si el pedido nombra patentes, y la página
-  muestra la lectura de patentes en el horizonte. Vuelve cuando la presente como hecha.
-- Skill de turno: `on-page-seo` (la pregunta va con las palabras de quien busca y no con «respaldo 3-2-1», y la respuesta abre con lo que se quiere saber).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #76
-- **Siguiente:** 81 FIDELIDAD: releer lo que cambió en el producto.
+Las iteraciones 1 a 80 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-24 · Iteración 81 · FIDELIDAD · Fidelidad
 
@@ -362,3 +351,17 @@ Las iteraciones 1 a 79 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #84
 - **Siguiente:** 89 FIDELIDAD: releer lo que cambió en el producto.
+
+### 2026-12-24 · Iteración 89 · FIDELIDAD · Fidelidad
+
+- **Producto:** sigue en `1672e116cfa8`, así que se revisó la otra mitad de la fidelidad: que el inglés diga lo mismo.
+- **Las cifras no pueden cambiar al traducir:** `check` compara los números de cada texto en los dos idiomas (1.807 y
+  1,807 son el mismo). Hoy coinciden todos. «30 días» con «60 days» hace fallar la revisión.
+- **Leídas lado a lado** las trece respuestas y las capacidades: las condiciones («solo si tú lo activas», «una vez
+  configurado el envío») están en ambos.
+- **Un paso inestable del smoke:** «pestañas del panel» falló una vez y no se repitió en 216 toques. Ahora espera la página
+  quieta antes de tocar y, si falla, dice dónde cayó el toque.
+- Skill de turno: `accessibility` (el idioma en que se lee no puede cambiar lo que se entiende; de ahí salió comparar los dos). El árbol de títulos quedó bien después de agrupar las preguntas.
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #85
+- **Siguiente:** 90 EXPANSION: «Grabar cuando tú quieras».

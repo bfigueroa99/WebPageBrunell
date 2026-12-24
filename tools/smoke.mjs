@@ -415,9 +415,13 @@ escenario('Escritorio 1280×800, ?lang=es', async (abrir) => {
     const tabs = page.locator('.dtab');
     const n = await tabs.count();
     if (n < 2) throw new Error(`hay ${n} pestañas .dtab`);
+    // Con la máquina cargada, un toque a media bajada cae en otro sitio: primero, la página quieta.
+    await tabs.first().scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => { const y = scrollY, q = window.yAntes === y; window.yAntes = y; return q; }, null, { polling: 150, timeout: 4000 });
+    await page.evaluate(() => addEventListener('click', (e) => { window.tocado = e.target.className || e.target.tagName; }, true));
     for (let i = 0; i < n; i++) {
       await tabs.nth(i).click();
-      if ((await tabs.nth(i).getAttribute('aria-selected')) !== 'true') throw new Error(`la pestaña ${i + 1} no quedó seleccionada`);
+      if ((await tabs.nth(i).getAttribute('aria-selected')) !== 'true') throw new Error(`la pestaña ${i + 1} no quedó seleccionada (el toque llegó a «${await page.evaluate(() => window.tocado)}»)`);
       const id = await tabs.nth(i).getAttribute('aria-controls');
       if (!(await page.locator(`#${id}.dview.is-active`).isVisible())) throw new Error(`#${id} no está activa y visible`);
     }
