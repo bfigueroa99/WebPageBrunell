@@ -477,6 +477,16 @@ escenario('Escritorio 1280×800, ?lang=es', async (abrir) => {
     }));
     if (mal.length) throw new Error(mal.join(' · '));
   });
+  await step(page, 'escritorio es: las tarjetas de capacidades llenan cada fila, y la búsqueda ordena por parecido', async () => {
+    const r = await page.evaluate(() => {
+      const c = [...document.querySelectorAll('.bento > .card')].map((e) => e.getBoundingClientRect()), caja = document.querySelector('.bento'), s = getComputedStyle(caja);
+      const area = c.reduce((a, b) => a + (b.width + parseFloat(s.columnGap)) * (b.height + parseFloat(s.rowGap)), 0);
+      const ancho = caja.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) + parseFloat(s.columnGap);
+      return { hueco: 1 - area / (ancho * (caja.clientHeight + parseFloat(s.rowGap))), lista: [...document.querySelectorAll('.busca__lista span')].map((e) => e.textContent) };
+    });
+    if (Math.abs(r.hueco) > 0.01) throw new Error(`queda un hueco del ${(r.hueco * 100).toFixed(1)} % en la grilla`);
+    if (r.lista.join() !== 'La más parecida,Parecida') throw new Error(`la búsqueda muestra ${r.lista}`);
+  });
   await step(page, 'escritorio es: todo el texto se lee (≥ 4,5:1, el grande ≥ 3:1)', async () => {
     const volver = await recorrer(page);
     const malos = await textosBajoContraste(page);

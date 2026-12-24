@@ -206,7 +206,7 @@ Lo que necesita a un humano. El loop no lo hace: lo anota acá y en su informe.
   (`incidents.more`, «además reconoce aglomeraciones … y cambios bruscos de dirección», salió de la
   página: en origin/dev esos tipos sólo tienen etiqueta, ningún detector los emite.)
 - Horizonte (iteración 37): la búsqueda con tus propias palabras ya existe (`MARKET-1`, cuadro «Buscar
-  apariciones» en Seguimiento), así que salió de «En el horizonte» y la dice `track.text`. No tiene fila en
+  apariciones» en Seguimiento), así que salió de «En el horizonte» y la dice `find.text`. No tiene fila en
   «Qué hace» del README del producto. ¿La sumas ahí?
 
 ## Cómo validar
@@ -254,21 +254,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 62 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 63 · CALIDAD · Calidad
-
-- **`tools/publicado.mjs` se saltó** (Pages apagado). Se tomaron los dos pendientes de lectores de pantalla.
-- **Apareció un error:** al llegar con el teclado a una pestaña de incidentes o de la maqueta, el pase automático
-  seguía y a los pocos segundos le quitaba la selección. Ahora se detiene al recibir el foco.
-- **Lo que cambia solo no se anuncia:** el reloj, la cuenta de la portada y el estado de la escena están en
-  `aria-hidden` y no hay ningún `aria-live`. Está bien así.
-- **Guardas:** `check` exige un solo `h1` y ningún nivel saltado; el smoke espera un pase completo con el foco puesto.
-- La invitación de las preguntas (62) ya no repite la línea que cierra la lista.
-- Skill de turno: `accessibility` (WCAG 2.4.6, 1.3.1 y 3.2.1: títulos en orden y ningún cambio de contexto por tener el foco).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #59
-- **Siguiente:** 64 EXPANSIÓN.
+Las iteraciones 1 a 63 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 64 · EXPANSION · Contenido
 
@@ -375,3 +361,16 @@ Las iteraciones 1 a 62 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #67
 - **Siguiente:** 72 EXPANSION: ¿y si una cámara falla o la tapan?
+
+### 2026-12-24 · Iteración 72 · EXPANSION · Contenido
+
+- **Tarjeta nueva, «Encuentra el momento sin revisar horas de video»:** qué se escribe, los filtros de cámara y franja, y
+  las apariciones de la más parecida a la menos. Antes era media frase dentro de «Seguimiento», que ahora sólo habla
+  de permanencia y velocidad.
+- **Respaldo:** `src/web/routes/search.py` y sus filtros en la app; tres señas nuevas avisan si el producto los quita.
+- **Grilla:** Accesos y Compartir pasan a tarjeta simple y la fila queda llena; el smoke mide que no haya huecos.
+- Cifras al día: 91 % y 1.807 cerrados.
+- Skill de turno: `accessibility` (el resultado más parecido lo dice un texto y no sólo el borde de color).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: pendiente
+- **Siguiente:** 73 FIDELIDAD.
