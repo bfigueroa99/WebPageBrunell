@@ -140,8 +140,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 47. ~~**Las secciones de abajo no cuestan al cargar**~~ hecho en #70 · Rendimiento y privacidad.
 48. ~~**Una copia en otro equipo**~~ hecho en #76 · Contenido.
 49. ~~**De cada sección a su pregunta**~~ hecho en #74 · Descubribilidad.
-50. **Copiar el enlace de una respuesta** · Conversión. Un botón en cada pregunta abierta que copia su dirección,
-    con aviso para lector de pantalla y en el idioma visible. Comprobar: smoke.
+50. ~~**Copiar el enlace de una respuesta**~~ hecho en #78 · Conversión.
 51. **La página cuando el equipo prefiere más contraste** · Accesibilidad. `prefers-contrast: more`: bordes y textos
     secundarios más claros, sin tocar el resto. Comprobar: contraste ≥ 7:1 en el smoke.
 52. **Quién miró qué** · Contenido. La app registra los accesos a personas y búsquedas (`auditar_acceso`); la página
@@ -174,6 +173,9 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquiera. En orden.
 
 - `tools/publicado.mjs` (commit_dev publicado contra master) cuando Pages esté activo.
+- La cortina de entrada tapa el foco: quien toca Tab en el primer segundo y medio enfoca enlaces que no ve (2.4.11). El clic
+  ya la salta; el teclado debería también.
+- En el celular, la píldora `.accesos` tapa una esquina de la pregunta enfocada con Tab (2.4.12, «en parte»).
 
 ## Pendiente de Benjamin
 
@@ -263,22 +265,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 72 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-24 · Iteración 73 · FIDELIDAD · Fidelidad
-
-- **Producto:** 139 commits desde `e1d7f97b6a23`. Se releyeron las diecisiete frases cuyo código cambió; ninguna quedó
-  falsa. Lo que sí hay son capacidades nuevas: grabar un clip a pedido, búsquedas guardadas y cámaras que graban en
-  grupo. Van a la hoja de ruta con su evidencia.
-- **`--diff` ahora dice qué releer:** nombra las frases respaldadas por un archivo que cambió. Antes mostraba sólo el
-  README y el ROADMAP, que casi no se movieron.
-- **La búsqueda nombra el botón** «Ver parecidos», igual que la app. `producto --check` compara esas citas en los dos
-  idiomas (también «Mis avisos»).
-- Hoja repuesta a doce.
-- Skill de turno: `frontend-design` (su regla de que una acción conserve el mismo nombre en todo el recorrido llevó a citar el botón de la app).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #69
-- **Siguiente:** 74 EXPANSION: las secciones de abajo no cuestan al cargar.
+Las iteraciones 1 a 73 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-24 · Iteración 74 · EXPANSION · Rendimiento y privacidad
 
@@ -376,3 +363,13 @@ Las iteraciones 1 a 72 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #77
 - **Siguiente:** 82 EXPANSION: «Copiar el enlace de una respuesta».
+
+### 2026-12-24 · Iteración 82 · EXPANSION · Conversión
+
+- **Copiar el enlace de una respuesta:** al abrir una pregunta aparece el botón. Copia su dirección y lo avisa en el
+  idioma visible, también para el lector de pantalla (`role="status"`).
+- **Un solo botón que cambia de lugar,** no trece. Sin JavaScript, o si el navegador no deja copiar, no aparece; en papel tampoco.
+- Skill de turno: `controles-tapados` (el botón nuevo no lo tapa nada en tres tamaños; encontró la cortina de entrada sobre el foco del teclado, que pasa a Calidad). `motion-foundations` no calzó: es para React.
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #78
+- **Siguiente:** 83 CALIDAD: la cortina de entrada y el teclado.

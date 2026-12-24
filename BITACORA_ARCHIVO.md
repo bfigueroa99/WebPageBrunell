@@ -1216,3 +1216,18 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #68
 - **Siguiente:** 73 FIDELIDAD.
+
+### 2026-12-24 · Iteración 73 · FIDELIDAD · Fidelidad
+
+- **Producto:** 139 commits desde `e1d7f97b6a23`. Se releyeron las diecisiete frases cuyo código cambió; ninguna quedó
+  falsa. Lo que sí hay son capacidades nuevas: grabar un clip a pedido, búsquedas guardadas y cámaras que graban en
+  grupo. Van a la hoja de ruta con su evidencia.
+- **`--diff` ahora dice qué releer:** nombra las frases respaldadas por un archivo que cambió. Antes mostraba sólo el
+  README y el ROADMAP, que casi no se movieron.
+- **La búsqueda nombra el botón** «Ver parecidos», igual que la app. `producto --check` compara esas citas en los dos
+  idiomas (también «Mis avisos»).
+- Hoja repuesta a doce.
+- Skill de turno: `frontend-design` (su regla de que una acción conserve el mismo nombre en todo el recorrido llevó a citar el botón de la app).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #69
+- **Siguiente:** 74 EXPANSION: las secciones de abajo no cuestan al cargar.
