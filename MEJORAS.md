@@ -379,5 +379,5 @@ Las iteraciones 1 a 66 están en `BITACORA_ARCHIVO.md`.
 - **Ocho a la vez no sirve:** ahorraba otros 5 s, pero una de tres corridas falló por esperas cortas. Quedó en seis.
 - Skill de turno: `technical-seo` (sus topes de LCP, CLS e INP ya son pasos del smoke y el 404 ya va `noindex`; propuso sumar la búsqueda a la ficha para buscadores, y no se hizo porque el README del producto no tiene esa fila).
 - Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: pendiente
+- PR: #71
 - **Siguiente:** 76 EXPANSION: «¿Y si una cámara falla o la tapan?».
