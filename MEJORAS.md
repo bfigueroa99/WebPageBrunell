@@ -261,19 +261,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 75 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-24 · Iteración 76 · EXPANSION · Contenido
-
-- **Pregunta nueva «¿Y si una cámara deja de funcionar?»:** avisa cuando se corta y cuando vuelve, y propone la causa. El
-  desenfoque, la falla del infrarrojo y el desvío van con «si lo activas», porque vienen apagados.
-- **El lente tapado no se promete:** el producto lo detecta, pero hoy sólo se lo dice a la central de alarma, no a los
-  avisos de la persona. Quedó escrito en `docs/afirmaciones.json`.
-- La hoja decía «la evidencia que no se borra», y no hay botón para eso: se cambió por el paquete para la autoridad.
-- Skill de turno: `make-interfaces-feel-better` (las respuestas ahora cortan líneas con `text-wrap: pretty`, sin una palabra sola al final).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #72
-- **Siguiente:** 77 FIDELIDAD: releer lo que cambió en el producto.
+Las iteraciones 1 a 76 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-24 · Iteración 77 · FIDELIDAD · Fidelidad
 
@@ -368,3 +356,15 @@ Las iteraciones 1 a 75 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #80
 - **Siguiente:** 85 FIDELIDAD: releer lo que cambió en el producto.
+
+### 2026-12-24 · Iteración 85 · FIDELIDAD · Fidelidad
+
+- **Producto:** sigue en `1672e116cfa8`, comprobado contra el remoto. Se listó todo texto de la página que ninguna guarda miraba.
+- **Doce promesas más con su código:** las seis de la cinta («Avisa al instante», «Genera reportes solo»…), las cinco
+  formas de recibir un reporte y «Procesado local · sin nube» de la portada. Todas ciertas.
+- **Lo que queda fuera** son rótulos, datos de ejemplo y preguntas, que no prometen nada. Una frase nueva en la cinta
+  sin su fuente hace fallar `producto --check`.
+- Skill de turno: `design-critique` (su primera pregunta es qué ve la gente en dos segundos: la portada y la cinta, justo lo que no estaba vigilado).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #81
+- **Siguiente:** 86 EXPANSION: «Quién miró qué».

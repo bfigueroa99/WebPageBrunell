@@ -483,7 +483,7 @@ function leerSitio() {
 const SECCIONES_AFIRMACIONES = ['inicio', 'manifiesto', 'como-funciona', 'incidentes', 'dashboards', 'capacidades', 'privacidad', 'preguntas'];
 // Los nombres de incidente (pestañas y panel de muestra): cada uno es un tipo que el producto emite.
 const CLAVE_INCIDENTE = /^(inc\.\d+|tab\d+\.name|kpi\.loiter)$/;
-const CLAVE_AFIRMACION = /(\.desc|\.text|\.lede|\.check\d+|\.a|\.more)$|^fig\d+$|^rtype\.\d+d$/;
+const CLAVE_AFIRMACION = /(\.desc|\.text|\.lede|\.check\d+|\.a|\.more)$|^fig\d+$|^rtype\.\d+d$|^ticker\.\d+$|^reports\.way\d+$|^hud\.local$/;
 
 /** Claves data-i18n de afirmaciones: las de esas secciones y las de las cifras (.figures). */
 function clavesAfirmacion(html, titulos = false) {
@@ -491,8 +491,10 @@ function clavesAfirmacion(html, titulos = false) {
     const i = html.indexOf(`id="${id}"`);
     return i < 0 ? '' : html.slice(i, html.indexOf('</section>', i));
   });
-  const f = html.indexOf('class="figures');
-  if (f >= 0) trozos.push(html.slice(f, html.indexOf('</section>', f)));
+  for (const c of ['figures', 'ticker']) {   // las cifras y la cinta van fuera de esas secciones
+    const f = html.indexOf(`class="${c}`);
+    if (f >= 0) trozos.push(html.slice(f, html.indexOf('</section>', f)));
+  }
   if (titulos) return new Set(trozos.flatMap((t) => [...t.matchAll(/<h[23]\b[^>]*data-i18n="([^"]+)"/g)].map((m) => m[1])));
   const claves = new Set();
   for (const t of trozos) for (const m of t.matchAll(/data-i18n="([^"]+)"/g)) if (CLAVE_AFIRMACION.test(m[1])) claves.add(m[1]);
