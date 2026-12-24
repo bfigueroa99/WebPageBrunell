@@ -1487,7 +1487,7 @@ for (const [idioma, nombre] of [['es', 'español'], ['en', 'inglés']]) escenari
     // Sin hoja de impresión salían 18 hojas negras y 171 MB (la escena y el grano a página completa).
     const pdf = await page.pdf({ format: 'A4', printBackground: true });
     const hojas = Math.max(0, ...[...pdf.toString('latin1').matchAll(/\/Type\s*\/Pages\b[^>]*?\/Count\s+(\d+)/g)].map((m) => Number(m[1])));
-    if (hojas > 14) throw new Error(`${hojas} hojas`);
+    if (hojas > 12) throw new Error(`${hojas} hojas`);
     if (pdf.length > 5e6) throw new Error(`${(pdf.length / 1e6).toFixed(1)} MB`);
   });
   await step(page, 'impresión: papel blanco, tinta legible, sin cabecera ni escenas, preguntas abiertas', async () => {
@@ -1497,6 +1497,9 @@ for (const [idioma, nombre] of [['es', 'español'], ['en', 'inglés']]) escenari
       fondo: getComputedStyle(document.body).backgroundColor,
       visibles: ['.header', '.skip-link', 'canvas', '.hud', 'input', 'button:not(.itab)', '.btn', '.prueba__cuenta', '.invita'].filter((s) => Array.from(document.querySelectorAll(s)).some((e) => e.getClientRects().length)),
       cerradas: document.querySelectorAll('#preguntas details:not([open])').length,
+      // En papel no hay nada que tocar, y un rótulo no se queda solo al pie de la hoja.
+      botones: [...document.querySelectorAll('.faq summary')].filter((e) => getComputedStyle(e, '::after').display !== 'none').length,
+      sueltos: [...document.querySelectorAll('.eyebrow')].filter((e) => getComputedStyle(e).breakAfter !== 'avoid').length,
       barras: [...document.querySelectorAll('.stage__progress i')].filter((e) => getComputedStyle(e).backgroundColor === getComputedStyle(e, '::after').backgroundColor || getComputedStyle(e, '::after').printColorAdjust !== 'exact').length,
       manifiesto: document.querySelector('.manifesto__text .sr-only')?.getBoundingClientRect().height || 0,
       // Lo que dice el producto se imprime entero: ni transparente ni plegado.
@@ -1508,6 +1511,8 @@ for (const [idioma, nombre] of [['es', 'español'], ['en', 'inglés']]) escenari
     if (r.fondo !== 'rgb(255, 255, 255)') throw new Error(`fondo ${r.fondo}`);
     if (r.visibles.length) throw new Error(`se imprimen ${r.visibles.join(', ')}`);
     if (r.cerradas) throw new Error(`${r.cerradas} pregunta(s) cerradas`);
+    if (r.botones) throw new Error(`${r.botones} pregunta(s) imprimen su botón`);
+    if (r.sueltos) throw new Error(`${r.sueltos} rótulo(s) pueden quedar solos al pie de la hoja`);
     if (r.barras) throw new Error(`${r.barras} barras de etapa sin relleno en el papel`);
     if (r.manifiesto < 20) throw new Error('el manifiesto no se imprime');
     if (r.ocultas.length) throw new Error(`no se imprimen: ${r.ocultas.join(', ')}`);

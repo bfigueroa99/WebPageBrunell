@@ -267,17 +267,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 81 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-24 · Iteración 82 · EXPANSION · Conversión
-
-- **Copiar el enlace de una respuesta:** al abrir una pregunta aparece el botón. Copia su dirección y lo avisa en el
-  idioma visible, también para el lector de pantalla (`role="status"`).
-- **Un solo botón que cambia de lugar,** no trece. Sin JavaScript, o si el navegador no deja copiar, no aparece; en papel tampoco.
-- Skill de turno: `controles-tapados` (el botón nuevo no lo tapa nada en tres tamaños; encontró la cortina de entrada sobre el foco del teclado, que pasa a Calidad). `motion-foundations` no calzó: es para React.
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #78
-- **Siguiente:** 83 CALIDAD: la cortina de entrada y el teclado.
+Las iteraciones 1 a 82 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-24 · Iteración 83 · CALIDAD · Accesibilidad
 
@@ -372,3 +362,17 @@ Las iteraciones 1 a 81 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #86
 - **Siguiente:** 91 CALIDAD: recorrido activo en Chromium.
+
+### 2026-12-24 · Iteración 91 · CALIDAD
+
+- **Impresa, la página baja de 14 a 11 hojas:** las preguntas van a todo el ancho y sin su botón, que en papel era un
+  círculo vacío; el cierre ya no ocupa una hoja casi en blanco.
+- **Ningún rótulo queda solo al pie de una hoja** ni una tarjeta de cifras partida en dos. El smoke mide las tres cosas.
+- Recorrido sin fallos: 45 paradas con el teclado, todas a la vista y con su anillo; zoom de 200 % y 400 % sin nada
+  cortado. Ramas `loop/*` sin PR: ninguna.
+- `tools/publicado.mjs` sigue esperando GitHub Pages.
+- Skill de turno: `broken-links` (controles sin destino: en papel, trece botones que no llevan a nada). `technical-seo`
+  y `motion-foundations`, saltadas: esta vuelta no toca buscadores ni movimiento.
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #87
+- **Siguiente:** 92 EXPANSIÓN: primer pendiente de la Hoja.

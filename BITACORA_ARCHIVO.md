@@ -1328,3 +1328,13 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #77
 - **Siguiente:** 82 EXPANSION: «Copiar el enlace de una respuesta».
+
+### 2026-12-24 · Iteración 82 · EXPANSION · Conversión
+
+- **Copiar el enlace de una respuesta:** al abrir una pregunta aparece el botón. Copia su dirección y lo avisa en el
+  idioma visible, también para el lector de pantalla (`role="status"`).
+- **Un solo botón que cambia de lugar,** no trece. Sin JavaScript, o si el navegador no deja copiar, no aparece; en papel tampoco.
+- Skill de turno: `controles-tapados` (el botón nuevo no lo tapa nada en tres tamaños; encontró la cortina de entrada sobre el foco del teclado, que pasa a Calidad). `motion-foundations` no calzó: es para React.
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #78
+- **Siguiente:** 83 CALIDAD: la cortina de entrada y el teclado.
