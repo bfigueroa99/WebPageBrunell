@@ -682,14 +682,14 @@
 .capabilities { --alto: 2700px; }
 .privacy { --alto: 850px; }
 .roadmap { --alto: 2100px; }
-.faq { --alto: 1450px; }
+.faq { --alto: 1560px; }
 @media (min-width: 901px) {
   .incidents { --alto: 800px; }
   .dashboards { --alto: 1700px; }
   .capabilities { --alto: 1260px; }
   .privacy { --alto: 640px; }
   .roadmap { --alto: 870px; }
-  .faq { --alto: 1330px; }
+  .faq { --alto: 1400px; }
 }
 @media print { .js .aplazada { content-visibility: visible; } }
 

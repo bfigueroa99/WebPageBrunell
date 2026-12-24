@@ -139,9 +139,9 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
     o si la imagen se congela o se desenfoca, y propone la causa probable. Evidencia:
     `src/ai/salud_imagen.py` y `src/core/causa_camara.py`.
 45. ~~**La demo a la vista con el celular acostado**~~ hecho en #66 · Conversión.
-46. **La evidencia que no se borra** · Contenido. En «Comparte sin exponer» o en la pregunta de los videos: marcar
-    un registro para conservarlo aunque venza el plazo. Evidencia: `legal-hold` en
-    `src/web/routes/analytics.py` (`MARKET-33`).
+46. **Si la autoridad pide un video** · Contenido. Pregunta nueva: se registra el pedido, sale un paquete firmado y lo
+    entregado no se borra al vencer el plazo. No hay botón para conservar algo suelto. Evidencia: `admin.legal.*` y
+    `src/web/routes/requerimientos.py` (`FEAT-417`).
 47. ~~**Las secciones de abajo no cuestan al cargar**~~ hecho en #70 · Rendimiento y privacidad.
 48. **Una copia en otro equipo** · Contenido. Pregunta o ítem de Privacidad: respaldo de la evidencia a una carpeta
     de la red propia, nunca a una nube obligatoria. Evidencia: `backup_dest_path` en
@@ -259,21 +259,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 66 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 67 · CALIDAD · Calidad
-
-- **Impresión en los dos idiomas:** el smoke corre las mismas reglas de papel (blanco, contraste, nada plegado) en
-  español y en inglés. Antes sólo en español.
-- **Lo que apareció al mirar controles en el papel:** la demo de «dibuja tu zona» se imprimía con su campo y sus
-  botones, y las invitaciones a la demo quedaban sin botón. Ya no se imprimen; el paso falla si vuelven.
-- **La prueba en navegador dice cuánto tarda cada escenario.** Con seis a la vez en vez de cuatro bajaba de 54 a 45 s,
-  pero el peor toque medía 216 ms por la carga de la propia prueba. Se quedó en cuatro.
-- `tools/publicado.mjs` se saltó: Pages sigue apagado.
-- Skill de turno: `accessibility-engineering` (el flujo manual: lo que un lector recibe por otro medio, aquí el papel, se revisa con las mismas reglas de contraste y contenido).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #63
-- **Siguiente:** 68 EXPANSION: los reportes que faltan.
+Las iteraciones 1 a 67 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 68 · EXPANSION · Contenido
 
@@ -381,3 +367,15 @@ Las iteraciones 1 a 66 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #71
 - **Siguiente:** 76 EXPANSION: «¿Y si una cámara falla o la tapan?».
+
+### 2026-12-24 · Iteración 76 · EXPANSION · Contenido
+
+- **Pregunta nueva «¿Y si una cámara deja de funcionar?»:** avisa cuando se corta y cuando vuelve, y propone la causa. El
+  desenfoque, la falla del infrarrojo y el desvío van con «si lo activas», porque vienen apagados.
+- **El lente tapado no se promete:** el producto lo detecta, pero hoy sólo se lo dice a la central de alarma, no a los
+  avisos de la persona. Quedó escrito en `docs/afirmaciones.json`.
+- La hoja decía «la evidencia que no se borra», y no hay botón para eso: se cambió por el paquete para la autoridad.
+- Skill de turno: `make-interfaces-feel-better` (las respuestas ahora cortan líneas con `text-wrap: pretty`, sin una palabra sola al final).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: pendiente
+- **Siguiente:** 77 FIDELIDAD: releer lo que cambió en el producto.
