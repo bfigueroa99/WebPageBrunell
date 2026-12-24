@@ -142,8 +142,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 46. **La evidencia que no se borra** · Contenido. En «Comparte sin exponer» o en la pregunta de los videos: marcar
     un registro para conservarlo aunque venza el plazo. Evidencia: `legal-hold` en
     `src/web/routes/analytics.py` (`MARKET-33`).
-47. **Las secciones de abajo no cuestan al cargar** · Rendimiento y privacidad. `content-visibility` en lo que está
-    fuera de pantalla, sin saltos de scroll ni anclas corridas. Comprobar: CLS y anclas en el smoke.
+47. ~~**Las secciones de abajo no cuestan al cargar**~~ hecho en #70 · Rendimiento y privacidad.
 48. **Una copia en otro equipo** · Contenido. Pregunta o ítem de Privacidad: respaldo de la evidencia a una carpeta
     de la red propia, nunca a una nube obligatoria. Evidencia: `backup_dest_path` en
     `src/core/config.py`.
@@ -384,5 +383,5 @@ Las iteraciones 1 a 65 están en `BITACORA_ARCHIVO.md`.
   a su sección aunque el navegador nunca quede libre.
 - Skill de turno: `modern-web-guidance` (su guía de contenido aplazado exige reservar el alto y probar los enlaces; ahí apareció la falla). `click-path-audit` no calzó: no cambia ningún recorrido.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: pendiente
+- PR: #70
 - **Siguiente:** 75 CALIDAD: partir el recorrido de «Pausar animaciones».
