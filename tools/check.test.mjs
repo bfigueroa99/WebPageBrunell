@@ -373,6 +373,16 @@ test('CSP: falta, va tarde, script en línea sin su hash, unsafe-inline o un hos
   });
 });
 
+test('una cifra que cambia al traducir falla; el separador de miles, no', async () => {
+  await conCopia((dir) => {
+    editar(join(dir, 'assets', 'js', 'i18n.js'), 'An incident clip is kept for 30 days', 'An incident clip is kept for 60 days');
+    const r = correr(dir);
+    assert.equal(r.rc, 1);
+    assert.match(r.out, /^FALLA index\.html:\d+ clave faq12\.a: en español las cifras son «30» y en inglés «60»$/m);
+    assert.doesNotMatch(r.out, /clave rsum\.|clave stage2\.i1/);
+  });
+});
+
 test('una clave igual en es y en sin motivo falla; una excepción que sobra, también', async () => {
   await conCopia((dir) => {
     const i18n = join(dir, 'assets', 'js', 'i18n.js');

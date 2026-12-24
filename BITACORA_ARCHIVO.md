@@ -1305,3 +1305,14 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #75
 - **Siguiente:** 80 EXPANSION: «Si la autoridad pide un video».
+
+### 2026-12-24 · Iteración 80 · EXPANSION · Contenido
+
+- **Pregunta nueva «¿Y si se rompe el equipo donde está Brunell?»:** copia cada hora los clips y las fotos de los
+  incidentes a una carpeta de la red y comprueba cada copia. Dice que la carpeta se elige al instalar: sin ella no hay copia.
+- **Se descartó «Si la autoridad pide un video»:** el paquete firmado sólo sale si el pedido nombra patentes, y la página
+  muestra la lectura de patentes en el horizonte. Vuelve cuando la presente como hecha.
+- Skill de turno: `on-page-seo` (la pregunta va con las palabras de quien busca y no con «respaldo 3-2-1», y la respuesta abre con lo que se quiere saber).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #76
+- **Siguiente:** 81 FIDELIDAD: releer lo que cambió en el producto.

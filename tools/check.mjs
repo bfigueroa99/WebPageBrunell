@@ -464,6 +464,8 @@ for (const f of archivosJs) {
 
 const contar = (s, tag) => (s.match(new RegExp(`<${tag}\\b`, 'gi')) || []).length;
 const normalizar = (s) => s.replace(/\s+/g, ' ').trim();
+// Las cifras no se traducen: 1.807 en español es 1,807 en inglés, y las dos son 1807.
+const cifras = (s) => (s.replace(/<[^>]*>/g, ' ').match(/\d+(?:[.,]\d{3})*/g) || []).map((n) => +n.replace(/[.,]/g, '')).sort((x, y) => x - y).join(' ');
 const sinTraducir = new Set();    // una vez por clave, aunque se use en varios lugares
 for (const [clave, usos] of usadas) {
   for (const u of usos) {
@@ -471,6 +473,7 @@ for (const [clave, usos] of usadas) {
     const valor = en[clave];
     if (typeof valor !== 'string' || !valor.trim()) { falla(u.archivo, u.linea, `clave ${clave}: el valor en en está vacío`); continue; }
     if (u.es == null) continue;
+    if (cifras(u.es) !== cifras(valor)) falla(u.archivo, u.linea, `clave ${clave}: en español las cifras son «${cifras(u.es) || 'ninguna'}» y en inglés «${cifras(valor) || 'ninguna'}»`);
     for (const tag of ETIQUETAS_CONTADAS) {
       const [a, b] = [contar(u.es, tag), contar(valor, tag)];
       if (a !== b) falla(u.archivo, u.linea, `clave ${clave}: ${a} <${tag}> en es y ${b} en en`);
