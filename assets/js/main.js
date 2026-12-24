@@ -119,7 +119,10 @@
   if (cortina) {
     cortina.finished.then(() => intro.remove(), () => intro.remove());
     setTimeout(endIntro, Math.max(0, INTRO_MS - cortina.currentTime));
-    intro.addEventListener('click', () => { cortina.currentTime = Math.max(INTRO_MS, cortina.currentTime); endIntro(); });
+    const saltar = () => { cortina.currentTime = Math.max(INTRO_MS, cortina.currentTime); endIntro(); };
+    intro.addEventListener('click', saltar);
+    // Quien ya está usando el teclado no enfoca enlaces detrás de la cortina.
+    document.addEventListener('keydown', () => { if (!root.classList.contains('intro-done')) saltar(); intro.remove(); }, { once: true });
   } else {
     if (intro) intro.remove();
     root.classList.add('intro-done');
@@ -454,8 +457,9 @@
   let borrarAviso;
   $('button', copiar).addEventListener('click', async () => {
     const url = `${location.href.split('#')[0]}#${copiar.parentNode.id}`;
-    try { await navigator.clipboard.writeText(url); } catch (e) { return; }
-    aviso.textContent = $('[data-i18n="faq.copied"]', copiar).textContent;
+    let dice = 'faq.copied';
+    try { await navigator.clipboard.writeText(url); } catch (e) { dice = 'faq.notCopied'; }
+    aviso.textContent = $(`[data-i18n="${dice}"]`, copiar).textContent;
     clearTimeout(borrarAviso);
     borrarAviso = setTimeout(() => { aviso.textContent = ''; }, 4000);
   });

@@ -173,9 +173,6 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquiera. En orden.
 
 - `tools/publicado.mjs` (commit_dev publicado contra master) cuando Pages esté activo.
-- La cortina de entrada tapa el foco: quien toca Tab en el primer segundo y medio enfoca enlaces que no ve (2.4.11). El clic
-  ya la salta; el teclado debería también.
-- En el celular, la píldora `.accesos` tapa una esquina de la pregunta enfocada con Tab (2.4.12, «en parte»).
 
 ## Pendiente de Benjamin
 
@@ -265,21 +262,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 73 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-24 · Iteración 74 · EXPANSION · Rendimiento y privacidad
-
-- **La carga ya no espera a lo que no se ve:** seis secciones quedan con `content-visibility: auto` y `main.js` las
-  completa de a una en los ratos libres. En un celular con la CPU ×6, hasta el primer pintado se gastan 320 ms menos de
-  trabajo (1.296 → 976, mediana de cinco cargas).
-- **Dejarlo puesto para siempre rompía los enlaces:** el de una pregunta caía 980 px más abajo. Por eso se completan
-  solas, y todas de una vez si se entra con un enlace o se toca uno.
-- **Prueba:** cada sección reserva un alto a menos de un 20 % del real, en celular y escritorio, y un enlace del pie llega
-  a su sección aunque el navegador nunca quede libre.
-- Skill de turno: `modern-web-guidance` (su guía de contenido aplazado exige reservar el alto y probar los enlaces; ahí apareció la falla). `click-path-audit` no calzó: no cambia ningún recorrido.
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #70
-- **Siguiente:** 75 CALIDAD: partir el recorrido de «Pausar animaciones».
+Las iteraciones 1 a 74 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-24 · Iteración 75 · CALIDAD · Automatización y calidad
 
@@ -373,3 +356,15 @@ Las iteraciones 1 a 73 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #78
 - **Siguiente:** 83 CALIDAD: la cortina de entrada y el teclado.
+
+### 2026-12-24 · Iteración 83 · CALIDAD · Accesibilidad
+
+- **La cortina de entrada ya no tapa el foco:** con la primera tecla se retira, igual que con un clic. Antes, quien
+  tocaba Tab en el primer segundo y medio enfocaba enlaces que no veía (WCAG 2.4.11).
+- **Si no se puede copiar el enlace, la página lo dice** y dónde encontrarlo. Antes el botón no hacía nada.
+- **La píldora del celular no tapa la pregunta enfocada:** medido con Tab en catorce controles. El aviso de la 82 salió
+  de medir a mitad de un desplazamiento.
+- Skill de turno: `ux-copy` (un error dice qué pasó y cómo seguir: de ahí el aviso cuando el navegador no deja copiar).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #79
+- **Siguiente:** 84 EXPANSION: la página cuando el equipo prefiere más contraste.

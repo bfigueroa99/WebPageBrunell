@@ -1231,3 +1231,17 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #69
 - **Siguiente:** 74 EXPANSION: las secciones de abajo no cuestan al cargar.
+
+### 2026-12-24 · Iteración 74 · EXPANSION · Rendimiento y privacidad
+
+- **La carga ya no espera a lo que no se ve:** seis secciones quedan con `content-visibility: auto` y `main.js` las
+  completa de a una en los ratos libres. En un celular con la CPU ×6, hasta el primer pintado se gastan 320 ms menos de
+  trabajo (1.296 → 976, mediana de cinco cargas).
+- **Dejarlo puesto para siempre rompía los enlaces:** el de una pregunta caía 980 px más abajo. Por eso se completan
+  solas, y todas de una vez si se entra con un enlace o se toca uno.
+- **Prueba:** cada sección reserva un alto a menos de un 20 % del real, en celular y escritorio, y un enlace del pie llega
+  a su sección aunque el navegador nunca quede libre.
+- Skill de turno: `modern-web-guidance` (su guía de contenido aplazado exige reservar el alto y probar los enlaces; ahí apareció la falla). `click-path-audit` no calzó: no cambia ningún recorrido.
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #70
+- **Siguiente:** 75 CALIDAD: partir el recorrido de «Pausar animaciones».
