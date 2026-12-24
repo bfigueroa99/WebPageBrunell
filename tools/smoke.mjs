@@ -1189,6 +1189,29 @@ for (const [como, opciones] of [['escritorio', escritorio], ['celular', celular]
   });
 }
 
+for (const [como, opciones, lang] of [['celular', celular, 'en'], ['escritorio', escritorio, 'es']]) escenario(`De cada sección a su pregunta, ${como}`, async (abrir) => {
+  const page = await abrir({ ...opciones, reducedMotion: 'reduce' });
+  await step(page, `de cada sección a su pregunta, ${como} ${lang}: el enlace dice la pregunta, la abre y la deja a la vista`, async () => {
+    await page.goto(`${base}/?lang=${lang}`);
+    await page.waitForFunction((l) => document.documentElement.lang === l && !document.querySelector('.aplazada'), lang, { timeout: 5000 });
+    const enlaces = page.locator('.mas a');
+    const n = await enlaces.count();
+    if (n < 4) throw new Error(`hay ${n} enlaces a preguntas`);
+    for (let i = 0; i < n; i++) {
+      const texto = (await enlaces.nth(i).textContent()).trim();
+      await enlaces.nth(i).click();
+      await page.waitForTimeout(150);
+      const r = await page.evaluate(() => {
+        const q = document.getElementById(location.hash.slice(1)), d = q && q.closest('details');
+        const bajo = document.querySelector('.header').getBoundingClientRect().bottom;
+        return d && { abierta: d.open, titulo: d.querySelector('summary').textContent.trim(), arriba: Math.round(d.querySelector('summary').getBoundingClientRect().top - bajo), abajo: Math.round(innerHeight - q.getBoundingClientRect().bottom) };
+      });
+      if (!r || !r.abierta || r.titulo !== texto || r.arriba < -1 || r.abajo < 0) throw new Error(`«${texto}»: ${JSON.stringify(r)}`);
+    }
+  });
+  await page.context().close();
+});
+
 for (const [como, opciones] of [['celular', celular], ['escritorio', escritorio]]) escenario(`Secciones aplazadas, ${como}`, async (abrir) => {
   const page = await abrir({ ...opciones, reducedMotion: 'reduce' });
   await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
@@ -1398,7 +1421,7 @@ for (const [idioma, nombre] of [['es', 'español'], ['en', 'inglés']]) escenari
       manifiesto: document.querySelector('.manifesto__text .sr-only')?.getBoundingClientRect().height || 0,
       // Lo que dice el producto se imprime entero: ni transparente ni plegado.
       ocultas: Array.from(document.querySelectorAll('#incidentes [data-i18n], #capacidades [data-i18n], #preguntas [data-i18n]'))
-        .filter((e) => !e.closest('[aria-hidden="true"], .dash, .card__visual, .incidents__screen, .invita'))
+        .filter((e) => !e.closest('[aria-hidden="true"], .dash, .card__visual, .incidents__screen, .invita, .mas'))
         .filter((e) => getComputedStyle(e).display !== 'none' && (Number(getComputedStyle(e).opacity) < 1 || !e.getBoundingClientRect().height))
         .map((e) => e.dataset.i18n),
     }));
