@@ -383,5 +383,5 @@ Las iteraciones 1 a 64 están en `BITACORA_ARCHIVO.md`.
 - Hoja repuesta a doce.
 - Skill de turno: `frontend-design` (su regla de que una acción conserve el mismo nombre en todo el recorrido llevó a citar el botón de la app).
 - Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: pendiente
+- PR: #69
 - **Siguiente:** 74 EXPANSION: las secciones de abajo no cuestan al cargar.
