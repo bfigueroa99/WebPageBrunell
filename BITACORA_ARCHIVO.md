@@ -1122,3 +1122,16 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #61
 - **Siguiente:** 66 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 66 · EXPANSION · Idiomas
+
+- **El límite de una página estática:** WhatsApp, Slack o LinkedIn no ejecutan JavaScript, y `?lang=en` les muestra
+  siempre la tarjeta en español.
+- **Solución: `en/`,** un enlace corto con título, descripción e imagen en inglés (`assets/og-en.jpg`) que salta a
+  `?lang=en`. No se indexa. No reemplaza al prerender en inglés, que sigue esperando a Benjamin (ítem 1).
+- **`og:locale:alternate`** en las dos.
+- **Guardas:** `check` exige la página, su imagen propia y el salto; el smoke entra por `/en/`.
+- Skill de turno: `ux-copy` (el texto del enlace dice qué abre, «Open Brunell in English», por si el salto no funciona).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #62
+- **Siguiente:** 67 CALIDAD.
