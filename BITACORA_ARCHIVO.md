@@ -1191,3 +1191,15 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #66
 - **Siguiente:** 71 CALIDAD.
+
+### 2026-12-23 · Iteración 71 · CALIDAD · Calidad
+
+- **Cada archivo tiene su techo:** `check` falla si `index.html`, una hoja de estilos o un script pasa del 10 % sobre lo que
+  pesa hoy, y dice cuál y cuánto. Antes sólo se miraba el total, y un archivo podía crecer a costa de otro.
+- **Probado:** con 12 KB de más en `scene.js`, la prueba nombra ese archivo y ningún otro.
+- **La voz también se comprueba:** `check` nombra la frase que trate de usted, vosee o exclame. Hoy no hay ninguna.
+- `tools/publicado.mjs` se saltó: Pages sigue apagado.
+- Skill de turno: `brand-voice` (se sacó la voz de los textos que ya están (tutea, frases cortas, sin exclamaciones) y quedó como regla que se comprueba).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #67
+- **Siguiente:** 72 EXPANSION: ¿y si una cámara falla o la tapan?

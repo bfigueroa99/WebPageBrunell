@@ -318,6 +318,8 @@ window.BrunellI18n = {
     'faq3.a': 'On your own computer. They are not uploaded to the cloud, and none leaves unless you turn it on: if you ask for email alerts, for example, the message carries the incident photo with everyone else blacked out.',
     'faq12.q': 'How long are videos kept?',
     'faq12.a': 'An incident clip is kept for 30 days, or less if the space set aside for clips fills up first: then the oldest one goes first. You can change both limits. Brunell does not record around the clock unless you turn that on for the cameras you choose.',
+    'faq15.q': 'What if the computer running Brunell breaks?',
+    'faq15.a': 'For that, it can keep a copy on another device on your network. When you install it you choose a folder, such as one on a network drive, and every hour Brunell copies the incident clips and photos there and checks that each copy matches. If you like, it stores them encrypted.',
     'faq9.q': 'Can it count how many people come in or stay in a place?',
     'faq9.a': 'Yes. You draw zones on each camera’s image: counting zones measure occupancy, dwell time and entries and exits, and detection zones only watch for the type of object you choose.',
     'faq10.q': 'Does it alert me every time it detects something?',
