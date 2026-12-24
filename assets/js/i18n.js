@@ -237,7 +237,7 @@ window.BrunellI18n = {
     'rule.then': 'Alert',
     'find.kicker': 'Search',
     'find.title': 'Find the moment without going through hours of video.',
-    'find.text': 'Describe the person or vehicle you are looking for and filter by camera, day and time of day. When a sighting helps, ask for the ones that look like it.',
+    'find.text': 'Describe the person or vehicle you are looking for and filter by camera, day and time of day. When a sighting helps, tap “Find similar” to see the rest.',
     'find.query': 'person in a red jacket',
     'find.r1': 'Closest match',
     'find.r2': 'Similar',
