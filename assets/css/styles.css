@@ -1389,6 +1389,19 @@ main, .footer { transition: opacity 0.2s ease; }
   section { padding-top: 28px !important; padding-bottom: 28px !important; }
   .section-title, .hero__title, .manifesto__text, .cta__title { font-size: 26pt !important; line-height: 1.1 !important; }
 
-  h2, h3, summary { break-after: avoid; }
+  .eyebrow, h2, h3, summary { break-after: avoid; }
+  .section-head, .reports__copy, .rsum { break-inside: avoid; }
+  .reports { display: block !important; }
+  .reports__copy { margin-bottom: 14px; }
+  .roadmap__summary { grid-template-columns: repeat(3, 1fr) !important; }
+  .cta { min-height: 0 !important; }
+  .cta__content { padding: 0 !important; }
+  /* Las preguntas ya van abiertas: sin el botón, a todo el ancho y sin el aire de la pantalla. */
+  .faq summary::after { display: none !important; }
+  .faq__grupo { display: block !important; }
+  .faq__grupo + .faq__grupo { margin-top: 18px !important; }
+  .faq__grupo h3 { padding: 0 0 6px !important; }
+  .faq summary { padding: 10px 0 4px !important; }
+  .faq details p { padding-bottom: 10px !important; max-width: none !important; }
   details, .card, .stage, .itab, .figure, li { break-inside: avoid; }
 }
