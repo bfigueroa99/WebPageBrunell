@@ -1202,6 +1202,12 @@ main, .footer { transition: opacity 0.2s ease; }
   .menu-open .nav { clip-path: inset(0 0 0 0); visibility: visible; transition: clip-path 0.7s var(--ease-io), visibility 0s; }
   .nav a { font-size: clamp(32px, 9vw, 48px); letter-spacing: -0.04em; color: var(--fg); padding: 6px 0; }
   .nav a::after { display: none; }
+  /* En un celular acostado no caben cinco renglones: van en dos columnas, bajo la cabecera, y si aun
+     así falta alto (texto grande) la lista se desplaza en vez de cortarse. */
+  @media (max-height: 520px) {
+    .nav { display: grid; grid-template-columns: 1fr 1fr; align-content: safe center; gap: 4px 32px; padding-top: var(--header-h); overflow-y: auto; }
+    .nav a { font-size: clamp(24px, 8vh, 32px); padding: 10px 0; }
+  }
   .nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--signal); text-decoration-thickness: 3px; text-underline-offset: 0.2em; }
   .menu-open .header::before { opacity: 0; }
   .menu-open body { overflow: hidden; }

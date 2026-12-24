@@ -1281,3 +1281,14 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #73
 - **Siguiente:** 78 EXPANSION: «Una copia en otro equipo».
+
+### 2026-12-24 · Iteración 78 · EXPANSION · Descubribilidad
+
+- **De cada sección a su pregunta:** Incidentes, la zona que se dibuja, Reportes y Privacidad enlazan a la respuesta que
+  los amplía. El texto del enlace es la pregunta misma (la misma clave de `i18n.js`), así que no puede decir otra cosa.
+- **Prueba:** en celular y en escritorio se toca cada enlace y la pregunta queda abierta, entera y bajo la cabecera.
+- En papel no salen, porque ahí las respuestas ya van impresas.
+- Skill de turno: `broken-links` (pide revisar los enlaces a un ancla que no existe: `check` ya lo hacía, y se sumó que el ancla abra la pregunta que el texto promete).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #74
+- **Siguiente:** 79 CALIDAD: recorrido activo en Chromium.
