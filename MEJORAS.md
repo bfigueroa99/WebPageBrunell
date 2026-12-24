@@ -144,8 +144,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 48. **Una copia en otro equipo** · Contenido. Pregunta o ítem de Privacidad: respaldo de la evidencia a una carpeta
     de la red propia, nunca a una nube obligatoria. Evidencia: `backup_dest_path` en
     `src/core/config.py`.
-49. **De cada sección a su pregunta** · Descubribilidad. Enlaces con texto propio desde incidentes, dashboards y
-    capacidades a la respuesta que los amplía. Comprobar: `check` y un paso que abra la pregunta.
+49. ~~**De cada sección a su pregunta**~~ hecho en #74 · Descubribilidad.
 50. **Copiar el enlace de una respuesta** · Conversión. Un botón en cada pregunta abierta que copia su dirección,
     con aviso para lector de pantalla y en el idioma visible. Comprobar: smoke.
 51. **La página cuando el equipo prefiere más contraste** · Accesibilidad. `prefers-contrast: more`: bordes y textos
@@ -257,21 +256,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 68 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 69 · FIDELIDAD · Fidelidad
-
-- **Producto sin cambios** desde `e1d7f97b6a23`: no hay afirmaciones nuevas que revisar por ese lado.
-- **Corrección a la 68:** decía que la app hace diez tipos de reporte; son once. El que no se muestra es «Sistema», que
-  lista el perfil del equipo y sus ajustes: le sirve a quien instala. Queda escrito con su razón.
-- **Por qué pasó y cómo no vuelve:** seis reportes se quedaron cortos sin que nada avisara. `producto.mjs --medir` lee ahora
-  la lista de la app y `--check` falla si suma o quita uno, igual que ya hacía con las vistas.
-- **Nombres:** los cuatro reportes nuevos se comparan con los de la app en los dos idiomas. Ya
-  encontró uno: en inglés la app dice «Truck journeys» y la página decía «Truck route». Corregido.
-- Skill de turno: `broken-links` (los destinos locales de `index.html`, `404.html` y `en/` existen, uno por uno; sólo el enlace absoluto de la 404 depende de estar publicada).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #65
-- **Siguiente:** 70 EXPANSION: encontrar un momento sin mirar horas.
+Las iteraciones 1 a 69 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 70 · EXPANSION · Conversión
 
@@ -376,3 +361,14 @@ Las iteraciones 1 a 68 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #73
 - **Siguiente:** 78 EXPANSION: «Una copia en otro equipo».
+
+### 2026-12-24 · Iteración 78 · EXPANSION · Descubribilidad
+
+- **De cada sección a su pregunta:** Incidentes, la zona que se dibuja, Reportes y Privacidad enlazan a la respuesta que
+  los amplía. El texto del enlace es la pregunta misma (la misma clave de `i18n.js`), así que no puede decir otra cosa.
+- **Prueba:** en celular y en escritorio se toca cada enlace y la pregunta queda abierta, entera y bajo la cabecera.
+- En papel no salen, porque ahí las respuestas ya van impresas.
+- Skill de turno: `broken-links` (pide revisar los enlaces a un ancla que no existe: `check` ya lo hacía, y se sumó que el ancla abra la pregunta que el texto promete).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #74
+- **Siguiente:** 79 CALIDAD: recorrido activo en Chromium.

@@ -1362,7 +1362,7 @@ main, .footer { transition: opacity 0.2s ease; }
     transition: none !important;
   }
   [aria-hidden="true"], canvas, .header, .accesos, .skip-link, .hero__media, .dash, .dtabs, .incidents__screen, .incidents__desc,
-  .footer__nav, .footer__brand, .pausa, .btn, .card__visual, .prueba__escena, .prueba__controles, .prueba__ayuda, .invita { display: none !important; }
+  .footer__nav, .footer__brand, .pausa, .btn, .card__visual, .prueba__escena, .prueba__controles, .prueba__ayuda, .invita, .mas { display: none !important; }
   .card { min-height: 0 !important; grid-row: auto !important; }
 
   .hero, .manifesto, .story__track { min-height: 0 !important; height: auto !important; }

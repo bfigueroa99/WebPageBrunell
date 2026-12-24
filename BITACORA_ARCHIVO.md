@@ -1163,3 +1163,17 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #64
 - **Siguiente:** 69 FIDELIDAD.
+
+### 2026-12-23 · Iteración 69 · FIDELIDAD · Fidelidad
+
+- **Producto sin cambios** desde `e1d7f97b6a23`: no hay afirmaciones nuevas que revisar por ese lado.
+- **Corrección a la 68:** decía que la app hace diez tipos de reporte; son once. El que no se muestra es «Sistema», que
+  lista el perfil del equipo y sus ajustes: le sirve a quien instala. Queda escrito con su razón.
+- **Por qué pasó y cómo no vuelve:** seis reportes se quedaron cortos sin que nada avisara. `producto.mjs --medir` lee ahora
+  la lista de la app y `--check` falla si suma o quita uno, igual que ya hacía con las vistas.
+- **Nombres:** los cuatro reportes nuevos se comparan con los de la app en los dos idiomas. Ya
+  encontró uno: en inglés la app dice «Truck journeys» y la página decía «Truck route». Corregido.
+- Skill de turno: `broken-links` (los destinos locales de `index.html`, `404.html` y `en/` existen, uno por uno; sólo el enlace absoluto de la 404 depende de estar publicada).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #65
+- **Siguiente:** 70 EXPANSION: encontrar un momento sin mirar horas.
