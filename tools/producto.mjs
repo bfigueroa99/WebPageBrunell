@@ -521,6 +521,8 @@ function evaluarAfirmaciones(j, html) {
   for (const k of Object.keys(titulos)) if (!enTitulos.has(k)) mal(`título ${k} de docs/afirmaciones.json ya no está en la página`);
   for (const [clave, e] of Object.entries(a)) {
     if (!enPagina.has(clave)) { mal(`afirmación ${clave} en docs/afirmaciones.json ya no está en la página`); continue; }
+    // Sin código citado, la frase puede quedar vieja sin que nadie se entere.
+    if (!e.codigo && !e.general) mal(`afirmación ${clave} sin "codigo" que la respalde (o "general", si sólo presenta la sección)`);
     for (const r of [].concat(e.codigo || [])) {
       if (!j.codigo || !(r in j.codigo)) mal(`afirmación ${clave} cita ${r}, sin medir: corré --medir`);
       else if (!j.codigo[r]) mal(`afirmación ${clave} cita ${r}, que ya no está en origin/dev ${j.commit_dev}`);

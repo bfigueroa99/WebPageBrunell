@@ -3,10 +3,12 @@
   "fuente": "Tabla «## Qué hace» del README.md de Brunell_Node en origin/dev; `node tools/producto.mjs --medir` guarda sus filas en docs/producto.json (que_hace) y `--check` falla si una afirmación de la página no está aquí o si su fila desaparece. «sin_fila» es una afirmación cierta en el código pero sin fila en el README: va a Pendiente de Benjamin. «codigo» es la ruta de origin/dev que respalda el detalle de la frase que la fila no dice (velocidad, búsqueda de cámaras, CSV, horarios…): --medir anota si existe y --check falla si desaparece.",
   "afirmaciones": {
     "incidents.lede": {
-      "fila": "Incidentes de comportamiento"
+      "fila": "Incidentes de comportamiento",
+      "general": "presenta la sección; lo concreto lo respaldan sus tarjetas"
     },
     "hero.lede": {
-      "fila": "100% local / air-gapped"
+      "fila": "100% local / air-gapped",
+      "codigo": "src/core/config.py"
     },
     "manifesto.text": {
       "fila": "Alerta de detección",
@@ -28,26 +30,32 @@
       ]
     },
     "dash.lede": {
-      "fila": "Reportes"
+      "fila": "Reportes",
+      "general": "presenta la sección; lo concreto lo respaldan sus tarjetas"
     },
     "reports.lede": {
       "fila": "Reportes",
       "codigo": "src/web/routes/reports.py"
     },
     "cap.lede": {
-      "fila": "Roles y permisos"
+      "fila": "Roles y permisos",
+      "general": "presenta la sección; lo concreto lo respaldan sus tarjetas"
     },
     "privacy.lede": {
-      "fila": "100% local / air-gapped"
+      "fila": "100% local / air-gapped",
+      "codigo": "src/core/config.py"
     },
     "privacy.check1": {
-      "fila": "100% local / air-gapped"
+      "fila": "100% local / air-gapped",
+      "codigo": "src/core/config.py"
     },
     "privacy.check2": {
-      "fila": "100% local / air-gapped"
+      "fila": "100% local / air-gapped",
+      "codigo": "src/core/config.py"
     },
     "privacy.check3": {
-      "fila": "Roles y permisos"
+      "fila": "Roles y permisos",
+      "codigo": "src/web/auth.py"
     },
     "rtype.1d": {
       "fila": "Detección en tiempo real",
@@ -90,17 +98,20 @@
       "codigo": "src/web/routes/reports.py"
     },
     "tab1.desc": {
-      "fila": "Incidentes de comportamiento"
+      "fila": "Incidentes de comportamiento",
+      "codigo": "src/core/alert_rules.py"
     },
     "tab2.desc": {
-      "fila": "Incidentes de comportamiento"
+      "fila": "Incidentes de comportamiento",
+      "codigo": "src/ai/opciones_de_analisis.py"
     },
     "tab3.desc": {
       "fila": "Incidentes de comportamiento",
       "codigo": "src/ai/processor.py"
     },
     "tab4.desc": {
-      "fila": "Incidentes de comportamiento"
+      "fila": "Incidentes de comportamiento",
+      "codigo": "src/ai/opciones_de_analisis.py"
     },
     "heat.text": {
       "fila": "Multi-cámara y mapa de calor",
@@ -123,14 +134,16 @@
       "codigo": "src/core/alert_rules.py"
     },
     "roles.text": {
-      "fila": "Roles y permisos"
+      "fila": "Roles y permisos",
+      "codigo": "src/web/auth.py"
     },
     "share.text": {
       "sin_fila": "enlace de clip que vence solo y se puede anular: ya anotado en Pendiente de Benjamin",
       "codigo": "src/web/routes/clip_shares.py"
     },
     "faq1.a": {
-      "fila": "100% local / air-gapped"
+      "fila": "100% local / air-gapped",
+      "codigo": "src/core/config.py"
     },
     "faq2.a": {
       "fila": "Detección en tiempo real",
@@ -141,29 +154,36 @@
       "codigo": "src/core/incident_email.py"
     },
     "faq9.a": {
-      "fila": "Zonas"
+      "fila": "Zonas",
+      "codigo": "src/ai/counter.py"
     },
     "faq10.a": {
-      "fila": "Alerta de detección"
+      "fila": "Alerta de detección",
+      "codigo": "src/core/alert_rules.py"
     },
     "faq5.a": {
-      "fila": "Roles y permisos"
+      "fila": "Roles y permisos",
+      "codigo": "src/web/auth.py"
     },
     "faq8.a": {
       "fila": "Reportes",
       "codigo": "src/web/routes/reports.py"
     },
     "faq7.a": {
-      "fila": "Bilingüe"
+      "fila": "Bilingüe",
+      "codigo": "static/js/i18n.js"
     },
     "fig1": {
-      "fila": "100% local / air-gapped"
+      "fila": "100% local / air-gapped",
+      "codigo": "src/core/config.py"
     },
     "fig2": {
-      "fila": "Bilingüe"
+      "fila": "Bilingüe",
+      "codigo": "static/js/i18n.js"
     },
     "fig3": {
-      "fila": "Roles y permisos"
+      "fila": "Roles y permisos",
+      "codigo": "src/web/auth.py"
     },
     "faq11.a": {
       "fila": "100% local / air-gapped",
@@ -380,7 +400,9 @@
     "src/core/alert_rules.py": [
       "min_confidence",
       "zona_activa_por_horario",
-      "camera_id"
+      "camera_id",
+      "TIPO_DETECCION = \"detection\"",
+      "\"loitering\""
     ],
     "src/core/clip_recorder.py": [
       "posible caída",
@@ -437,7 +459,9 @@
     "src/core/config.py": [
       "clip_retention_days: int = 30",
       "clip_max_disk_mb",
-      "continuous_recording_enabled: bool = False"
+      "continuous_recording_enabled: bool = False",
+      "smtp_host: str = \"\"",
+      "mqtt_host: str = \"localhost\""
     ],
     "src/ai/background.py": [
       "def enforce_clip_disk_cap"
@@ -455,6 +479,18 @@
       "sin_senal",
       "red_inestable",
       "nodo_lento"
+    ],
+    "src/web/auth.py": [
+      "ROLES_VALIDOS = frozenset({\"user\", \"operator\", \"admin\"})",
+      "def require_not_readonly_role"
+    ],
+    "src/ai/opciones_de_analisis.py": [
+      "\"sudden_movement\": (None, True)",
+      "\"altercation\": (None, True)"
+    ],
+    "static/js/i18n.js": [
+      "SUPPORTED_LANGS",
+      "function applyTranslations"
     ]
   },
   "nombres_fuente": "Los nombres que la página comparte con la app, con su clave en static/js/i18n.js del producto: `--medir` guarda sus dos idiomas y `--check` falla si la página le pone otro (sin mirar mayúsculas). Los que la página cambia a propósito no van aquí: «Mapa de calor» (Calor), «Seguimiento» (Tracking), «Estado del equipo» (Recursos), «Administración» (Admin), «Flujo de tránsito» (Flujo de tráfico), «Resumen general» (Personalizado), «Multi-camera» (Multicam).",

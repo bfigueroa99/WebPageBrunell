@@ -257,21 +257,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 67 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 68 · EXPANSION · Contenido
-
-- **La sección de reportes mostraba seis tipos y el producto hace diez.** Se suman resumen de turno, salud del sitio,
-  cruces de línea y recorrido de camiones, con el nombre que les da la app en cada idioma.
-- **Lo que no se dice:** las falsas alarmas del reporte de salud, porque la app sólo las cuenta si los casos de alarma
-  están encendidos, y vienen apagados.
-- **Señas:** `producto.mjs` avisa si el producto quita alguno de los cuatro generadores.
-- **Diseño:** en el escritorio el texto acompaña a la grilla al bajar; en el celular son una lista con líneas, más corta
-  que diez tarjetas.
-- Skill de turno: `design-critique` (al mirar las diez en pantalla aparecieron un hueco a la izquierda y una columna muy larga en el celular; los dos se corrigieron).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #64
-- **Siguiente:** 69 FIDELIDAD.
+Las iteraciones 1 a 68 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 69 · FIDELIDAD · Fidelidad
 
@@ -377,3 +363,16 @@ Las iteraciones 1 a 67 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #72
 - **Siguiente:** 77 FIDELIDAD: releer lo que cambió en el producto.
+
+### 2026-12-24 · Iteración 77 · FIDELIDAD · Fidelidad
+
+- **Producto:** sigue en `1672e116cfa8`, sin commits desde la 73. Se usó la vuelta para releer lo que ninguna guarda
+  miraba: veinte frases citaban sólo una fila del README, no el código.
+- **Todas resultaron ciertas,** y diecisiete citan ahora su código (los tres niveles de acceso, el cambio de idioma, el
+  conteo, la alerta de detección, el correo apagado de fábrica). Si el producto cambia eso, `--diff` y `--check` lo dicen.
+- **Guarda nueva:** una frase concreta sin código citado hace fallar `producto --check`. Tres que sólo presentan su
+  sección lo declaran.
+- Skill de turno: `accessibility-engineering` (axe-core 4.13 en celular y escritorio, en los dos idiomas y con todas las preguntas abiertas: cero violaciones; el contraste sobre degradados lo mide el smoke).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #73
+- **Siguiente:** 78 EXPANSION: «Una copia en otro equipo».

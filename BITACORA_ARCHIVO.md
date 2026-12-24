@@ -1149,3 +1149,17 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #63
 - **Siguiente:** 68 EXPANSION: los reportes que faltan.
+
+### 2026-12-23 · Iteración 68 · EXPANSION · Contenido
+
+- **La sección de reportes mostraba seis tipos y el producto hace diez.** Se suman resumen de turno, salud del sitio,
+  cruces de línea y recorrido de camiones, con el nombre que les da la app en cada idioma.
+- **Lo que no se dice:** las falsas alarmas del reporte de salud, porque la app sólo las cuenta si los casos de alarma
+  están encendidos, y vienen apagados.
+- **Señas:** `producto.mjs` avisa si el producto quita alguno de los cuatro generadores.
+- **Diseño:** en el escritorio el texto acompaña a la grilla al bajar; en el celular son una lista con líneas, más corta
+  que diez tarjetas.
+- Skill de turno: `design-critique` (al mirar las diez en pantalla aparecieron un hueco a la izquierda y una columna muy larga en el celular; los dos se corrigieron).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #64
+- **Siguiente:** 69 FIDELIDAD.
