@@ -450,9 +450,23 @@
   /* ---------- Preguntas: cada una con su enlace ---------- */
 
   // La dirección sigue a la pregunta abierta, para poder copiarla y mandarla.
+  const copiar = $('.copiar'), aviso = $('[role="status"]', copiar);
+  let borrarAviso;
+  $('button', copiar).addEventListener('click', async () => {
+    const url = `${location.href.split('#')[0]}#${copiar.parentNode.id}`;
+    try { await navigator.clipboard.writeText(url); } catch (e) { return; }
+    aviso.textContent = $('[data-i18n="faq.copied"]', copiar).textContent;
+    clearTimeout(borrarAviso);
+    borrarAviso = setTimeout(() => { aviso.textContent = ''; }, 4000);
+  });
   $$('.faq details').forEach((d) => {
     const ancla = `#${$('.faq__answer', d).id}`;
     d.addEventListener('toggle', () => {
+      if (d.open && navigator.clipboard) {
+        aviso.textContent = '';
+        $('.faq__answer', d).append(copiar);
+        copiar.hidden = false;
+      }
       if (d.open) history.replaceState(null, '', ancla);
       else if (location.hash === ancla) history.replaceState(null, '', location.pathname + location.search);
     });

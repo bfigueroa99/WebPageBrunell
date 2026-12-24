@@ -816,6 +816,12 @@
           <div class="faq__answer" id="pregunta-idioma"><p data-i18n="faq7.a">En español y en inglés. Se cambia en un clic, sin perder lo que estás viendo.</p></div>
         </details>
       </div>
+      <!-- Un solo botón: main.js lo lleva a la respuesta que se abre. Sin JavaScript no aparece. -->
+      <div class="copiar" hidden>
+        <button type="button" data-i18n="faq.copy">Copiar el enlace</button>
+        <span role="status"></span>
+        <span data-i18n="faq.copied" hidden>Enlace copiado</span>
+      </div>
 
       <div class="invita" data-reveal>
         <p data-i18n="invita.faq">¿Tu pregunta no está aquí? La vemos juntos en una demo.</p>

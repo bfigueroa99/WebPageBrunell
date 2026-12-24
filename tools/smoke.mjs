@@ -925,8 +925,8 @@ escenario(`Celular 390×844, ${sin}`, async (abrir) => {
       while (w.nextNode()) {
         const el = w.currentNode.parentElement;
         const texto = w.currentNode.textContent.trim();
-        // La maqueta del panel (datos de ejemplo, con pestañas), «Desliza» y el botón de pausa se van enteros.
-        if (!texto || el.closest('[aria-hidden="true"], .incidents__screen, .prueba__escena, .prueba__controles, .prueba__ayuda, .incidents__desc, script, style, noscript, .dash, .scroll-cue, .pausa, details:not([open]) > :not(summary)')) continue;
+        // La maqueta del panel (datos de ejemplo, con pestañas), «Desliza» , el botón de pausa y el de copiar se van enteros.
+        if (!texto || el.closest('[aria-hidden="true"], .incidents__screen, .prueba__escena, .prueba__controles, .prueba__ayuda, .incidents__desc, script, style, noscript, .dash, .scroll-cue, .pausa, .copiar, details:not([open]) > :not(summary)')) continue;
         const caja = el.getBoundingClientRect();
         let op = 1;
         for (let e = el; e; e = e.parentElement) op *= Number(getComputedStyle(e).opacity);
@@ -1212,6 +1212,24 @@ for (const [como, opciones, lang] of [['celular', celular, 'en'], ['escritorio',
   await page.context().close();
 });
 
+escenario('Copiar el enlace de una respuesta', async (abrir) => {
+  const page = await abrir({ ...celular, reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'] });
+  await step(page, 'copiar: el botón va a la respuesta abierta, copia su dirección y lo dice en el idioma visible', async () => {
+    await page.goto(`${base}/?lang=en`);
+    await page.waitForFunction(() => document.documentElement.lang === 'en' && !document.querySelector('.aplazada'), null, { timeout: 5000 });
+    if (await page.locator('.copiar').isVisible()) throw new Error('se ve sin ninguna pregunta abierta');
+    for (const id of ['pregunta-avisos', 'pregunta-reportes']) {
+      await page.locator(`.faq details:has(#${id}) summary`).click();
+      await page.locator(`#${id} .copiar button`).focus();
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => document.querySelector('.copiar [role="status"]').textContent === 'Link copied', null, { timeout: 2000 });
+      const copiado = await page.evaluate(() => navigator.clipboard.readText());
+      if (copiado !== `${base}/?lang=en#${id}`) throw new Error(`copió ${copiado}`);
+    }
+  });
+  await page.context().close();
+});
+
 for (const [como, opciones] of [['celular', celular], ['escritorio', escritorio]]) escenario(`Secciones aplazadas, ${como}`, async (abrir) => {
   const page = await abrir({ ...opciones, reducedMotion: 'reduce' });
   await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
@@ -1421,7 +1439,7 @@ for (const [idioma, nombre] of [['es', 'español'], ['en', 'inglés']]) escenari
       manifiesto: document.querySelector('.manifesto__text .sr-only')?.getBoundingClientRect().height || 0,
       // Lo que dice el producto se imprime entero: ni transparente ni plegado.
       ocultas: Array.from(document.querySelectorAll('#incidentes [data-i18n], #capacidades [data-i18n], #preguntas [data-i18n]'))
-        .filter((e) => !e.closest('[aria-hidden="true"], .dash, .card__visual, .incidents__screen, .invita, .mas'))
+        .filter((e) => !e.closest('[aria-hidden="true"], .dash, .card__visual, .incidents__screen, .invita, .mas, .copiar'))
         .filter((e) => getComputedStyle(e).display !== 'none' && (Number(getComputedStyle(e).opacity) < 1 || !e.getBoundingClientRect().height))
         .map((e) => e.dataset.i18n),
     }));
