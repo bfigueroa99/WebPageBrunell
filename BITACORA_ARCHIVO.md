@@ -1316,3 +1316,15 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #76
 - **Siguiente:** 81 FIDELIDAD: releer lo que cambió en el producto.
+
+### 2026-12-24 · Iteración 81 · FIDELIDAD · Fidelidad
+
+- **Producto:** sigue en `1672e116cfa8`. Se comparó lo que nadie miraba: los rótulos del panel de muestra contra los de la app.
+- **Dieciocho rótulos más quedan vigilados** en los dos idiomas (pestañas del panel, contadores, roles, estados,
+  «Exportar CSV», «Incidentes recientes»): coinciden todos, y si la app cambia uno, `producto --check` lo dice.
+- **Distintos a propósito, sin guarda:** «Mapa de calor» y «Multicámara» en inglés, que la app abrevia. El enlace de
+  la tarjeta Compartir vence en 60 minutos, que es el valor de fábrica (`DEFAULT_EXPIRES_MINUTES`).
+- Skill de turno: `accessibility` (pide que lo mismo se llame igual en todas partes, WCAG 3.2.4: por eso se compararon los rótulos con la app).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #77
+- **Siguiente:** 82 EXPANSION: «Copiar el enlace de una respuesta».
