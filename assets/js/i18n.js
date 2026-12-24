@@ -312,6 +312,7 @@ window.BrunellI18n = {
     'faq.title': 'What people usually ask us.',
     'faq.copy': 'Copy the link',
     'faq.copied': 'Link copied',
+    'faq.notCopied': 'Could not copy it. Copy it from the address bar.',
     'faq1.q': 'Do I need internet to use it?',
     'faq1.a': 'No. Brunell works inside your network, even offline. Only if you turn it on can it send alerts outside or connect to other systems.',
     'faq2.q': 'Does it work with the cameras I already have?',

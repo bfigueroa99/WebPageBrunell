@@ -1179,6 +1179,18 @@ for (const [como, opciones] of [['escritorio', escritorio], ['celular', celular]
       page.anotar(`    acento ${acento.toFixed(2)}:1 en el peor de 5 momentos`);
       if (acento < 3) throw new Error(`acento ${acento.toFixed(2)}:1 (luminancia p95 ${peor.toFixed(3)})`);
     });
+    await step(page, `carga ${como}: Tab retira la cortina y el foco queda a la vista`, async () => {
+      await page.evaluate(() => sessionStorage.clear());
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      if (!(await page.locator('.intro').count())) throw new Error('la cortina ya se había ido: no se pudo probar');
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(400);
+      const r = await page.evaluate(() => {
+        const c = document.activeElement.getBoundingClientRect(), e = document.elementFromPoint(c.x + c.width / 2, c.y + c.height / 2);
+        return { foco: document.activeElement.className, tapa: document.activeElement.contains(e) ? '' : e?.className };
+      });
+      if (!r.foco || r.tapa) throw new Error(`foco en «${r.foco}», lo tapa «${r.tapa}»`);
+    });
     await step(page, `carga ${como}: sin main.js la intro se retira igual`, async () => {
       await page.route('**/main.js', (r) => r.fulfill({ contentType: 'text/javascript', body: '' }));
       await page.evaluate(() => sessionStorage.clear());
@@ -1226,6 +1238,11 @@ escenario('Copiar el enlace de una respuesta', async (abrir) => {
       const copiado = await page.evaluate(() => navigator.clipboard.readText());
       if (copiado !== `${base}/?lang=en#${id}`) throw new Error(`copió ${copiado}`);
     }
+  });
+  await step(page, 'copiar: si el navegador no deja, lo dice y dónde está el enlace', async () => {
+    await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('no')); });
+    await page.locator('#pregunta-reportes .copiar button').click();
+    await page.waitForFunction(() => /address bar/.test(document.querySelector('.copiar [role="status"]').textContent), null, { timeout: 2000 });
   });
   await page.context().close();
 });
