@@ -190,7 +190,7 @@ const contrasteMinimo = (page, sel) => page.evaluate((s) => {
     arriba hasta una opaca: un degradé aporta cada uno de sus colores y se mide el peor caso. Salta
     lo que está en aria-hidden, el texto pintado con degradé (`background-clip: text`) y lo que
     tiene una imagen detrás (escenas): eso lo miden `fondoP95` y el paso del titular. */
-const textosBajoContraste = (page) => page.evaluate(() => {
+const textosBajoContraste = (page, minimos = [4.5, 3]) => page.evaluate(([normal, grande]) => {
   const rgba = (c) => { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m[3] ?? 1 }; };
   const lum = ({ r, g, b }) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
     .reduce((acc, v, i) => acc + v * [0.2126, 0.7152, 0.0722][i], 0);
@@ -240,11 +240,11 @@ const textosBajoContraste = (page) => page.evaluate(() => {
       return (l1 + 0.05) / (l2 + 0.05);
     }));
     const px = parseFloat(s.fontSize);
-    const minimo = px >= 24 || (px >= 18.66 && +s.fontWeight >= 700) ? 3 : 4.5;
+    const minimo = px >= 24 || (px >= 18.66 && +s.fontWeight >= 700) ? grande : normal;
     if (r < minimo) malos.push(`«${w.currentNode.textContent.trim().slice(0, 30)}» ${r.toFixed(2)}:1 a ${px} px (mín. ${minimo})`);
   }
   return malos;
-});
+}, minimos);
 /** Textos cortados: un elemento con texto propio que no cabe y se recorta, en su propia caja
     (overflow hidden/clip o «…») o en la de un ancestro con overflow hidden/clip que lo deja
     asomar sólo en parte. No cuenta lo plegado a propósito (alto o ancho 0, como las pestañas de
@@ -876,6 +876,20 @@ escenario('Portada en ventanas bajas', async (abrir) => {
       if (malos.length) throw new Error(malos.join(' · '));
     });
   }
+  await page.context().close();
+});
+
+escenario('Celular 390×844, más contraste', async (abrir) => {
+  const page = await abrir({ ...celular, reducedMotion: 'reduce', contrast: 'more' });
+  await step(page, 'más contraste: el texto llega a 7:1 (4,5:1 si es grande) y los bordes a 3:1', async () => {
+    await page.goto(`${base}/?lang=es`);
+    await page.waitForFunction(() => !document.querySelector('.aplazada'), null, { timeout: 5000 });
+    await recorrer(page);
+    const malos = await textosBajoContraste(page, [7, 4.5]);
+    const linea = await page.evaluate(() => +getComputedStyle(document.documentElement).getPropertyValue('--line').match(/[\d.]+(?=\))/)[0]);
+    if (linea < 0.4) malos.push(`--line con ${linea} de opacidad`);
+    if (malos.length) throw new Error(malos.join(' · '));
+  });
   await page.context().close();
 });
 

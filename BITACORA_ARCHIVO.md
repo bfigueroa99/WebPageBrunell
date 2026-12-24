@@ -1245,3 +1245,14 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #70
 - **Siguiente:** 75 CALIDAD: partir el recorrido de «Pausar animaciones».
+
+### 2026-12-24 · Iteración 75 · CALIDAD · Automatización y calidad
+
+- **El smoke espera menos sin perder pasos:** los recorridos largos parten primero, el foco en las pestañas quedó en dos
+  escenarios propios y corren hasta seis a la vez. De 57 a 59 s bajó a entre 53 y 56 (tres corridas, sin fallos).
+- **Medir un toque va aparte:** el escenario del INP corre al final y sin compañía, así su cifra no depende de los demás.
+- **Ocho a la vez no sirve:** ahorraba otros 5 s, pero una de tres corridas falló por esperas cortas. Quedó en seis.
+- Skill de turno: `technical-seo` (sus topes de LCP, CLS e INP ya son pasos del smoke y el 404 ya va `noindex`; propuso sumar la búsqueda a la ficha para buscadores, y no se hizo porque el README del producto no tiene esa fila).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #71
+- **Siguiente:** 76 EXPANSION: «¿Y si una cámara falla o la tapan?».
