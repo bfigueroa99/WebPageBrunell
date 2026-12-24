@@ -142,8 +142,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 49. ~~**De cada sección a su pregunta**~~ hecho en #74 · Descubribilidad.
 50. ~~**Copiar el enlace de una respuesta**~~ hecho en #78 · Conversión.
 51. ~~**La página cuando el equipo prefiere más contraste**~~ hecho en #80 · Accesibilidad.
-52. **Quién miró qué** · Contenido. La app registra los accesos a personas y búsquedas (`auditar_acceso`); la página
-    habla de permisos y no del registro. Evidencia: `src/web/routes/search.py` (`SEC-152`).
+52. ~~**Quién miró qué**~~ hecho en #82 · Contenido.
 
 53. **Grabar cuando tú quieras** · Contenido. Pregunta nueva: un botón graba un clip a pedido, con los segundos
     anteriores al clic, y se borra con el mismo plazo. Evidencia: `record-now` en `src/web/routes/analytics.py`
@@ -261,20 +260,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 76 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-24 · Iteración 77 · FIDELIDAD · Fidelidad
-
-- **Producto:** sigue en `1672e116cfa8`, sin commits desde la 73. Se usó la vuelta para releer lo que ninguna guarda
-  miraba: veinte frases citaban sólo una fila del README, no el código.
-- **Todas resultaron ciertas,** y diecisiete citan ahora su código (los tres niveles de acceso, el cambio de idioma, el
-  conteo, la alerta de detección, el correo apagado de fábrica). Si el producto cambia eso, `--diff` y `--check` lo dicen.
-- **Guarda nueva:** una frase concreta sin código citado hace fallar `producto --check`. Tres que sólo presentan su
-  sección lo declaran.
-- Skill de turno: `accessibility-engineering` (axe-core 4.13 en celular y escritorio, en los dos idiomas y con todas las preguntas abiertas: cero violaciones; el contraste sobre degradados lo mide el smoke).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #73
-- **Siguiente:** 78 EXPANSION: «Una copia en otro equipo».
+Las iteraciones 1 a 77 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-24 · Iteración 78 · EXPANSION · Descubribilidad
 
@@ -368,3 +354,13 @@ Las iteraciones 1 a 76 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #81
 - **Siguiente:** 86 EXPANSION: «Quién miró qué».
+
+### 2026-12-24 · Iteración 86 · EXPANSION · Contenido
+
+- **Privacidad dice que los accesos quedan anotados:** quién entra, quién busca y quién mira una grabación. El producto
+  lo registra desde hace semanas y la página sólo hablaba de permisos.
+- **No promete verlo:** la app aún no tiene una pantalla para leer ese registro. Por eso dice «queda anotado».
+- Skill de turno: `plain-language` (quién hace qué, sin «auditoría» ni «trazabilidad»: «quién entra, quién busca y quién mira»). `modern-web-guidance` no calzó: sólo cambia un texto.
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #82
+- **Siguiente:** 87 CALIDAD: recorrido activo en Chromium.

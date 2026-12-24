@@ -272,6 +272,15 @@
     "reports.way5": {
       "fila": "Reportes",
       "codigo": "src/web/routes/reports.py"
+    },
+    "privacy.check4": {
+      "sin_fila": "registro de accesos (SEC-152): sesión, búsqueda, clip y grabación dejan su fila en audit_log; la app no tiene una pantalla para leerlo, por eso dice «queda anotado» y no «puedes ver»",
+      "codigo": [
+        "src/web/auditoria_acceso.py",
+        "src/web/routes/search.py",
+        "src/web/routes/analytics.py",
+        "src/web/routes/auth.py"
+      ]
     }
   },
   "incidentes_fuente": "Nombre de incidente que muestra la página → el tipo que lo emite en Brunell_Node (TIPOS_EVENTO_VALIDOS de src/core/alert_rules.py; --medir los guarda en tipos_evento). --check falla si uno no está aquí o si el producto dejó de emitirlo, aunque su interfaz lo siga nombrando para las filas viejas.",
@@ -493,7 +502,8 @@
     "src/web/routes/search.py": [
       "encode_text_query",
       "hora_desde: Annotated",
-      "/search/similar/{object_track_id}"
+      "/search/similar/{object_track_id}",
+      "\"search_text\""
     ],
     "static/js/modules/heatmap.js": [
       "value=\"24\"",
@@ -553,6 +563,16 @@
     ],
     "src/core/push_dispatch.py": [
       "def dispatch_push_async"
+    ],
+    "src/web/auditoria_acceso.py": [
+      "def auditar_acceso"
+    ],
+    "src/web/routes/analytics.py": [
+      "\"recording_view\"",
+      "\"clip_view\""
+    ],
+    "src/web/routes/auth.py": [
+      "auditar_acceso, user.username, request, \"login\""
     ]
   },
   "nombres_fuente": "Los nombres que la página comparte con la app, con su clave en static/js/i18n.js del producto: `--medir` guarda sus dos idiomas y `--check` falla si la página le pone otro (sin mirar mayúsculas). Los que la página cambia a propósito no van aquí: «Mapa de calor» (Calor), «Seguimiento» (Tracking), «Estado del equipo» (Recursos), «Administración» (Admin), «Flujo de tránsito» (Flujo de tráfico), «Resumen general» (Personalizado), «Multi-camera» (Multicam).",

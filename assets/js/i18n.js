@@ -259,6 +259,7 @@ window.BrunellI18n = {
     'privacy.check1': 'Works even without an internet connection.',
     'privacy.check2': 'Out of the box, your images never pass through third-party servers.',
     'privacy.check3': 'Every access protected, with per-person permissions.',
+    'privacy.check4': 'It keeps a record of who signs in, who searches and who watches a recording.',
     'diagram.cloud': 'External cloud',
     'diagram.node': 'Your computer',
     'diagram.monitor': 'Monitor',
