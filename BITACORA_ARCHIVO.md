@@ -1177,3 +1177,17 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #65
 - **Siguiente:** 70 EXPANSION: encontrar un momento sin mirar horas.
+
+### 2026-12-23 · Iteración 70 · EXPANSION · Conversión
+
+- **Con el celular acostado** la portada mostraba sólo el titular: el botón de la demo quedaba 170 px bajo el pliegue.
+  Ahora titular, frase y botones caben en la primera pantalla.
+- **Cómo:** en ventanas apaisadas de hasta 480 px de alto se van los marcos de cámara (son decorado) y el titular baja de
+  tamaño. El texto es el mismo.
+- **Guarda:** cuatro tamaños apaisados, de 640×360 a 932×430, en los dos idiomas: el botón entero a la vista, la cabecera
+  sin tapar nada y la pausa sin caer sobre el botón.
+- **Hoja de ruta:** dos ítems nuevos (más contraste y registro de accesos).
+- Skill de turno: `on-page-seo` (se revisó que al achicar la portada el título principal, su texto y su orden quedaran iguales para quien busca).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #66
+- **Siguiente:** 71 CALIDAD.
