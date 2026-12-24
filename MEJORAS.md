@@ -178,9 +178,9 @@ Lo que necesita a un humano. El loop no lo hace: lo anota acá y en su informe.
 - Dominio / URL canónica (provisional `https://bfigueroa99.github.io/WebPageBrunell/`).
 - Quién dispara (`docs/ROUTINE.md`): la rotación de turnos-loops o la Routine propia (creada
   apagada; encenderla es consentir el merge automático), no las dos a la vez: la skill no reclama
-  N. Al crearla, la Routine avisó que no guarda conectores MCP: la skill cae a `gh api`. Su
-  prompt guardado difiere del archivo (comparado el 2026-12-23): todavía dice «PR contra `master`»,
-  de antes de tu decisión de integrar en `dev`. Antes de encenderla, pégale el bloque de `docs/ROUTINE.md`.
+  N. El 2026-12-24 la Routine de `docs/ROUTINE.md` ya no se encontró desde la sesión del loop (el 23 sí): puede estar
+  borrada o quedar fuera de su vista. Si la quieres, revísala en la app y pégale el bloque de `docs/ROUTINE.md`: el
+  prompt que guardaba decía «PR contra `master`».
 - Promover `dev` a `master` cuando quieras publicar: el loop integra en `dev` (tu decisión del
   2026-12-22) y `master` es la web publicada; nadie más la mueve.
 - «Automatically delete head branches» en el repo (`delete_branch_on_merge:false`).
@@ -256,21 +256,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 69 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 70 · EXPANSION · Conversión
-
-- **Con el celular acostado** la portada mostraba sólo el titular: el botón de la demo quedaba 170 px bajo el pliegue.
-  Ahora titular, frase y botones caben en la primera pantalla.
-- **Cómo:** en ventanas apaisadas de hasta 480 px de alto se van los marcos de cámara (son decorado) y el titular baja de
-  tamaño. El texto es el mismo.
-- **Guarda:** cuatro tamaños apaisados, de 640×360 a 932×430, en los dos idiomas: el botón entero a la vista, la cabecera
-  sin tapar nada y la pausa sin caer sobre el botón.
-- **Hoja de ruta:** dos ítems nuevos (más contraste y registro de accesos).
-- Skill de turno: `on-page-seo` (se revisó que al achicar la portada el título principal, su texto y su orden quedaran iguales para quien busca).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #66
-- **Siguiente:** 71 CALIDAD.
+Las iteraciones 1 a 70 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 71 · CALIDAD · Calidad
 
@@ -372,3 +358,16 @@ Las iteraciones 1 a 69 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #74
 - **Siguiente:** 79 CALIDAD: recorrido activo en Chromium.
+
+### 2026-12-24 · Iteración 79 · CALIDAD · Accesibilidad y textos
+
+- **QA activa:** la página entera en escritorio (inglés) y celular (español), sin desbordes ni huecos. `publicado.mjs`
+  se salta: Pages sigue apagado.
+- **El menú en español decía «Roadmap»** y la sección se llama «Hoja de ruta»: ahora se llaman igual. Salió de las
+  excepciones de `check`, así que si vuelve a quedar igual que en inglés, falla.
+- **Inglés más natural:** «unless you decide so» pasó a «unless you say so» en la portada, Privacidad y `/en/`.
+- **Huérfanas:** 57 ramas `loop/*`, todas con su PR cerrado. **Routine:** no se encontró desde esta sesión; anotado.
+- Skill de turno: `content-translation` (no mezclar idiomas y traducir el sentido, no palabra por palabra: de ahí salieron los dos cambios).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #75
+- **Siguiente:** 80 EXPANSION: «Si la autoridad pide un video».

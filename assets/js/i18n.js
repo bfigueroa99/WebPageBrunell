@@ -44,7 +44,7 @@ window.BrunellI18n = {
     'hero.l1': 'Your cameras',
     'hero.l2': 'already see it all.',
     'hero.l3': 'Now they get it.',
-    'hero.lede': 'Brunell turns the cameras you already have into a system that detects, understands and alerts you when something matters. Everything happens on your own premises: no image goes out to the internet unless you decide so.',
+    'hero.lede': 'Brunell turns the cameras you already have into a system that detects, understands and alerts you when something matters. Everything happens on your own premises: no image goes out to the internet unless you say so.',
     'hero.cta1': 'Request a demo',
     'motion.pause': 'Pause animations',
     'hero.cta2': 'See how it works',
@@ -255,7 +255,7 @@ window.BrunellI18n = {
 
     'privacy.eyebrow': 'Privacy by design',
     'privacy.title': 'What happens on your premises stays on your premises.',
-    'privacy.lede': 'Brunell runs inside your network. Images are analyzed on your own computer and nothing goes out to the internet unless you decide so.',
+    'privacy.lede': 'Brunell runs inside your network. Images are analyzed on your own computer and nothing goes out to the internet unless you say so.',
     'privacy.check1': 'Works even without an internet connection.',
     'privacy.check2': 'Out of the box, your images never pass through third-party servers.',
     'privacy.check3': 'Every access protected, with per-person permissions.',

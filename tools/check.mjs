@@ -30,7 +30,6 @@ const ETIQUETAS_CONTADAS = ['br', 'b', 'em', 'strong'];
 // hace falta, también.
 const IGUALES_A_PROPOSITO = {
   'nav.dashboards': 'préstamo: así se llaman los paneles en la app',
-  'nav.roadmap': 'préstamo de uso común en el menú',
   'dash.tab1': 'nombre de la vista en la app',
   'views.2': 'nombre de la vista en la app',
   'rule.when': 'un horario: 22:00 – 06:00',
