@@ -190,6 +190,13 @@
         "src/core/preferencias_aviso.py",
         "src/core/incident_email.py"
       ]
+    },
+    "faq14.a": {
+      "sin_fila": "la caída es el evento camera_down; la causa probable sale en el diagnóstico de la cámara; desenfoque, infrarrojo y desvío son la opción por cámara «Salud de imagen», apagada de fábrica. El lente tapado no se nombra: sólo llega a la central de alarma (SIA DC-09), no a los avisos",
+      "codigo": [
+        "src/core/causa_camara.py",
+        "src/ai/salud_imagen.py"
+      ]
     }
   },
   "incidentes_fuente": "Nombre de incidente que muestra la página → el tipo que lo emite en Brunell_Node (TIPOS_EVENTO_VALIDOS de src/core/alert_rules.py; --medir los guarda en tipos_evento). --check falla si uno no está aquí o si el producto dejó de emitirlo, aunque su interfaz lo siga nombrando para las filas viejas.",
@@ -438,6 +445,16 @@
     "src/core/preferencias_aviso.py": [
       "INSILENCIABLES",
       "def permite"
+    ],
+    "src/ai/salud_imagen.py": [
+      "ir_failure",
+      "displaced",
+      "sharpness"
+    ],
+    "src/core/causa_camara.py": [
+      "sin_senal",
+      "red_inestable",
+      "nodo_lento"
     ]
   },
   "nombres_fuente": "Los nombres que la página comparte con la app, con su clave en static/js/i18n.js del producto: `--medir` guarda sus dos idiomas y `--check` falla si la página le pone otro (sin mirar mayúsculas). Los que la página cambia a propósito no van aquí: «Mapa de calor» (Calor), «Seguimiento» (Tracking), «Estado del equipo» (Recursos), «Administración» (Admin), «Flujo de tránsito» (Flujo de tráfico), «Resumen general» (Personalizado), «Multi-camera» (Multicam).",

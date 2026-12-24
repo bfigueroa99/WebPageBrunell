@@ -324,6 +324,8 @@ window.BrunellI18n = {
     'faq10.a': 'Out of the box, yes: every new person or object a camera detects becomes an incident with its image and shows up in your alerts. If that’s too much, turn it off per camera or narrow it with a rule for hours and minimum confidence.',
     'faq13.q': 'Can each person choose which alerts they get?',
     'faq13.a': 'Yes. Everyone turns on their own, by email or in the browser, and under “My alerts” picks the event types, cameras, days and hours. If they pick nothing, they get everything. The most serious ones always arrive.',
+    'faq14.q': 'What if a camera stops working?',
+    'faq14.a': 'Brunell alerts you when it cuts out and when it comes back, and suggests the most likely cause: power, the cable, the network or the computer itself. If you turn it on, it also alerts you when the image goes out of focus, the night infrared fails or the camera has moved.',
     'faq5.q': 'Who can see the cameras?',
     'faq5.a': 'Only the people you authorize. There are three access levels, administrator, operator and read-only user, so everyone sees and does only what they should.',
     'faq8.q': 'Can I get reports automatically?',

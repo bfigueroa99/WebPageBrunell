@@ -1135,3 +1135,17 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #62
 - **Siguiente:** 67 CALIDAD.
+
+### 2026-12-23 · Iteración 67 · CALIDAD · Calidad
+
+- **Impresión en los dos idiomas:** el smoke corre las mismas reglas de papel (blanco, contraste, nada plegado) en
+  español y en inglés. Antes sólo en español.
+- **Lo que apareció al mirar controles en el papel:** la demo de «dibuja tu zona» se imprimía con su campo y sus
+  botones, y las invitaciones a la demo quedaban sin botón. Ya no se imprimen; el paso falla si vuelven.
+- **La prueba en navegador dice cuánto tarda cada escenario.** Con seis a la vez en vez de cuatro bajaba de 54 a 45 s,
+  pero el peor toque medía 216 ms por la carga de la propia prueba. Se quedó en cuatro.
+- `tools/publicado.mjs` se saltó: Pages sigue apagado.
+- Skill de turno: `accessibility-engineering` (el flujo manual: lo que un lector recibe por otro medio, aquí el papel, se revisa con las mismas reglas de contraste y contenido).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #63
+- **Siguiente:** 68 EXPANSION: los reportes que faltan.

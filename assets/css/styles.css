@@ -1068,7 +1068,7 @@ main, .footer { transition: opacity 0.2s ease; }
 /* El ancla va en la respuesta: un enlace a algo dentro de un <details> cerrado lo abre solo, también
    sin JavaScript. El margen deja su pregunta a la vista. */
 .faq__answer { scroll-margin-top: 150px; }
-.faq__answer p { max-width: 64ch; padding: 0 60px 30px 0; color: var(--fg-2); font-size: 1.0625rem; }
+.faq__answer p { max-width: 64ch; padding: 0 60px 30px 0; color: var(--fg-2); font-size: 1.0625rem; text-wrap: pretty; }
 .faq details[open] .faq__answer { animation: answer 0.55s var(--ease); }
 @keyframes answer { from { opacity: 0; transform: translateY(-8px); } }
 

@@ -1,5 +1,5 @@
 {
-  "medido_en": "2026-12-24T13:19:35Z",
+  "medido_en": "2026-12-24T13:33:48Z",
   "commit_dev": "1672e116cfa8",
   "fecha_dev": "2026-12-24",
   "origen": "checkout",
@@ -25,7 +25,7 @@
     "Bilingüe",
     "Modo demo"
   ],
-  "codigo": { "src/ai/background.py": true, "src/ai/calibracion_velocidad.py": true, "src/ai/counter.py": true, "src/ai/cross_camera.py": true, "src/ai/processor.py": true, "src/core/alert_rules.py": true, "src/core/clip_recorder.py": true, "src/core/config.py": true, "src/core/incident_email.py": true, "src/core/mqtt_publish.py": true, "src/core/onvif_discovery.py": true, "src/core/preferencias_aviso.py": true, "src/core/watchdog.py": true, "src/core/webhook_dispatch.py": true, "src/web/routes/clip_shares.py": true, "src/web/routes/integrations.py": true, "src/web/routes/reports.py": true, "src/web/routes/search.py": true, "static/js/modules/heatmap.js": true },
+  "codigo": { "src/ai/background.py": true, "src/ai/calibracion_velocidad.py": true, "src/ai/counter.py": true, "src/ai/cross_camera.py": true, "src/ai/processor.py": true, "src/ai/salud_imagen.py": true, "src/core/alert_rules.py": true, "src/core/causa_camara.py": true, "src/core/clip_recorder.py": true, "src/core/config.py": true, "src/core/incident_email.py": true, "src/core/mqtt_publish.py": true, "src/core/onvif_discovery.py": true, "src/core/preferencias_aviso.py": true, "src/core/watchdog.py": true, "src/core/webhook_dispatch.py": true, "src/web/routes/clip_shares.py": true, "src/web/routes/integrations.py": true, "src/web/routes/reports.py": true, "src/web/routes/search.py": true, "static/js/modules/heatmap.js": true },
   "vistas": ["cameras", "dashboard-general", "dashboard-cameras", "reports", "incidents", "zonas", "heatmap", "crosscam", "tracking", "resources", "admin"],
   "reportes": ["detections", "behavior", "zones", "traffic", "occupancy", "system", "shift_summary", "site_health", "crossings", "truck_route", "custom"],
   "horizonte": { "MARKET-5": true, "MARKET-26": true, "MARKET-9": true, "MARKET-63": true, "MARKET-59": true },
