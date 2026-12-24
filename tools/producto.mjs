@@ -244,7 +244,7 @@ function reportesApp(dir) {
 const RUTA_NOMBRES = 'static/js/i18n.js';
 function nombresApp(dir) {
   let n = {};
-  try { n = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8')).nombres || {}; } catch { /* sin nombres */ }
+  try { const a = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8')); n = { ...a.nombres, ...a.citas }; } catch { /* sin nombres */ }
   const js = git(dir, 'show', `origin/dev:${RUTA_NOMBRES}`).stdout || '';
   return Object.fromEntries([...new Set(Object.values(n))].map((k) => [k, [...js.matchAll(new RegExp(`^\\s*'${k.replace(/\./g, '\\.')}': '([^']*)'`, 'gm'))].map((m) => m[1])]));
 }
@@ -505,8 +505,8 @@ function evaluarAfirmaciones(j, html) {
   let fallas = 0;
   const mal = (m) => { fallas++; lineas.push(`✗ ${m}`); };
   if (!existsSync(RUTA_AFIRMACIONES)) { mal('falta docs/afirmaciones.json'); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
-  let reportes, a, titulos, noSeDice, noSePromete, incidentes, vistas, horizonte, ficha, senas, nombresPagina;
-  try { ({ afirmaciones: a, titulos = {}, incidentes = {}, vistas = {}, reportes = {}, horizonte = {}, ficha = {}, senas = {}, nombres: nombresPagina = {}, no_se_promete: noSePromete = [], no_se_dice: noSeDice = {} } = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8'))); } catch (e) { mal(`docs/afirmaciones.json ilegible: ${e.message}`); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
+  let reportes, a, titulos, noSeDice, noSePromete, incidentes, vistas, horizonte, ficha, senas, nombresPagina, citas;
+  try { ({ afirmaciones: a, titulos = {}, incidentes = {}, vistas = {}, reportes = {}, horizonte = {}, ficha = {}, senas = {}, nombres: nombresPagina = {}, citas = {}, no_se_promete: noSePromete = [], no_se_dice: noSeDice = {} } = JSON.parse(readFileSync(RUTA_AFIRMACIONES, 'utf8'))); } catch (e) { mal(`docs/afirmaciones.json ilegible: ${e.message}`); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
   if (!a || typeof a !== 'object') { mal('docs/afirmaciones.json sin el objeto "afirmaciones"'); return { lineas, fallas, conFila: 0, sinFila: 0 }; }
   const filas = new Set(j.que_hace);
   const enPagina = clavesAfirmacion(html);
@@ -562,6 +562,13 @@ function evaluarAfirmaciones(j, html) {
     if (!es || !en) { mal(`nombre ${clave}: la app no tiene ${k} en sus dos idiomas (${RUTA_NOMBRES}), o falta --medir`); continue; }
     const aqui = [new RegExp(`data-i18n="${clave}"[^>]*>([^<]*)<`).exec(html)?.[1], new RegExp(`'${clave}': '([^']*)'`).exec(i18nEn)?.[1]];
     [es, en].forEach((app, i) => { if ((aqui[i] || '').toLowerCase() !== app.toLowerCase()) mal(`nombre ${clave} (${i ? 'en' : 'es'}): la página dice «${aqui[i] ?? ''}» y la app «${app}»`); });
+  }
+  // Un botón o pantalla de la app nombrado entre comillas dentro de una frase.
+  for (const [clave, k] of Object.entries(citas)) {
+    const [es, en] = (j.nombres || {})[k] || [];
+    if (!es || !en) { mal(`cita ${clave}: la app no tiene ${k} en sus dos idiomas (${RUTA_NOMBRES}), o falta --medir`); continue; }
+    const aqui = [new RegExp(`data-i18n="${clave}"[^>]*>([^<]*)<`).exec(html)?.[1], new RegExp(`'${clave}': '([^']*)'`).exec(i18nEn)?.[1]];
+    [`«${es}»`, `“${en}”`].forEach((app, i) => { if (!(aqui[i] || '').includes(app)) mal(`cita ${clave} (${i ? 'en' : 'es'}): no nombra ${app}, como se llama en la app`); });
   }
   // La ficha para buscadores (featureList del JSON-LD) promete lo mismo y no lleva data-i18n.
   const ld = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html);
@@ -675,6 +682,12 @@ function diff() {
   process.stdout.write(d.stdout);
   const n = git(dir, 'rev-list', '--count', `${desde}..origin/dev`).stdout.trim();
   console.log(`${desde}..${hasta}: ${n} commits, ${d.stdout ? 'con' : 'sin'} cambios en README.md y docs/ROADMAP.md`);
+  // El código que respalda cada frase también cambia, aunque el README no diga nada: qué frases releer.
+  const { afirmaciones = {}, etapas = {} } = JSON.parse(texto);
+  const porRuta = new Map();
+  for (const [clave, e] of Object.entries({ ...afirmaciones, ...etapas })) for (const r of [].concat(e.codigo || [])) porRuta.set(r, [...(porRuta.get(r) || []), clave]);
+  const tocadas = porRuta.size ? git(dir, 'diff', '--name-only', `${desde}..origin/dev`, '--', ...porRuta.keys()).stdout.split('\n').filter(Boolean) : [];
+  for (const r of tocadas) console.log(`releer ${porRuta.get(r).join(', ')}: cambió ${r} (git -C ${dir} diff ${desde}..origin/dev -- ${r})`);
   if (flag('--marcar')) {
     writeFileSync(RUTA_AFIRMACIONES, texto.replace(/("revisado_hasta": )"[^"]*"/, (_, a) => `${a}"${hasta}"`));
     console.log(`marcado: revisado hasta ${hasta}`);

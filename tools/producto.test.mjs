@@ -290,6 +290,11 @@ test('--medir guarda las filas de «## Qué hace»; --check exige fuente para ca
     assert.equal(r.rc, 1);
     assert.match(r.out, /^✗ nombre tab4\.name \(es\): la página dice «Posible altercado» y la app «Pelea»$/m);
     assert.match(r.out, /^✗ nombre tab4\.name \(en\): la página dice «Possible altercation» y la app «Fight»$/m);
+    // Lo mismo con un botón que una frase nombra entre comillas.
+    const n2 = JSON.parse(readFileSync(join(sitio, 'docs', 'producto.json'), 'utf8'));
+    n2.nombres['tracking.searchSimilarButton'] = ['Más como éste', 'Find similar'];
+    writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify(n2));
+    assert.match(correr(sitio, '--check').out, /^✗ cita find\.text \(es\): no nombra «Más como éste», como se llama en la app$/m);
     writeFileSync(join(sitio, 'docs', 'producto.json'), JSON.stringify(j));
 
     // Un plazo que nadie midió, en cualquiera de los dos idiomas.
@@ -492,6 +497,14 @@ test('--diff muestra lo que cambió en el producto desde la última FIDELIDAD y 
     assert.equal(r.rc, 0, r.err);
     assert.match(r.out, /^\+Una capacidad nueva\.$/m);
     assert.match(r.out, /: 1 commits, con cambios/);
+    assert.doesNotMatch(r.out, /^releer /m, 'el código citado no cambió');
     assert.match(correr(sitio, '--diff', '--brunell', checkout).out, /: 0 commits, sin cambios/);
+    // El README no cambia y el código que respalda una frase sí: la nombra.
+    const cita = join(src, 'src/core/onvif_discovery.py');
+    writeFileSync(cita, readFileSync(cita, 'utf8') + '# otra cosa\n');
+    spawnSync('git', ['-C', src, 'commit', '-qam', 'fix: búsqueda'], { env: envGit });
+    const c = correr(sitio, '--diff', '--brunell', checkout).out;
+    assert.match(c, /: 1 commits, sin cambios/);
+    assert.match(c, /^releer step1\.text, faq2\.a: cambió src\/core\/onvif_discovery\.py /m);
   });
 });

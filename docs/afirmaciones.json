@@ -1,5 +1,5 @@
 {
-  "revisado_hasta": "e1d7f97b6a23",
+  "revisado_hasta": "1672e116cfa8",
   "fuente": "Tabla «## Qué hace» del README.md de Brunell_Node en origin/dev; `node tools/producto.mjs --medir` guarda sus filas en docs/producto.json (que_hace) y `--check` falla si una afirmación de la página no está aquí o si su fila desaparece. «sin_fila» es una afirmación cierta en el código pero sin fila en el README: va a Pendiente de Benjamin. «codigo» es la ruta de origin/dev que respalda el detalle de la frase que la fila no dice (velocidad, búsqueda de cámaras, CSV, horarios…): --medir anota si existe y --check falla si desaparece.",
   "afirmaciones": {
     "incidents.lede": {
@@ -463,6 +463,11 @@
     "views.4": "nav.reports",
     "views.5": "nav.incidents",
     "views.11": "nav.zonas"
+  },
+  "citas_fuente": "Botones y pantallas de la app que una frase nombra entre comillas, con su clave en static/js/i18n.js del producto: `--medir` guarda sus dos idiomas y `--check` falla si la frase no los nombra igual.",
+  "citas": {
+    "find.text": "tracking.searchSimilarButton",
+    "faq13.a": "avisos.modal.title"
   },
   "titulos_fuente": "Cada título (h2, h3) de esas secciones, con la afirmación que lo respalda; o «retórico: …» si no dice nada del producto. `producto --check` falla si a uno le falta, o si su afirmación ya no está.",
   "titulos": {

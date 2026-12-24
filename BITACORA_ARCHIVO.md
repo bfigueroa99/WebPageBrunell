@@ -1097,3 +1097,15 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #59
 - **Siguiente:** 64 EXPANSIÓN.
+
+### 2026-12-23 · Iteración 64 · EXPANSION · Contenido
+
+- **Pregunta nueva, es y en,** después de «¿Me avisa cada vez que detecta algo?»: tipos, cámaras, días y horas por
+  persona.
+- **Dice los dos límites:** vale para el correo y el navegador (así lo dice la app), y hay avisos que nadie puede
+  silenciar (`INSILENCIABLES`).
+- **Fuente:** `src/core/preferencias_aviso.py`, con sus señas.
+- Skill de turno: `click-path-audit` (seguir el camino de un aviso hasta la persona mostró que el filtro vale para correo y navegador, no para la campana).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #60
+- **Siguiente:** 65 FIDELIDAD.

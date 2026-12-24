@@ -156,6 +156,16 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 52. **Quién miró qué** · Contenido. La app registra los accesos a personas y búsquedas (`auditar_acceso`); la página
     habla de permisos y no del registro. Evidencia: `src/web/routes/search.py` (`SEC-152`).
 
+53. **Grabar cuando tú quieras** · Contenido. Pregunta nueva: un botón graba un clip a pedido, con los segundos
+    anteriores al clic, y se borra con el mismo plazo. Evidencia: `record-now` en `src/web/routes/analytics.py`
+    y `cameras.clip.hint` (`MARKET-79`).
+54. **Las preguntas, por tema** · Accesibilidad. Con más de doce preguntas, la lista se recorre a ciegas: agruparlas
+    con un título por tema, sin cambiar sus enlaces. Comprobar: índice de títulos y anclas en el smoke.
+55. **Varias cámaras graban juntas** · Contenido. Si una detecta algo, las de su grupo guardan el mismo momento
+    desde su ángulo. Evidencia: `clips_de_grupo` en `src/core/clip_recorder.py` (`MARKET-92`).
+56. **La búsqueda que se repite** · Contenido. En la tarjeta de búsqueda: guardarla y repetirla con un clic.
+    Evidencia: `MARKET-90`, «búsquedas guardadas por usuario».
+
 ## Calidad: pendientes
 
 Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquiera. En orden.
@@ -252,19 +262,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 63 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 64 · EXPANSION · Contenido
-
-- **Pregunta nueva, es y en,** después de «¿Me avisa cada vez que detecta algo?»: tipos, cámaras, días y horas por
-  persona.
-- **Dice los dos límites:** vale para el correo y el navegador (así lo dice la app), y hay avisos que nadie puede
-  silenciar (`INSILENCIABLES`).
-- **Fuente:** `src/core/preferencias_aviso.py`, con sus señas.
-- Skill de turno: `click-path-audit` (seguir el camino de un aviso hasta la persona mostró que el filtro vale para correo y navegador, no para la campana).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #60
-- **Siguiente:** 65 FIDELIDAD.
+Las iteraciones 1 a 64 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 65 · FIDELIDAD · Fidelidad
 
@@ -372,3 +370,18 @@ Las iteraciones 1 a 63 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #68
 - **Siguiente:** 73 FIDELIDAD.
+
+### 2026-12-24 · Iteración 73 · FIDELIDAD · Fidelidad
+
+- **Producto:** 139 commits desde `e1d7f97b6a23`. Se releyeron las diecisiete frases cuyo código cambió; ninguna quedó
+  falsa. Lo que sí hay son capacidades nuevas: grabar un clip a pedido, búsquedas guardadas y cámaras que graban en
+  grupo. Van a la hoja de ruta con su evidencia.
+- **`--diff` ahora dice qué releer:** nombra las frases respaldadas por un archivo que cambió. Antes mostraba sólo el
+  README y el ROADMAP, que casi no se movieron.
+- **La búsqueda nombra el botón** «Ver parecidos», igual que la app. `producto --check` compara esas citas en los dos
+  idiomas (también «Mis avisos»).
+- Hoja repuesta a doce.
+- Skill de turno: `frontend-design` (su regla de que una acción conserve el mismo nombre en todo el recorrido llevó a citar el botón de la app).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: pendiente
+- **Siguiente:** 74 EXPANSION: las secciones de abajo no cuestan al cargar.
