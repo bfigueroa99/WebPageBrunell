@@ -6,8 +6,9 @@
      node tools/smoke.mjs [--raiz <dir>] [--solo <texto>] [--medir [--forzar]]
      node tools/smoke.mjs --capturas <dir>
 
-   Los escenarios corren a la vez, hasta uno por núcleo (máximo cuatro). `--solo` deja los que
-   llevan ese texto en el título, para trabajar en uno; la puerta los corre todos.
+   Los escenarios corren a la vez, uno y medio por núcleo (máximo seis), y al final, sin compañía, los
+   que miden tiempos. `--solo` deja los que llevan ese texto en el título, para trabajar en uno; la
+   puerta los corre todos.
 
    `--capturas` no prueba nada: deja en <dir> la página entera en tres PNG (escritorio, celular y
    escritorio en inglés), con «reducir movimiento» para que salga todo a la vista.
@@ -119,6 +120,8 @@ let fallos = 0;
 const escenarios = [];
 /** Un escenario abre sus pestañas con el `abrir` que recibe: así su informe no se mezcla con otro. */
 const escenario = (titulo, fn) => escenarios.push({ titulo, fn });
+/** Uno que mide tiempos con la CPU frenada corre sin compañía, cuando los demás terminaron. */
+const escenarioAparte = (titulo, fn) => escenarios.push({ titulo, fn, aparte: true });
 
 /** Pestaña que anota todo error y corta cualquier salida a internet. */
 async function abrir(contextOptions = {}, anotar = console.log) {
@@ -1118,16 +1121,19 @@ escenario('Pausar animaciones (WCAG 2.2.2), escritorio', async (abrir) => {
     const r = await seMueve();
     if (!r.includes('marquee') || !r.some((x) => x.startsWith('escena'))) throw new Error(`no volvió a moverse (${r})`);
   });
-  await step(page, 'con el foco en una pestaña, el pase automático no le quita la selección', async () => {
+  await page.context().close();
+});
+
+for (const [fila, caja] of [['.dtab', '.dash__window'], ['.itab', '.incidents__screen']]) escenario(`Foco en una pestaña ${fila}`, async (abrir) => {
+  const page = await abrir(escritorio);
+  await step(page, `con el foco en una pestaña ${fila}, el pase automático no le quita la selección`, async () => {
     await page.goto(`${base}/?lang=es`);
     await esperaIntro(page);
-    for (const [fila, caja] of [['.dtab', '.dash__window'], ['.itab', '.incidents__screen']]) {
-      await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center', behavior: 'instant' }), caja);
-      const texto = await page.evaluate((s) => { const t = document.querySelector(`${s}[aria-selected="true"]`); t.focus({ preventScroll: true }); return t.textContent; }, fila);
-      await page.waitForTimeout(fila === '.dtab' ? 7000 : 13000);
-      const r = await page.evaluate(() => ({ texto: document.activeElement.textContent, sel: document.activeElement.getAttribute('aria-selected') }));
-      if (r.texto !== texto || r.sel !== 'true') throw new Error(`${fila}: quien tiene el foco en «${texto.trim().slice(0, 30)}» la pierde`);
-    }
+    await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center', behavior: 'instant' }), caja);
+    const texto = await page.evaluate((s) => { const t = document.querySelector(`${s}[aria-selected="true"]`); t.focus({ preventScroll: true }); return t.textContent; }, fila);
+    await page.waitForTimeout(fila === '.dtab' ? 7000 : 13000);
+    const r = await page.evaluate(() => ({ texto: document.activeElement.textContent, sel: document.activeElement.getAttribute('aria-selected') }));
+    if (r.texto !== texto || r.sel !== 'true') throw new Error(`${fila}: quien tiene el foco en «${texto.trim().slice(0, 30)}» la pierde`);
   });
   await page.context().close();
 });
@@ -1310,7 +1316,7 @@ escenario('Escenas en un equipo lento o con ahorro de datos', async (abrir) => {
   await page.context().close();
 });
 
-escenario('Toques con la CPU de un teléfono (INP)', async (abrir) => {
+escenarioAparte('Toques con la CPU de un teléfono (INP)', async (abrir) => {
   const page = await abrir(celular);
   await step(page, 'INP: con la CPU ×4 cada toque responde en menos de 200 ms', async () => {
     await page.addInitScript(() => {
@@ -1486,9 +1492,7 @@ escenario('Línea base: celular 390×844, ?lang=es, menos movimiento', async (ab
 
 /* ---------- Correr ---------- */
 
-// Todos a la vez, cada uno en su contexto y con su informe aparte: se imprimen enteros y en orden.
-// Los turnos libres no pasan de los núcleos: con más, las animaciones llegan tarde y un paso falla
-// por la máquina y no por la página.
+// Varios a la vez, cada uno en su contexto y con su informe aparte: se imprimen enteros y en orden.
 const elegidos = solo ? escenarios.filter((e) => e.titulo.toLowerCase().includes(solo.toLowerCase())) : escenarios;
 if (!elegidos.length) {
   console.error(`Ningún escenario se llama «${solo}». Hay: ${escenarios.map((e) => e.titulo).join(' · ')}`);
@@ -1524,11 +1528,10 @@ if (capturas) {
   process.exit(errores ? 1 : 0);
 }
 const informes = elegidos.map(() => null);
-let proximo = 0, impresos = 0;
-// Un turno por núcleo: con dos más bajaba de 54 a 45 s, pero el toque del INP pasaba de 200 ms por la espera.
-async function turno() {
-  while (proximo < elegidos.length) {
-    const k = proximo++;
+let impresos = 0;
+async function turno(cola) {
+  while (cola.length) {
+    const k = cola.shift();
     const lineas = [elegidos[k].titulo];
     const desde = Date.now();
     const anotar = (l) => lineas.push(l);
@@ -1543,7 +1546,13 @@ async function turno() {
     while (informes[impresos]) console.log(informes[impresos++].join('\n'));
   }
 }
-await Promise.all(Array.from({ length: Math.max(1, Math.min(4, availableParallelism())) }, turno));
+// Casi todo es esperar una animación o un desplazamiento, así que caben más escenarios que núcleos. Lo que no
+// lo aguanta es medir la respuesta a un toque: eso va aparte, al final.
+const LARGOS = /^(Escritorio 1280×800, \?lang=es|Celular 390×844, \?lang=en|Foco|Dibujar|Portada)/;   // parten primero: al final dejarían turnos vacíos
+const [juntos, aparte] = [false, true].map((a) => elegidos.flatMap((e, k) => (!!e.aparte === a ? [k] : [])));
+juntos.sort((a, b) => LARGOS.test(elegidos[b].titulo) - LARGOS.test(elegidos[a].titulo));
+await Promise.all(Array.from({ length: Math.min(6, Math.ceil(availableParallelism() * 1.5)) }, () => turno(juntos)));
+await turno(aparte);
 
 await browser.close();
 server.close();

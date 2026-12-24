@@ -170,8 +170,6 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 Los toma la iteración CALIDAD (una de cada cuatro) y, si son **Alta**, cualquiera. En orden.
 
 - `tools/publicado.mjs` (commit_dev publicado contra master) cuando Pages esté activo.
-- El smoke tarda 57 s y va a la par de los núcleos: el recorrido «Pausar animaciones» espera 20 s seguidos. Partirlo
-  en dos escenarios sin perder pasos.
 
 ## Pendiente de Benjamin
 
@@ -261,20 +259,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 65 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-23 · Iteración 66 · EXPANSION · Idiomas
-
-- **El límite de una página estática:** WhatsApp, Slack o LinkedIn no ejecutan JavaScript, y `?lang=en` les muestra
-  siempre la tarjeta en español.
-- **Solución: `en/`,** un enlace corto con título, descripción e imagen en inglés (`assets/og-en.jpg`) que salta a
-  `?lang=en`. No se indexa. No reemplaza al prerender en inglés, que sigue esperando a Benjamin (ítem 1).
-- **`og:locale:alternate`** en las dos.
-- **Guardas:** `check` exige la página, su imagen propia y el salto; el smoke entra por `/en/`.
-- Skill de turno: `ux-copy` (el texto del enlace dice qué abre, «Open Brunell in English», por si el salto no funciona).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #62
-- **Siguiente:** 67 CALIDAD.
+Las iteraciones 1 a 66 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-23 · Iteración 67 · CALIDAD · Calidad
 
@@ -385,3 +370,14 @@ Las iteraciones 1 a 65 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #70
 - **Siguiente:** 75 CALIDAD: partir el recorrido de «Pausar animaciones».
+
+### 2026-12-24 · Iteración 75 · CALIDAD · Automatización y calidad
+
+- **El smoke espera menos sin perder pasos:** los recorridos largos parten primero, el foco en las pestañas quedó en dos
+  escenarios propios y corren hasta seis a la vez. De 57 a 59 s bajó a entre 53 y 56 (tres corridas, sin fallos).
+- **Medir un toque va aparte:** el escenario del INP corre al final y sin compañía, así su cifra no depende de los demás.
+- **Ocho a la vez no sirve:** ahorraba otros 5 s, pero una de tres corridas falló por esperas cortas. Quedó en seis.
+- Skill de turno: `technical-seo` (sus topes de LCP, CLS e INP ya son pasos del smoke y el 404 ya va `noindex`; propuso sumar la búsqueda a la ficha para buscadores, y no se hizo porque el README del producto no tiene esa fila).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: pendiente
+- **Siguiente:** 76 EXPANSION: «¿Y si una cámara falla o la tapan?».
