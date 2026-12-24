@@ -1203,3 +1203,16 @@ y el mismo PR borrador #12. Línea base sobre 80d3e7e: `bash tools/verificar.sh`
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #67
 - **Siguiente:** 72 EXPANSION: ¿y si una cámara falla o la tapan?
+
+### 2026-12-24 · Iteración 72 · EXPANSION · Contenido
+
+- **Tarjeta nueva, «Encuentra el momento sin revisar horas de video»:** qué se escribe, los filtros de cámara y franja, y
+  las apariciones de la más parecida a la menos. Antes era media frase dentro de «Seguimiento», que ahora sólo habla
+  de permanencia y velocidad.
+- **Respaldo:** `src/web/routes/search.py` y sus filtros en la app; tres señas nuevas avisan si el producto los quita.
+- **Grilla:** Accesos y Compartir pasan a tarjeta simple y la fila queda llena; el smoke mide que no haya huecos.
+- Cifras al día: 91 % y 1.807 cerrados.
+- Skill de turno: `accessibility` (el resultado más parecido lo dice un texto y no sólo el borde de color).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #68
+- **Siguiente:** 73 FIDELIDAD.
