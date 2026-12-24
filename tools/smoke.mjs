@@ -1183,6 +1183,31 @@ for (const [como, opciones] of [['escritorio', escritorio], ['celular', celular]
   });
 }
 
+for (const [como, opciones] of [['celular', celular], ['escritorio', escritorio]]) escenario(`Secciones aplazadas, ${como}`, async (abrir) => {
+  const page = await abrir({ ...opciones, reducedMotion: 'reduce' });
+  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+    window.alCargar = [...document.querySelectorAll('.aplazada')].map((e) => ({ id: e.id, cv: getComputedStyle(e).contentVisibility, alto: e.offsetHeight }));
+  }));
+  await step(page, `secciones aplazadas, ${como}: la carga no las espera, su lugar es del tamaño real y se completan solas`, async () => {
+    await page.goto(`${base}/?lang=es`);
+    await page.waitForFunction(() => !document.querySelector('.aplazada'), null, { timeout: 5000 });
+    const r = await page.evaluate(() => window.alCargar.map((s) => ({ ...s, real: document.getElementById(s.id).offsetHeight })));
+    if (r.length !== 6 || r.some((s) => s.cv !== 'auto')) throw new Error(`al cargar: ${JSON.stringify(r)}`);
+    const lejos = r.filter((s) => Math.abs(s.alto - s.real) > s.real * 0.2).map((s) => `${s.id} reserva ${s.alto} px y mide ${s.real} (--alto en sections.css)`);
+    if (lejos.length) throw new Error(lejos.join(' · '));
+  });
+  await step(page, `secciones aplazadas, ${como}: un enlace llega a su sección aunque se toque antes de que terminen`, async () => {
+    await page.addInitScript(() => { window.requestIdleCallback = () => 0; });   // nunca hay un rato libre
+    await page.goto(`${base}/?lang=es`);
+    if (!(await page.locator('.aplazada').count())) throw new Error('se completaron sin un rato libre');
+    await page.evaluate(() => document.querySelector('.footer a[href="#roadmap"]').click());
+    await page.waitForTimeout(800);
+    const top = await page.evaluate(() => document.querySelector('#roadmap').getBoundingClientRect().top);
+    if (Math.abs(top) > 100) throw new Error(`#roadmap quedó a ${Math.round(top)} px`);
+  });
+  await page.context().close();
+});
+
 escenario('Dibujar una zona: mouse, dedo y teclado', async (abrir) => {
   for (const [nombre, opciones] of [['escritorio', { viewport: { width: 1280, height: 800 } }], ['celular', celular]]) {
     const page = await abrir(opciones);
