@@ -144,9 +144,7 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
 51. ~~**La página cuando el equipo prefiere más contraste**~~ hecho en #80 · Accesibilidad.
 52. ~~**Quién miró qué**~~ hecho en #82 · Contenido.
 
-53. **Grabar cuando tú quieras** · Contenido. Pregunta nueva: un botón graba un clip a pedido, con los segundos
-    anteriores al clic, y se borra con el mismo plazo. Evidencia: `record-now` en `src/web/routes/analytics.py`
-    y `cameras.clip.hint` (`MARKET-79`).
+53. ~~**Grabar cuando tú quieras**~~ hecho en #86 · Contenido.
 54. ~~**Las preguntas, por tema**~~ hecho en #84 · Accesibilidad.
 55. **Varias cámaras graban juntas** · Contenido. Si una detecta algo, las de su grupo guardan el mismo momento
     desde su ángulo. Evidencia: `clips_de_grupo` en `src/core/clip_recorder.py` (`MARKET-92`).
@@ -164,6 +162,16 @@ que ya sirve), cómo comprobarla y la evidencia que lo justifica. Hecho = `~~**T
     toca ningún estado y sacarlas. Comprobar: capturas iguales y línea base más baja.
 62. **La cinta y las tarjetas con lector de pantalla** · Accesibilidad. Leer el árbol de accesibilidad entero en los dos
     idiomas y quitar lo que se lee dos veces o fuera de orden. Comprobar: el árbol esperado en el smoke.
+63. **El plano con tus cámaras** · Contenido. Cada cámara se ubica en un mapa del lugar. Evidencia: `cameras.map.hint` y
+    `static/js/modules/cameramap.js`.
+64. **Cuánta gente hay ahora** · Contenido. El aforo del día: dentro, entradas y salidas por hora. Evidencia:
+    `aforo.inside` y `aforo.hourly` en `static/js/i18n.js`.
+65. **La página con una conexión lenta** · Rendimiento y privacidad. Medir con 3G simulado qué llega primero y qué
+    espera a las fuentes. Comprobar: titular legible antes de 4 s en el smoke.
+66. **El idioma se ofrece, no se adivina** · Descubribilidad. Quien llega en un idioma distinto al de su navegador ve un
+    aviso corto para cambiar. Comprobar: un paso del smoke con cada `navigator.language`.
+67. **La demo con la pregunta puesta** · Conversión. Desde una pregunta abierta, el correo de la demo ya la menciona.
+    Comprobar: el `mailto:` en los dos idiomas.
 
 ## Calidad: pendientes
 
@@ -259,19 +267,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 80 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-24 · Iteración 81 · FIDELIDAD · Fidelidad
-
-- **Producto:** sigue en `1672e116cfa8`. Se comparó lo que nadie miraba: los rótulos del panel de muestra contra los de la app.
-- **Dieciocho rótulos más quedan vigilados** en los dos idiomas (pestañas del panel, contadores, roles, estados,
-  «Exportar CSV», «Incidentes recientes»): coinciden todos, y si la app cambia uno, `producto --check` lo dice.
-- **Distintos a propósito, sin guarda:** «Mapa de calor» y «Multicámara» en inglés, que la app abrevia. El enlace de
-  la tarjeta Compartir vence en 60 minutos, que es el valor de fábrica (`DEFAULT_EXPIRES_MINUTES`).
-- Skill de turno: `accessibility` (pide que lo mismo se llame igual en todas partes, WCAG 3.2.4: por eso se compararon los rótulos con la app).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #77
-- **Siguiente:** 82 EXPANSION: «Copiar el enlace de una respuesta».
+Las iteraciones 1 a 81 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-24 · Iteración 82 · EXPANSION · Conversión
 
@@ -365,3 +361,14 @@ Las iteraciones 1 a 80 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #85
 - **Siguiente:** 90 EXPANSION: «Grabar cuando tú quieras».
+
+### 2026-12-24 · Iteración 90 · EXPANSION · Contenido
+
+- **Pregunta nueva «¿Puedo grabar cuando yo quiera?»:** hasta dos minutos, con los segundos anteriores al clic. Los
+  tres datos salen del código, y `producto --check` avisa si cambian.
+- **El botón se llama como en la app** («Grabar» y “Record”), vigilado con las demás citas.
+- Hoja repuesta a doce, con el plano de cámaras, el aforo del día y tres mejoras de la propia página.
+- Skill de turno: `brand-voice` (la voz de la página responde primero y explica después: «Sí.» y el dato, sin adjetivos).
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #86
+- **Siguiente:** 91 CALIDAD: recorrido activo en Chromium.

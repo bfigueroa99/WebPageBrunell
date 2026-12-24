@@ -281,6 +281,13 @@
         "src/web/routes/analytics.py",
         "src/web/routes/auth.py"
       ]
+    },
+    "faq16.a": {
+      "sin_fila": "grabación a pedido (MARKET-79): la hace quien es dueño de la cámara, hasta clip_manual_max_seconds, y cameras.clip.hint dice lo de los segundos anteriores y el plazo",
+      "codigo": [
+        "src/core/clip_recorder.py",
+        "src/core/config.py"
+      ]
     }
   },
   "incidentes_fuente": "Nombre de incidente que muestra la página → el tipo que lo emite en Brunell_Node (TIPOS_EVENTO_VALIDOS de src/core/alert_rules.py; --medir los guarda en tipos_evento). --check falla si uno no está aquí o si el producto dejó de emitirlo, aunque su interfaz lo siga nombrando para las filas viejas.",
@@ -470,7 +477,8 @@
     ],
     "src/core/clip_recorder.py": [
       "posible caída",
-      "loitering"
+      "loitering",
+      "def grabar_a_pedido"
     ],
     "src/core/incident_email.py": [
       "redact_boxes",
@@ -529,7 +537,9 @@
       "mqtt_host: str = \"localhost\"",
       "backup_dest_path: str = \"\"",
       "backup_interval_seconds: int = 3600",
-      "backup_encrypt: bool = False"
+      "backup_encrypt: bool = False",
+      "clip_manual_max_seconds: int = 120",
+      "clip_pre_seconds: float = 5.0"
     ],
     "src/ai/background.py": [
       "def enforce_clip_disk_cap",
@@ -619,7 +629,8 @@
   "citas_fuente": "Botones y pantallas de la app que una frase nombra entre comillas, con su clave en static/js/i18n.js del producto: `--medir` guarda sus dos idiomas y `--check` falla si la frase no los nombra igual.",
   "citas": {
     "find.text": "tracking.searchSimilarButton",
-    "faq13.a": "avisos.modal.title"
+    "faq13.a": "avisos.modal.title",
+    "faq16.a": "cameras.clip.record"
   },
   "titulos_fuente": "Cada título (h2, h3) de esas secciones, con la afirmación que lo respalda; o «retórico: …» si no dice nada del producto. `producto --check` falla si a uno le falta, o si su afirmación ya no está.",
   "titulos": {
