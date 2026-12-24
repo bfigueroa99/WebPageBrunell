@@ -260,18 +260,7 @@ Lo que cambió en la maquinaria del loop fuera de una iteración, con la falla q
 
 ## Bitácora
 
-Las iteraciones 1 a 77 están en `BITACORA_ARCHIVO.md`.
-
-### 2026-12-24 · Iteración 78 · EXPANSION · Descubribilidad
-
-- **De cada sección a su pregunta:** Incidentes, la zona que se dibuja, Reportes y Privacidad enlazan a la respuesta que
-  los amplía. El texto del enlace es la pregunta misma (la misma clave de `i18n.js`), así que no puede decir otra cosa.
-- **Prueba:** en celular y en escritorio se toca cada enlace y la pregunta queda abierta, entera y bajo la cabecera.
-- En papel no salen, porque ahí las respuestas ya van impresas.
-- Skill de turno: `broken-links` (pide revisar los enlaces a un ancla que no existe: `check` ya lo hacía, y se sumó que el ancla abra la pregunta que el texto promete).
-- Validado: `bash tools/verificar.sh` → Todo en verde.
-- PR: #74
-- **Siguiente:** 79 CALIDAD: recorrido activo en Chromium.
+Las iteraciones 1 a 78 están en `BITACORA_ARCHIVO.md`.
 
 ### 2026-12-24 · Iteración 79 · CALIDAD · Accesibilidad y textos
 
@@ -364,3 +353,14 @@ Las iteraciones 1 a 77 están en `BITACORA_ARCHIVO.md`.
 - Validado: `bash tools/verificar.sh` → Todo en verde.
 - PR: #82
 - **Siguiente:** 87 CALIDAD: recorrido activo en Chromium.
+
+### 2026-12-24 · Iteración 87 · CALIDAD · Recorrido
+
+- **El menú con el celular acostado estaba cortado:** «Cómo funciona» quedaba bajo la cabecera y «Preguntas» fuera de la
+  pantalla. Ahora va en dos columnas y, si falta alto, se desplaza. Probado de pie y acostado en cuatro tamaños.
+- **Volver atrás funciona:** de una sección a su pregunta y de vuelta se cae en el mismo punto de la página.
+- **Sin desbordes ni errores de consola** en seis tamaños, de 360 a 2560 px, en inglés.
+- Skill de turno: `click-path-audit` (seguir cada botón hasta su resultado en cada estado: el menú abierto con la pantalla girada era el que nadie recorría). `on-page-seo` no calzó: no cambia ningún texto.
+- Validado: `bash tools/verificar.sh` → Todo en verde.
+- PR: #83
+- **Siguiente:** 88 EXPANSION: «Las preguntas, por tema».

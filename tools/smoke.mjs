@@ -879,6 +879,26 @@ escenario('Portada en ventanas bajas', async (abrir) => {
   await page.context().close();
 });
 
+escenario('Celular acostado, el menú', async (abrir) => {
+  const page = await abrir({ ...celular, reducedMotion: 'reduce' });
+  await step(page, 'menú: de pie y acostado, cada enlace se ve entero bajo la cabecera y se puede tocar', async () => {
+    await page.goto(`${base}/?lang=es`);
+    await page.locator('.menu-toggle').click();
+    const mal = [];
+    for (const [width, height] of [[360, 640], [390, 844], [640, 360], [844, 390]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(150);
+      mal.push(...await page.evaluate(() => [...document.querySelectorAll('.nav a')].flatMap((a) => {
+        const r = a.getBoundingClientRect(), bajo = document.querySelector('.brand').getBoundingClientRect().bottom;
+        const encima = document.elementFromPoint(r.left + 8, r.top + r.height / 2);
+        return r.top < bajo - 1 || r.bottom > innerHeight || !a.contains(encima) || r.height < 44 ? [`${innerWidth}×${innerHeight} «${a.textContent}» de ${Math.round(r.top)} a ${Math.round(r.bottom)}`] : [];
+      })));
+    }
+    if (mal.length) throw new Error(mal.join(' · '));
+  });
+  await page.context().close();
+});
+
 escenario('Celular 390×844, más contraste', async (abrir) => {
   const page = await abrir({ ...celular, reducedMotion: 'reduce', contrast: 'more' });
   await step(page, 'más contraste: el texto llega a 7:1 (4,5:1 si es grande) y los bordes a 3:1', async () => {
